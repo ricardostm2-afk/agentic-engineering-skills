@@ -6,7 +6,9 @@ shipping. It adds no reviewer, round or call: the reviewer who owns correctness 
 same brief. Asked on its own outside a review, answer it read-only with the hand-back below; it is
 not a review and does not replace one.
 
-Listing callers is not the job; a search does that in a second. The job is the breakage a search
+Listing callers is not the job; a search does that in a second, and an existing code graph
+(`<agentic-implement>/references/code-graph.md`, `affected`) lists static callers and importers with
+the same blind spots as the search (below). The job is the breakage a search
 does not show, and proof instead of a convincing paragraph. A blast-radius writeup reads as plausible
 whether or not it is true.
 

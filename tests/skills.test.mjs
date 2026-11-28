@@ -900,3 +900,20 @@ test("CREDITS.md names the revision, holder and skills of each idea source reuse
     for (const skill of skills) assert.ok(row.includes("\x60" + skill + "\x60"), `${repo}: ${skill}`);
   }
 });
+test("code graph stays optional, offline by default and verified at the source; skills point to it", () => {
+  const graph = read("agentic-implement", "references", "code-graph.md").replace(/\s+/g, " ");
+  assert.match(graph, /never the default and never a requirement/);
+  assert.match(graph, /stop using it for the task/);
+  assert.match(graph, /Install only with their OK/);
+  assert.match(graph, /graphify update <repo>`\. It runs locally with no model calls and no network/);
+  assert.match(graph, /\.git\/info\/exclude/);
+  assert.match(graph, /without `--code-only`[^.]*unless the human agrees/);
+  assert.match(graph, /Do not run `graphify install`[^.]*`graphify hook install` as part of a task/);
+  assert.match(graph, /Read the cited range before any claim/);
+  assert.match(graph, /Absence proves nothing/);
+  for (const [skill, ...file] of [
+    ["agentic-architecture", "SKILL.md"],
+    ["agentic-code-review", "references", "blast-radius.md"],
+    ["agentic-project", "SKILL.md"],
+  ]) assert.match(read(skill, ...file), /<agentic-implement>\/references\/code-graph\.md/, skill);
+});

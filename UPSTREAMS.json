@@ -152,7 +152,7 @@
       "targetPath": "skills/agentic-architecture/SKILL.md",
       "mode": "adapted",
       "reason": "English adaptation of improve-codebase-architecture: six steps with completion criteria, measured proof for each candidate in a declared history window (commits per candidate, coupling, co-change, deletion test, file:line and a command for every number), an agentic-design-compliant visual report published with Artifact, a one-question-at-a-time grill and execution through agentic-feature. Frontmatter has name and description only; requests trigger the skill. The agentic-implement sibling supplies the refactor recipe linked by deepening.md.",
-      "targetSha256": "9982d9bb5dbacbe7c8aec00e656009e533163295e78b4752e2936e7ac85c7cbc"
+      "targetSha256": "f349b99dd29b30cf0c1c626794600deaf0e8fdb64a4e60a73f30adcdec716533"
     },
     {
       "upstream": "mattpocock",

@@ -106,6 +106,8 @@ become an audit (what exists, what is missing, proposal); show changes to existi
 `CLAUDE.md`, hooks or configuration as a diff and apply them only with approval. Existing repo
 rules (`AGENTS.md`, `CLAUDE.md`, CONTRIBUTING) apply from phase 0, including to your commits;
 if one conflicts with a default, the repo rule prevails until the human decides in phase 2.
+On a large unfamiliar codebase a code graph (`<agentic-implement>/references/code-graph.md`) speeds
+the audit. Graphify's assistant integration and git hooks are a setup choice: offer, never default.
 
 **Scale.** Effort scales with the project, as it does with features. For a small project (one
 user type, no sensitive data or payments, or a repo of a few hundred lines), combine phases 1
