@@ -69,7 +69,9 @@ rigid heuristics: note where there is friction.
 - **coupling**: callers (`grep` of imports: the total and each `file:line`), places
   where a caller uses its internals (`file:line`) and co-change, meaning how many of
   those commits changed each file outside the candidate:
-  `git log --since=<date> --full-diff --name-only --format= -- <candidate files> | grep . | sort | uniq -c | sort -rn`;
+  `git log --since=<date> --full-diff --name-only --format= -- <candidate files> | grep . | sort | uniq -c | sort -rn`.
+  In a large codebase a code graph (`<agentic-implement>/references/code-graph.md`) lists importers,
+  paths and hubs fast; verify each edge;
 - **deletion test**: imagine deleting it and say where the complexity goes, with N counted: if
   it disappears, it was pass-through; if it reappears in N callers, it earns its place. A candidate's
   signal is complexity concentrating in one place when shallow modules merge, rather than
