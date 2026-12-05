@@ -267,8 +267,9 @@ constantly and loses clicks on modest machines. Hover that moves a target on a t
 the first tap into selection and requires a second. Animation does not prove authorisation,
 progress or success (B23).
 Instead: the full value in the first frame. Motion only explains a state change (open, close,
-reorder), is short (≤ 200 ms for a state change; gestures use springs) and stops with
-`prefers-reduced-motion`. Hover effects stay inside `@media (hover: hover)` and never use
+reorder), is short and closes faster than it opens (about 150 ms for a close or swap, 250 ms for a
+small open, up to 400 ms for a panel; gestures use springs), animates `transform` and `opacity`,
+and stops with `prefers-reduced-motion`. Hover effects stay inside `@media (hover: hover)` and never use
 `transform` on navigation targets.
 
 **B19. Skeletons and spinners for instant data.**

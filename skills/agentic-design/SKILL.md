@@ -132,7 +132,8 @@ tokens and components; do not invent colours, radii or shadows outside the token
 is a question, or a deviation from the brief). Keep business logic out of the visual layer. Follow
 the repository's test workflow (for an agent with a brief, `agentic-implement`). The chosen variant
 is the reference: rewrite the prototype as production code. At the end of each UI slice, run the
-detector on the diff (§8) and compare screenshots with the variant (§9).
+detector on the diff (§8) and compare screenshots with the variant (§9). Added or changed motion
+follows `references/motion.md` §1–§4.
 
 ## 8. Detector
 
@@ -184,7 +185,8 @@ First run the detector on the review diff: each blocker on a diff line is Import
 detector line as proof; exit 2 counts as red until unread files have been checked manually. Then
 check each item in §5 of `ui-without-slop.md` against screenshots of the chosen variant and the
 implementation: each "no" is a finding with `file:line` and the blocker in parentheses. Put
-pre-existing findings on a separate line. The lens does not fix what it reviews.
+pre-existing findings on a separate line. Changed motion is also checked against
+`references/motion.md` §3–§4. The lens does not fix what it reviews.
 
 ## 11. Independent critique and delegation
 
@@ -217,6 +219,7 @@ The modes and rules are the same; the tool changes, and the substitution is stat
 - `references/variants.md`: "variants" mode.
 - `references/directions.md`: when conceiving directions or variants for new work, or combining references.
 - `references/proof.md`: before declaring UI "seen" or "done"; when capturing variants and reviewing.
+- `references/motion.md`: when building, adjusting, reviewing or auditing transitions and animations.
 - `references/mechanisms.md` (optional): when choosing a mechanism for a control, surface or state,
   after researching mature products.
 - `references/web-platform-<yyyy-mm>.md`: when choosing platform capabilities for the UI; use the
