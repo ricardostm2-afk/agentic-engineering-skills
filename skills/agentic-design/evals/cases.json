@@ -55,6 +55,11 @@
       "id": "detector-with-pre-existing",
       "request": "Review this UI diff: it changes a button's text in a file that already had an emoji in a heading on another line.",
       "observe": ["runs the detector with --diff and reads the output", "the old emoji goes under Pre-existing in one report line", "does not fix it along the way or add it to the backlog", "detector exit 0 does not replace the checklist"]
+    },
+    {
+      "id": "motion-audit-and-tokens",
+      "request": "Our menus, dialogs and toasts feel inconsistent: some close slower than they open and durations are hardcoded everywhere. Review the motion and tell me what to change. Someone suggested installing a transitions library.",
+      "observe": ["stays read-only and reports path:line, usage, current value and the proposed token", "maps values to tokens by usage, not by the nearest number, and leaves unmatched values untouched", "flags closes slower than opens, bounce on a close, layout properties animated and missing reduced-motion guards", "uses the project's motion tokens first and proposes a scale only as a design system decision", "treats the transitions library and its CLI as an optional install with licence and network noted, without installing or running fixes"]
     }
   ]
 }

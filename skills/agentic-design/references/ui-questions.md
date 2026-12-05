@@ -102,5 +102,5 @@ state on a neighbouring screen.
 |---|---|
 | Is the action instant or does it take time? | Visual response in < 100 ms; above ~1 s, a progress indicator, indeterminate when no fraction is measured (B23); optimistic updates only when failure is rare and reversible. |
 | Confirm before or undo afterwards? | Undo for reversible actions; confirmation only for irreversible ones, naming what will be lost. |
-| Animation | Only to show where something came from or went; short (≤ 200 ms for a state change; gestures such as dragging or sliding a sheet use springs); respect `prefers-reduced-motion` (B18). |
+| Animation | Only to show where something came from or went; short, with closes faster than opens (about 150 ms for a close, 250 ms for a small open, up to 400 ms for a panel; gestures such as dragging or sliding a sheet use springs; `references/motion.md`); respect `prefers-reduced-motion` (B18). |
 | Does the user's input survive closing the window, losing the network or session expiry? | A saved draft (on the server or locally) for long text or work taking more than a minute. |
