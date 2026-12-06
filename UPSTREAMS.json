@@ -152,7 +152,7 @@
       "targetPath": "skills/agentic-architecture/SKILL.md",
       "mode": "adapted",
       "reason": "English adaptation retaining source-grounded module analysis, measured history/call-site evidence and seam/test reasoning. Local assess/design/refactor modes bound the stopping point; text is the default report and alternatives, questions and execution depend on material uncertainty and authorization.",
-      "targetSha256": "041ba35d48a1f10c50ca8759c31e5ea3bb63e5f96d9d5dde67247d485bda5d0a"
+      "targetSha256": "c27c920e4de6833b78bc847621c41a2525adcaf3b897920103ab8984fa37bff2"
     },
     {
       "upstream": "mattpocock",
