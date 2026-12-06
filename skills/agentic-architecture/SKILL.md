@@ -81,11 +81,18 @@ A pure function or small file is not by itself an architectural defect.
 - **Coupling:** actual callers/imports (total and locations), uses of internals, and co-change
   outside the candidate:
   `git log --since=<date> --full-diff --name-only --format= -- <candidate files> | rg . | sort | uniq -c | sort -rn`.
-  Separate search candidates from verified call sites.
+  Separate search candidates from verified call sites. In a large codebase a code graph
+  (`<agentic-implement>/references/code-graph.md`) lists importers, paths and hubs fast; verify
+  each edge.
 - **Deletion test:** reason about where complexity would go if removed. If it disappears, the
   module is pass-through; if it reappears in N callers, count N and show those callers. Label
   this counterfactual reasoning; it is not an executed measurement.
 - **Interface:** what a caller must know (inputs, ordering, errors, configuration), with locations.
+- **Special cases:** code inside the candidate that exists for one situation (a branch on one
+  value, a parameter one caller understands, a swallowed exception, a retry or sleep, a disabled
+  test), with `file:line`. Each is a requirement the design never accounted for. Several that share
+  a missing concept are one finding: propose the change that removes them together, not a patch
+  per case.
 
 Unmeasured values stay explicitly unmeasured. Classify dependencies using
 `references/deepening.md`. Each candidate needs its scope/files, one-sentence problem, dependency
@@ -134,7 +141,8 @@ test through the seam; one adapter is hypothetical and two are real; replacement
 redundant ones instead of accumulating them.
 
 Design is complete when the necessary **interface** (inputs, invariants, ordering, errors,
-configuration), **seam/adapters** and **test strategy** are clear, with origins (existing ADR,
+configuration), **seam/adapters**, **boundary check** (what rejects the wrong import,
+`references/deepening.md`) and **test strategy** are clear, with origins (existing ADR,
 human, delegated or agent within scope). Confirm only a material unresolved commitment; an
 already agreed design is not sent through another approval gate. Design-only work ends here.
 

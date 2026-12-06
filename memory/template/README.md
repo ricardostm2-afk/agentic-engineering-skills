@@ -27,6 +27,12 @@ unbounded startup import. Memory is context, not another source of project autho
 5. Temporal claims carry scope, source, verification date and an invalidation trigger. Check
    applicability before reuse; mark stale/unsupported facts `needs-check` and revalidate only
    affected evidence. Group facts only when retrieval and validity align.
+6. Write each index hook as the symptom or situation that should open the file, not the topic
+   name. Never prune by age or keep only "the latest N"; retire on contradiction or disuse.
+7. At the end of a task, ask once what the next session would have to rediscover; most times the
+   answer is nothing.
+8. Save a fact when it repeats, not on first sight; a working fact moves up after three sessions
+   (`**Seen:**` dates). Contradicted by actual output: fix or delete it now, never keep both.
 
 ## What never goes in
 

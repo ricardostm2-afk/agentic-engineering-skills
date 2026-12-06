@@ -22,7 +22,9 @@ automatically depends on that host's observed configuration.
 - **One rule in one place:** link existing principles, decisions, process and review guidance.
   Essential prohibitions belong in the entry point; detailed rationale belongs in a doc.
 - **Mechanical defenses:** use existing lint/tests/hooks when applicable. Do not install a new
-  hook system or process merely to express a one-line instruction.
+  hook system or process merely to express a one-line instruction. Hard rules may carry a short
+  `Rule | Enforced by` table; a correction repeated against a prose rule moves it up the ladder in
+  `<agentic-code-review>/references/encode-corrections.md`.
 
 ## Template sections: retain only what applies
 

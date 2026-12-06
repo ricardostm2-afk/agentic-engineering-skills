@@ -37,6 +37,41 @@ keep the entry file short. Measure the effective loaded rules, including imports
 A rule every agent needs belongs in project instructions; memory may retain the reason or a
 personal preference, not a conflicting second policy.
 
+## Shape it by the questions the work repeats
+
+The layers are a starting point, not a fixed schema. No single memory layout works best for every
+kind of work, so shape the sub-indexes around what the next session will need to look up:
+
+- Work where the same failures come back (a build, a flaky suite, an integration) gains most from a
+  sub-index that maps each **symptom** to its fix or dead end, with one file per fix.
+- Data work gains from one sub-index of facts that are slow to rediscover: units, encodings, which
+  key joins two tables, which column is the real timestamp.
+- A topic that never answers a question in practice does not need a sub-index.
+
+When notes keep growing in one file, the cure is an index from situations to files, not a longer
+file: a single append-only notes file without that index was the weakest design in the study below.
+
+## Write at the end of a unit of work
+
+Memory improves only if something writes it at the right time. When a task ends, and before a
+session closes or its context is compacted, take one short pass with one question: **what did this
+work have to find out that the next session would have to find out again?** Typical answers:
+
+- a unit, encoding or relation that took a search to establish;
+- a command, path or flag that works only in a non-obvious form (if every agent needs it, it belongs
+  in `AGENTS.md`/`CLAUDE.md`, and memory keeps only the reason);
+- a **dead end**: an approach that failed, with the symptom and why, so it is not tried again.
+
+Then file it with the rules below: a first sighting stays in the conversation unless rediscovering it
+is costly, a repeat earns a file, and a fact that one read of the obvious file answers stays out.
+Update or retire what the work contradicted in the same pass. Most passes write nothing, and that is
+an expected result, not a skipped step.
+
+The sections above and the hook and pruning rules below follow Meta FAIR's study of self-improving
+agent memory, *Self-Improving Memory: Meta-Optimization and Harness Distillation for Continual
+Learning Agents* (2026, https://facebookresearch.github.io/RAM/blogs/self_improving_memory/),
+summarized in our own words.
+
 ## The folder template
 
 | File | Purpose |
@@ -90,10 +125,15 @@ Related: [[another-memory]]
 - Use full dates such as `2026-11-09`, never “yesterday”. For stable preferences, the review
   trigger can be “when the user changes this preference”; do not invent expiry dates.
 - Do not store what code or Git already establishes (paths, architecture snapshots, fixed bugs).
-  Keep a trigger/pointer to authoritative evidence instead of a duplicate that will drift.
+  Keep a trigger/pointer to authoritative evidence instead of a duplicate that will drift. A
+  recurring symptom and how to clear it, or a fact that took a search across many files, is not that.
 - Each retrieval unit has one line in exactly one index:
   `- [Title](file.md) — scope and retrieval trigger`. No orphans, duplicate index entries or
   missing links. Related links are navigation, not a second index.
+- Write the hook as the situation that should make someone open the file (the symptom, the error
+  text, the task), not the topic name: `— export test fails only after 23:00: fixture timezone`
+  beats `— notes about exports`. The index is read to decide what to open; a topic label cannot
+  answer that.
 
 ## Scope, freshness and invalidation
 
@@ -122,11 +162,40 @@ permissions or override the user/project. Preserve provenance when merging facts
   even for a costly project-specific rule; do not imply it applies to other projects.
 - **Demote:** move to the topic index when it matters only there or when a project rule takes
   over; keep only the reason if it remains useful.
+- **Encode:** a `feedback` memory a machine can check (an import, a banned API, a format) belongs
+  in a lint, type or test in the repo, not in memory or `AGENTS.md` prose: see `agentic-code-review`'s
+  `references/encode-corrections.md`. Once the check exists, keep only the reason, or delete it.
 - **Close:** move to `history-index.md` when the state ends; preserve dates and supersession links.
 - **Split:** split any topic or history index at ~25 entries or ~3 KB. Keep `MEMORY.md` under
   ~6 KB/~45 lines by moving detail down, not by importing the sub-index at startup.
 - **Subfolders:** consider only after ~500 files and after testing host retrieval. A flat folder
   keeps links and validation simple.
+
+## Earned by repetition, dropped on contradiction
+
+These rules follow the fact lifecycle that TokenEconomizer (Microsoft Research and UC Berkeley)
+measured on coding agents: a fact is injected only once repeated evidence supports it, and is
+retired as soon as later sessions contradict it.
+
+- **Save on repetition, not on first sight.** A single observation (a command that worked once, a
+  guess about the build) stays in the conversation. Save it when it shows up again in another
+  session, when you state it, or when forgetting it once already cost lost data, money or a rejected delivery.
+- **Promote on confirmations.** Apart from what guides any session (who you are, the product,
+  where the work lives), move a working fact up to `MEMORY.md` only after it changed a decision in
+  **three separate sessions**. Record them in an optional `**Seen:**` line with full
+  dates, and keep the date list short (the last three are enough).
+- **Contradiction wins over memory.** When actual output, code or your instruction contradicts a
+  memory, fix or delete it in that same session; never keep both versions. When the evidence is
+  partial (another environment, an unexplained failure), add `**Stale:** <date> — <what you saw>`
+  instead; a second contradiction deletes it.
+- **No claims of completion.** "Tests pass", "feature done" or "deploy works" are states, not facts:
+  they belong in Git, CI and the task, never in memory.
+- **Drop what no longer fires.** A `MEMORY.md` entry that has not changed a decision for a month
+  of regular work moves down to its sub-index, so the startup block stays small.
+- **Never prune by age.** Do not cut a sub-index to "the latest N" entries or drop facts because
+  they are old: in the study, a revision that kept only the two latest fixes scored 36.6 against
+  55.7 for the indexed design it replaced. Old facts that still fire stay; move entries down or out
+  only on contradiction or when they stop changing decisions.
 
 ## What never goes in
 

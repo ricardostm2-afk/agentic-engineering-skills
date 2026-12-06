@@ -11,6 +11,7 @@ This file records the sources and why the method works this way.
 |---|---|
 | Uiverse gallery, [`uiverse-io/galaxy`](https://github.com/uiverse-io/galaxy/tree/adbd2adde0a299a3956ea288fb444ec01891ca41) (MIT, [licence](../licenses/LICENSE-uiverse-galaxy)) | the 34 concepts in `references/mechanisms.md`, rewritten as principles, without copied code; each links to its source file at that commit |
 | Web platform standards and documentation: W3C WCAG 2.2, web.dev Baseline, MDN, webstatus.dev and the Interop project | the dated snapshot `references/web-platform-2026-10.md` (Baseline, CSS, HTML and DOM, accessibility, performance, Interop) and WCAG 2.2 reflow in `references/ui-without-slop.md` |
+| [transitions.dev](https://transitions.dev), [`Jakubantalik/transitions.dev`](https://github.com/Jakubantalik/transitions.dev/tree/0216a76779c8832d94ccc70de281a8314280a74a) (recipes and skills under its own licence: free use in products, no redistribution of the library; tooling MIT) | `references/motion.md`: the motion-token scale by usage, open/close asymmetry, hover, delay and stagger rules, and the audit procedure, rewritten as principles without copied recipes; the recipes stay an optional install |
 | Original work | blockers B1–B24 (`references/ui-without-slop.md`), the detector (`scripts/`, with tests and fixtures, measured against a real app) and evaluation cases (`evals/cases.json`) |
 
 ## Why this method

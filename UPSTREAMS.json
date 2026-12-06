@@ -89,7 +89,7 @@
       "targetPath": "skills/agentic-ci-audit/SKILL.md",
       "mode": "adapted",
       "reason": "Generic English adaptation: removes REA-local commands and contracts while preserving method and distinguishing scope.",
-      "targetSha256": "6a3563c790f79c72ff3c0d51868cc464d550845c2fb9abfff29989bc4c4dd362"
+      "targetSha256": "4ddc68934cb14eb167b573dd66d0e1c850decb3df5518fad00071a88862843cc"
     },
     {
       "upstream": "rea",
@@ -98,7 +98,7 @@
       "targetPath": "skills/agentic-analysis-optimization/SKILL.md",
       "mode": "adapted",
       "reason": "Generic English adaptation: removes REA-local commands and contracts while preserving method and distinguishing scope.",
-      "targetSha256": "894d44e0a910f5ece8487f9bfe308d06d3e1c9718d48138851f74b75c5fe7039"
+      "targetSha256": "bcfc20717272331c1f3f2d0c2c20e16a616742c16595643e250c4e71324eb6b6"
     },
     {
       "upstream": "rea",
@@ -107,7 +107,7 @@
       "targetPath": "skills/agentic-tool-design/SKILL.md",
       "mode": "adapted",
       "reason": "Generic English adaptation: removes REA-local commands and contracts while preserving method and distinguishing scope.",
-      "targetSha256": "a53766a7eb94e06e53ab4c1349011172000976b57460a6e8a16391e6674b7968"
+      "targetSha256": "8499ef39e5986d56d0f045c05e7bbe215405bb0b99986fdc2829bdbbf5dd8987"
     },
     {
       "upstream": "rea",
@@ -152,7 +152,7 @@
       "targetPath": "skills/agentic-architecture/SKILL.md",
       "mode": "adapted",
       "reason": "English adaptation retaining source-grounded module analysis, measured history/call-site evidence and seam/test reasoning. Local assess/design/refactor modes bound the stopping point; text is the default report and alternatives, questions and execution depend on material uncertainty and authorization.",
-      "targetSha256": "79079ab89106af423d77e2a5c0cf79a9361dae7c730a145d93625abfde9a5261"
+      "targetSha256": "041ba35d48a1f10c50ca8759c31e5ea3bb63e5f96d9d5dde67247d485bda5d0a"
     },
     {
       "upstream": "mattpocock",
@@ -170,7 +170,7 @@
       "targetPath": "skills/agentic-architecture/references/deepening.md",
       "mode": "adapted",
       "reason": "English adaptation with the report's dependency-category labels. Old shallow-module tests are removed only after the agentic-implement refactor recipe.",
-      "targetSha256": "f756f46886831ee259d174c71196c7ce029893abd8982830dc2a611dbe71c164"
+      "targetSha256": "6ba98e291381daaf51111cac2ef00a4f97e17bae9009f06cdfe695fc63f82dac"
     },
     {
       "upstream": "mattpocock",
@@ -224,7 +224,7 @@
       "targetPath": "skills/agentic-fix/references/diagnosis.md",
       "mode": "adapted",
       "reason": "English adaptation of diagnosing-bugs phases after the red cycle: secrets, minimization, falsifiable hypotheses, instrumentation and closure, with history evidence added. The human checkpoint before testing hypotheses is optional; the human-loop script and GLOSSARY.md/ADR references are omitted.",
-      "targetSha256": "1e22faaf27559bdcc6ffc460bdfd5973915ab78b48b2e8981c1534235df7dd73"
+      "targetSha256": "a68360ed8d34a28cb3fe9e54e7d40befb44373e30b202b9045d36bb0aa49d19c"
     },
     {
       "upstream": "mattpocock",
@@ -242,7 +242,7 @@
       "targetPath": "skills/agentic-implement/SKILL.md",
       "mode": "adapted",
       "reason": "Only step 3 (test first, vertical slices, public seam) derives from tdd. Original closed-brief workflow adds role-scoped context, single task-state ownership, exact-state evidence reuse, logical commits and status handoffs.",
-      "targetSha256": "d180667c80abc0b85295d4a2e517cadec6efcd2b2aad9c3727090380e38293a9"
+      "targetSha256": "8651e90a01aa5cc7a1d8b9fe5beaaa232cc23603e44e34b1cd1b322cd0fdd448"
     },
     {
       "upstream": "mattpocock",
@@ -251,7 +251,7 @@
       "targetPath": "skills/agentic-implement/references/tests.md",
       "mode": "adapted",
       "reason": "English adaptation of public seams and mocks at system boundaries from tdd/mocking.md. Adds process cleanup, timeouts, refactor proof and gate-cycle rules; repeated orphan checks apply only to process-lifecycle changes or an observed hang/flakiness investigation.",
-      "targetSha256": "12f2a0e95fe097b2b6b1d127d7c55e159c17a053a024ef79f0b4d4f6b4f0f3d3"
+      "targetSha256": "2ecb8432478cae2ec9e7120e8c909db49d21c426d3b93d9bf91e87905a10d4fd"
     },
     {
       "upstream": "mattpocock",

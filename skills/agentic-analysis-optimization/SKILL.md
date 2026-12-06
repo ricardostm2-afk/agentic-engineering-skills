@@ -32,6 +32,7 @@ Follow a public CLI/MCP/API task to the producer. Measure admission/identity, an
 | Full report for a few facts | Move selection/projection earlier | Full facts/evidence remain accessible and coverage is declared |
 | Large temporary buffers | Decode incrementally | Entire admitted document validated; retention also accounted for |
 | Many homogeneous reads | Share admission or batch | Identity, required ordering and individual failure preserved |
+| Polling a fixed short timeout | Caller-set timeout or blocking wait | Same completion; fewer waiting calls |
 
 A cache, index, batch endpoint or orchestration layer needs identified removed work and maintenance cost. Projecting after materializing everything may reduce output without improving time or memory. Fix missing/wrong facts before comparing speeds against a more complete workflow.
 
@@ -47,10 +48,10 @@ Bound the process family and retained state, not just parent heap or worker coun
 
 ## Compare equivalent completions
 
-Run the real public workflow before/after with equivalent inputs, results, coverage and evidence semantics. Include small cases, distinguish cold sessions, runtime caches and OS caches; alternate/repeat when variance changes the decision. A fake engine does not qualify the real provider.
+Run the real public workflow before/after with equivalent inputs, results, coverage and evidence semantics. Include small cases, distinguish cold sessions, runtime caches and OS caches; alternate/repeat when variance changes the decision. A fake engine does not qualify the real provider. General checks on any measured number (limiter, errors, work really done): `<agentic-implement>/references/measurement.md` (sibling: `$AGENTIC_IMPLEMENT_DIR` first, then as `<agentic-project>`).
 
 Report results, phase timings, total time/CPU, process-family peak and accounting method, limit stops and cleanup. Summed RSS may count shared memory more than once. Check payload and profiler exit statuses; retain failed attempts and unmeasured costs.
 
-To claim token reduction, count discovery/schemas, arguments, responses, retries and continuations needed to complete the task. Separate tokenizer estimates from actual model usage. Smaller JSON proves neither fewer tokens nor a better investigation.
+To claim token reduction, count discovery/schemas, arguments, responses, retries, continuations and context resent each turn to complete the task. Separate tokenizer estimates from actual model usage. Smaller JSON proves neither fewer tokens nor a better investigation.
 
 Close with the bottleneck, change at its owner, preserved semantics, checks run, measurements and limits. Distinguish local experiment from integrated/published code. Stop when the demonstrated bottleneck is resolved or further benefit is speculative.

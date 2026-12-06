@@ -20,8 +20,8 @@ host capabilities and substitutes through `references/host-compatibility.md`; us
 when their module is selected. Tool availability is not authorization to publish or install.
 
 The common resolver maps `<agentic-feature>` (`$AGENTIC_FEATURE_DIR`), `<agentic-design>`
-(`$AGENTIC_DESIGN_DIR`), `<agentic-code-review>` (`$AGENTIC_CODE_REVIEW_DIR`) and
-`<agentic-architecture>` (`$AGENTIC_ARCHITECTURE_DIR`). These are conditional dependencies,
+(`$AGENTIC_DESIGN_DIR`), `<agentic-code-review>` (`$AGENTIC_CODE_REVIEW_DIR`),
+`<agentic-implement>` (`$AGENTIC_IMPLEMENT_DIR`) and `<agentic-architecture>` (`$AGENTIC_ARCHITECTURE_DIR`). These are conditional dependencies,
 not skills to load during every bootstrap.
 
 ## 1. Select scope and resume
@@ -45,7 +45,7 @@ the relevant modules below, not every artifact automatically. State the reason f
 | **Spec Kit** | Requested, already adopted, or justified by work needing its full spec workflow | Phase 5; `.specify/` and project-local integrations/constitution |
 | **Planning** | The user needs an initial backlog or an explicit team work process | Phases 2, 8 and 9 as needed; selected decisions/glossary, methodology and backlog |
 | **Board** | Persistent multi-agent coordination or a visible tracker is useful and wanted | Phase 7; CLI state and Markdown view, or authorized publication |
-| **Agent instructions** | After selected modules, if their commands/rules need an entry point | Phase 6; update `AGENTS.md`; add `CLAUDE.md` or `REVIEW.md` only where useful |
+| **Agent instructions** | After selected modules, if their commands/rules need an entry point | Phase 6; update `AGENTS.md`; add `CLAUDE.md` or `REVIEW.md` only where useful; `.claude/skills/verify/` for a runnable surface |
 
 Modules are independent unless their procedure needs a specific input. Reuse an existing decision,
 test command, tracker or constitution; do not enable another module merely to get its filename.
@@ -69,7 +69,9 @@ future `(phase N)` pointers or a status document solely to make all phases appea
 - **Adopt safely.** Preserve unrelated work and existing rules. Show a scoped diff for existing
   instructions, hooks or configuration; apply changes covered by the request or prior approval.
   Ask only for new scope or an action still requiring authorization, not for approval already
-  given. Do not replace an existing workflow just to match these templates.
+  given. Do not replace an existing workflow just to match these templates. On a large
+  unfamiliar codebase a code graph (`<agentic-implement>/references/code-graph.md`) speeds the
+  audit. Graphify's assistant integration and git hooks are a setup choice: offer, never default.
 - **Exact commands and scope.** Discover the actual runtime, package manager, install/start/check
   commands, applicable directories and restricted areas. Record prerequisites and observed
   failures accurately. “Done” needs measured evidence (command + result); an unrun command is

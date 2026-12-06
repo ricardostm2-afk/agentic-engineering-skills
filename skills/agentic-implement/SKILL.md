@@ -61,9 +61,10 @@ and see it red for the right reason. Seam, interface and module, here and in the
 `<agentic-architecture>/references/vocabulary.md` defines.
 
 Work in **vertical slices**: one test, the minimum implementation to turn it green, then the next.
-Good tests, bad ones to avoid, timeouts and child processes, and proving a forced red:
-`references/tests.md`. In a refactor task (structure changes, behavior does not), there is no new red:
-follow “Refactor” in `references/tests.md`, with its own completion criterion.
+Good tests, bad ones to avoid, property, differential and flaky tests, timeouts and
+child processes, and proving a forced red: `references/tests.md`. In a refactor task (structure changes, behavior does not), there is no new red:
+follow “Refactor” in `references/tests.md`, with its own completion criterion. A measured number
+(faster, smaller, a score) follows `references/measurement.md`.
 
 Done when the test runs red and the failure shows the missing behavior rather than a setup error.
 
@@ -78,6 +79,7 @@ Done when the brief explains every line of the diff.
 ## 5. Green with proof
 
 Obtain proof for the new test, area tests and typecheck using the brief's or `AGENTS.md`'s commands.
+A user-visible change also runs the affected rows of the project `verify` skill, when it exists.
 Reuse valid results only under `references/evidence.md` (exact code/tree, command and relevant
 inputs); run missing or invalid checks. Save each command, state, inputs and result. A skipped test, missing database or setup returning empty counts as
 **red**. Measure the command's own exit code, without a pipe. Project proof rules, when present,
@@ -86,9 +88,9 @@ override this list.
 **Two failures at the same gate.** If two attempts fail the same gate (the same test, typecheck,
 a hook) for the same reason, do not try a third with the same idea. Write one sentence stating the
 premise both share, what both took for granted, and look in code, test and brief for what disproves
-it. If it falls and the new approach fits the brief, proceed and say so in the handoff; if it does
-not fit, or you cannot find the premise, return `blocked: premise <the sentence> — <what you saw>`,
-with your recommendation.
+it. If it falls and one new approach fits the brief, proceed and say so in the handoff. Only one: if
+it fails the same way, if none fits, or if you cannot find the premise, return
+`blocked: premise <the sentence> — <what you saw>`, with your recommendation.
 
 **Code, spec or test.** A persistent red can come from code, spec or test. Before returning
 `spec-conflict`, write all three hypotheses, each with evidence confirming or disproving it: code

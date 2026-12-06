@@ -4,6 +4,10 @@ Use after the selected modules to expose their actual rules and commands. Minima
 write the same small entry point directly. Read `references/agents-md.md`; third-party
 `writing-for-agents` is optional and uses the common resolver.
 
+When the repo has a runnable surface (app, CLI, service), create the project `verify` skill from
+`references/verify-skill.md` and `assets/verify-skill.template.md`, and link it from `AGENTS.md`
+only after it runs green.
+
 Start from the existing instructions and `assets/AGENTS.template.md`, treated as a menu. Keep
 only sections and pointers that apply. Add `CLAUDE.md` from `assets/CLAUDE.template.md` only when
 the active host needs an import/bridge; avoid a second source of rules. Add `REVIEW.md` only

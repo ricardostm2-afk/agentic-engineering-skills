@@ -27,7 +27,9 @@ and an area's `escaped` lessons.
 
 ## Fix at the source
 
-Do not resolve repeated findings by repeating them. In order:
+Do not resolve repeated findings, or a correction the user had to make twice, by repeating them.
+Follow `encode-corrections.md` (architecture → types → lint whose error names the fix → test →
+prose). In order:
 1. if a machine detects it without false positives, make a guard, lint rule or test (prove
    refusal: seeded defect red, restored green);
 2. otherwise one `REVIEW.md` line (“What failure means here” or “Repeated findings”, `review-md.md`)
@@ -59,6 +61,28 @@ A reviewer change is any change to brief, `REVIEW.md`, prompts, model, effort or
   caught cases); applies only with at least 1 caught case.
 - Results (cases run, caught before/after, clean) go in change commit message.
 - Measure recall alongside noise, never alone: flagging much raises recall and overwhelms author.
+- **Recall by stage.** Report caught cases at three points: raw lens findings, after confirmation
+  (`panel-and-rounds.md` §6: verifier, fixer reproduction), and in the final report. One end-to-end number hides a bug that
+  a lens found and consolidation or the verifier dropped. Fix the stage that lost it.
+- **Credit only the right bug.** Each escaped case carries a one-sentence answer key. A finding counts
+  only when it describes that bug, not merely when it lands on the same hunk.
+- **Keep tuning and test cases apart.** Tune the brief or `REVIEW.md` on some cases and judge the
+  result on others. Stop raising recall when the next gain only fits the cases, not new changes.
+
+## Turning misses into rules
+
+Adapted from https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/. Two ways
+to find rules worth adding:
+
+1. **Mine reviews and reverts.** A candidate pattern needs at least 2 PRs or lessons, and a trigger
+   that can be read from a diff. Before adding it, try to disprove it: look for merged changes that
+   match the trigger and were fine. Then propose it as a diff for the human to approve.
+2. **Replay against an incident.** Run the review on the change that caused a known incident. If the
+   panel misses the bug on a small diff, the reviewer lacked information. Add the `REVIEW.md` line or
+   the reliability-checklist item that would have caught it (`review-md.md`), and keep the case as an
+   escaped evaluation case.
+
+Each rule earns its place: prune it when it stops matching or catching (`review-md.md`, “Prune”).
 
 ## A/B instructions
 
@@ -70,7 +94,9 @@ have misdirected an agent or caused excess work in recent sessions:
 3. compare result quality, behavior, tool calls, tokens, time and cost. One run each is a clue,
    not a measurement: repeat when differences are small.
 
-Keep the winner; put comparison in commit message.
+Keep the winner; put comparison in commit message. Both runs get the task as a user would type it:
+neither is told a comparison is happening or what is being varied, and the result is judged from
+the trace and the work, not from what the run says it followed.
 
 ## Model and effort
 
@@ -91,3 +117,27 @@ Keep the winner; put comparison in commit message.
 Small projects need only integration commit `Review:` lines (`git log --grep '^Review:'`): rounds
 to pass, first-round pass count, share of “wrong”/“does not matter” responses (noise), `escaped`
 lessons by area. Precision, recall and hours saved only when measured; never estimate them.
+
+**Revert rate.** Integrated changes reverted within 30 days, divided by changes integrated in the
+same window. Count from history, for example `git log --since=60.days --until=30.days --first-parent`
+on the integration branch against `git log --grep '^Revert' --since=60.days` whose reverted SHA falls
+in that window. State the window and the counts; under ~50 integrated changes report the counts
+without a rate. A falling rate is evidence that the defenses work; a rising one points at the area
+to read in the `escaped` lessons. Lauren Tan's team judges an agent-heavy codebase by it (“All Code
+Is Slop (Except Mine)”, AI Engineer, 2026-11-14: about 0.5% at ~11,000 PRs a month).
+
+## Before an unattended loop
+
+Foundations come before a factory: automating a sloppy inner loop produces more slop and burns
+tokens. Before proposing scheduled agents, auto-merge, or a loop that finds and fixes bugs without
+a human in it, check and report:
+- the project's checks and `verify` skill (`<agentic-project>/references/verify-skill.md`) run
+  green 3 times in a row on a clean tree, and the loop runs the same gates as a human change;
+- repeated mistake classes are encoded as checks (“Fix at the source” above), not left as prose;
+- the revert rate is measured, with counts, and the loop's own changes are counted in it;
+- the loop has a stop: a cap on changes per run and a rule that pauses it when its reverts rise;
+- each run leaves a decision trail a human can audit afterwards, one row per attempt with its
+  evidence (`<agentic-feature>/references/decision-trail.md`).
+
+Any gap is the first work item, not a reason to skip the loop silently. Turning on the loop, or
+lowering the review level for its changes, remains the user's decision.

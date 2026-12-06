@@ -52,6 +52,7 @@ only the review capsule and its lens brief. References are instructions, not add
 - `references/variants.md` and `references/directions.md`: detailed variant procedure and direction
   grammars, only when choosing a new direction.
 - `references/mechanisms.md`: optional mechanism choices after relevant product research.
+- `references/motion.md`: when building, adjusting, reviewing or auditing transitions and animations.
 - `references/web-platform-<yyyy-mm>.md`: latest unexpired snapshot only when choosing a platform
   capability; verify material current claims with primary evidence.
 - `references/origin.md`: method sources, when changing the skill.

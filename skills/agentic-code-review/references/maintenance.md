@@ -12,7 +12,8 @@ look and what evidence justifies each change, and deliver small cleanups for rev
 or a scheduled task without that request. Project request-only audit rules (`AGENTS.md`,
 `REVIEW.md`, decisions) override any trigger here.
 
-Suite or CI audits, including flaky and slow tests, enter through `agentic-ci-audit`.
+Suite or CI audits, including flaky and slow tests and pruning tests that guard no behavior, enter
+through `agentic-ci-audit`.
 The criteria below for those cases guide review of the resulting diff; they do not activate maintenance.
 
 ## Rules (preventing false positives)
@@ -75,7 +76,8 @@ level. Normal review agent ceiling and rounds apply.
 ## Flaky tests and slow CI
 
 - Flaky: from recent CI runs, one fix attempt per test; accept only clear, simple working fixes
-  (test passes N consecutive times).
+  (test passes N consecutive times). Never a skip, sleep or retry-until-pass. With no cause found,
+  delete the test and record why, following `<agentic-implement>/references/tests.md` “Flaky tests”.
 - Slow CI: idea table ordered by daily minutes saved, estimated from run history; one change per commit.
 
 ## Model and effort

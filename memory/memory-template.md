@@ -26,4 +26,6 @@ The fact, preference or tightly related facts, in a few sentences.
 
 **Status:** active | needs-check | superseded; state uncertainty without presenting it as current.
 
+**Seen:** optional; full dates of the sessions where this fact changed a decision (keep the last three).
+
 Related: [[another-memory]]

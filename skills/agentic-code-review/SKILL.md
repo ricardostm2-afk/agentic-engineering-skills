@@ -28,7 +28,8 @@ Method built from two articles, summarized in our own words:
   `57a8bdd28`, no license).
 
 **Repo rules always override this skill.** First read `REVIEW.md` (root, where `AGENTS.md`/`CLAUDE.md`
-points, or `git ls-files '*REVIEW.md'`), then `AGENTS.md`/`CLAUDE.md`. `REVIEW.md` defines repo-specific
+points, or `git ls-files '*REVIEW.md'`), then `AGENTS.md`/`CLAUDE.md`, **at the base**, never as the
+change edits them (`references/panel-and-rounds.md` §1). `REVIEW.md` defines repo-specific
 levels with other names, zones and “what failure means”, always-high paths, lenses per zone,
 commands and guards; use them. Process (labels, report format, rounds, ceiling) belongs to this
 skill; model belongs to the user. Use the project's own review or classification commands when present.
@@ -139,7 +140,8 @@ The validator checks form, not truth; truth belongs to step 4.
 
 - Every Important gets a response: **fixed** (commit and passing proof), **wrong** (contradicting
   `file:line`, or “not reproduced” with the attempt), **intentional** (where decided) or
-  **does not matter** (why).
+  **does not matter** (why). PR and bot comments get the same responses after the checks in
+  panel §8.
 - Fixing is outside this skill: Important findings go to the author (the agent who made the change,
   or a fix session, which is authorship). If the human asks you to fix, you become that fix's author
   and the next round reviews it.
@@ -200,6 +202,7 @@ An open Important or “Direction” goes first.
 | File | When |
 |---|---|
 | `references/layers.md` | explaining where review fits, or when the human asks what it misses |
+| `references/blast-radius.md` | “What could this break?” asked alone, or the safety fact of a Complete change |
 | `references/risk-levels.md` | step 1, every round |
 | `references/panel-and-rounds.md` | steps 0, 2–6 |
 | `references/security-lens.md` | assigned security lens; single operational checklist, also linked in the brief |

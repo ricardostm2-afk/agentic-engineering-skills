@@ -1,8 +1,9 @@
-# Page production and proof
+# Strict page paths
 
-Read only when producing an actual explanation, walkthrough or lesson page. This procedure does
-not turn a text/diagram answer into a page requirement. Use `references/static-page.md` for the
-static packager's accepted elements, CSS, limits and exit codes.
+The normal page is written by the agent for the question (`references/interactive-pages.md`). Use
+these packagers instead only when the page must carry no JavaScript at all, or must run code that is
+not the agent's own (user-supplied snippets, third-party output) behind an isolation boundary.
+`references/static-page.md` has the static packager's accepted elements, CSS, limits and exit codes.
 
 ## Static composition
 

@@ -63,6 +63,28 @@ It is a separate verifier, not a native custom-code grader. It rejects the plant
 repairs, broken same-organization behavior and mutation before denial. It does not prove RED/GREEN
 ordering. Exit codes are 0 (pass), 1 (behavior failed), and 2 (invalid invocation).
 
+## Keep the case blind
+
+An agent that can tell it is being measured behaves differently, and a judge that knows which side
+is which scores what it expects. For every new or changed case:
+
+- **The prompt is an organic request.** It states the goal a user would type. It names no skill and
+  none of these words: eval, evaluation, test case, judge, grader, rubric, score, benchmark,
+  experiment, candidate. `tests/evals.test.mjs` rejects them in every `prompt.md`.
+- **Nothing the agent can read gives it away.** Scaffolded directories, branch names, commit
+  authors and messages look like a project a user might have. Expected answers, rubrics and graders
+  are never copied into the live checkout.
+- **Do not ask the agent what it followed.** Asking it to list the skills, rules or files it applied
+  elicits the chain instead of measuring it. Ask for the work; grade from the trace (tools called,
+  files actually opened, order of writes) and from the shape of the result, never from self-report.
+- **One run does not know about the others.** No prompt mentions other runs, variants or models.
+- **The judge sees labels, not names.** When two variants are compared, one judge scores both in a
+  single pass on one scale, with outputs under neutral labels and no model or variant name.
+- **Read the outputs yourself.** A judge verdict that disagrees with your own end-to-end reading
+  means a biased judge or an ambiguous rubric; resolve it before promoting a variant.
+
+Blinding rules adapted from the eval playbook of `cursor/plugins` pstack (MIT, revision `93b916d4a`).
+
 ## Without a model
 
 ```bash
@@ -200,3 +222,31 @@ when observed usage is absent. No automatic estimator or provider adapter fabric
    Write the prompt as a user request without skill-name hints.
 3. Extend `tests/evals.test.mjs` for the fixture and contract. Inspect actual agent traces and grader
    decisions before treating the case as evidence of behavior.
+4. When the case exists to show that a skill change fixes a behavior, run it first on the revision
+   before the change and see it fail there. A case that already passes on that revision guards
+   against regressions; it does not show the change works. Spread across repetitions is a result
+   too: outputs that still vary widely after the change mean the wording does not bind yet.
+   Adapted from the skill-testing guidance of `obra/superpowers` (MIT, revision `22f0b463`).
+
+## Change a skill from evidence
+
+When traces show a skill misdirecting work, treat each edit as a candidate that must beat the
+current version, not as an improvement by default:
+
+1. **Diagnose in layers.** Summarize each case run (what the agent did and where it went wrong),
+   then each full run, then consolidate across runs before editing. Raw logs are too long to compare;
+   one bad run is a clue, a failure seen across runs is a target.
+2. **One idea per candidate.** A candidate changes one thing: a step, a wording, a memory or
+   handoff design. Several ideas in one revision cannot tell you which one helped.
+3. **Judge on cases you did not diagnose from.** Keep some cases out of the diagnosis and decide on
+   those, as `agentic-code-review`'s `learning.md` does for the reviewer. A revision that fixes only
+   the cases it was written from fits them, not the next task.
+4. **The incumbent stays by default.** Most revisions lose: in Meta FAIR's study of self-improving
+   agent memory, 37 of 44 generated revisions did not beat the best earlier version, and a plausible
+   simplification fell well below it. Promote only a candidate that wins on held-out cases over
+   repeated runs (`metrics.mjs --min-runs`), and record the losers and their results in the commit
+   message so nobody retries them.
+
+Adapted from *Self-Improving Memory: Meta-Optimization and Harness Distillation for Continual
+Learning Agents* (Meta FAIR, 2026, https://facebookresearch.github.io/RAM/blogs/self_improving_memory/),
+summarized in our own words.
