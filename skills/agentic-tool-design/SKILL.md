@@ -32,11 +32,11 @@ Extend a tool when intent and contract match; create another for materially diff
 
 Shapes do not impose prefixes. Prefer reusable primitives; add a workflow when repeated use demonstrates a result that can be safely composed. A business-specific interpretation does not belong in a generic decoder. Batching is worthwhile only if it preserves identity, required ordering and individual failures.
 
-Normal commands and scripts may suffice to compose experiments. An orchestration language, replay or prepare/execute needs a demonstrated need; a plan does not prove execution.
+Normal commands and scripts may suffice to compose experiments; before adding a specialized tool, check whether the shell and a script already cover the task. An orchestration language, replay or prepare/execute needs a demonstrated need; a plan does not prove execution.
 
 ## Define input and response
 
-Make target identity, action/output choices and required fields explicit; remove ignored options. Deliver useful facts inline, sources/locations, producer identity, coverage, inferences and unknowns. Do not require extra queries just to discover what the response means.
+Make target identity, action/output choices and required fields explicit; remove ignored options. Deliver useful facts inline, sources/locations, producer identity, coverage, inferences and unknowns. Do not require extra queries just to discover what the response means. Let callers set the timeout of long operations; a short fixed one turns waiting into polling.
 
 For large responses, provide summaries/selection/stable pagination with access to full evidence. Define the universe to which counts and limits apply. Missing coverage is unknown, not an absence of facts; a complete inventory does not make all providers available. Distinguish observed, derived and inferred relationships.
 
