@@ -98,7 +98,7 @@
       "targetPath": "skills/agentic-analysis-optimization/SKILL.md",
       "mode": "adapted",
       "reason": "Generic English adaptation: removes REA-local commands and contracts while preserving method and distinguishing scope.",
-      "targetSha256": "0863662bc93d0acf84dedaf76142258d952b119c12e2c417bcfda6e01cd3a237"
+      "targetSha256": "bcfc20717272331c1f3f2d0c2c20e16a616742c16595643e250c4e71324eb6b6"
     },
     {
       "upstream": "rea",
@@ -107,7 +107,7 @@
       "targetPath": "skills/agentic-tool-design/SKILL.md",
       "mode": "adapted",
       "reason": "Generic English adaptation: removes REA-local commands and contracts while preserving method and distinguishing scope.",
-      "targetSha256": "a53766a7eb94e06e53ab4c1349011172000976b57460a6e8a16391e6674b7968"
+      "targetSha256": "8499ef39e5986d56d0f045c05e7bbe215405bb0b99986fdc2829bdbbf5dd8987"
     },
     {
       "upstream": "rea",
