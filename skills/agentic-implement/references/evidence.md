@@ -40,8 +40,17 @@ for the resulting state. If that exact combined state and its relevant inputs al
 proof, reuse it; do not run the same suite again at receipt, review and delivery. Patch-equivalent
 review does not prove runtime compatibility with a changed base.
 
+Between lanes, run focused area/connection checks. Full required gates run on the final combined
+state; earlier only for an intermediate release, explicit project gate or risk focused checks cannot resolve.
+
 Keep historical red evidence tied to its base and green evidence tied to the resulting state.
 Do not rerun a base failure merely to restate it. Reviewer independence still requires deriving
 acceptance from intent rather than the author's tests; it does not require duplicating an already
 valid command execution. Two consecutive suite runs are required only when process lifecycle
 changed or a concrete orphan/flakiness failure is being investigated (`tests.md`).
+
+## Carry review coverage forward
+
+Carry review scope/base/HEAD, owned questions/lenses, findings/responses and budget used.
+Reuse follows `<agentic-code-review>/references/panel-and-rounds.md` §1/§9 across pilot/lane/UI/final/
+resumed work. New roles/skills keep the budget; new passes need uncovered delta/integration questions.

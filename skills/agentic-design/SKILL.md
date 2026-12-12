@@ -17,7 +17,8 @@ Host differences and sibling resolution follow
 `<agentic-project>/references/host-compatibility.md`; find that sibling through
 `$AGENTIC_PROJECT_DIR` first and read the reference when the host varies. `<skill>` means the
 folder containing this file; run its scripts from the project repository root. The sibling
-`<agentic-implement>` (`$AGENTIC_IMPLEMENT_DIR`) follows the same lookup reference.
+`<agentic-implement>` (`$AGENTIC_IMPLEMENT_DIR`) and `<agentic-code-review>`
+(`$AGENTIC_CODE_REVIEW_DIR`) follow the same lookup reference.
 
 ## Select the mode before loading context
 
@@ -34,10 +35,16 @@ A cross-screen system change uses variants on a pilot, then extends the chosen d
 | **review** | base, reviewed SHA, intent/variant, screenshots → evidenced findings and detector result | `references/review-mode.md` |
 | **targeted adjustment** | requested correction and current screen → only the correction with before/after proof; no variants or redesign | `references/targeted-adjustment.md` |
 
-Each operational capsule names its minimal shared rules and proof sections. Do not load every
+Each capsule names its minimal shared rules and proof sections. Do not load every
 reference or other modes. A delegated UI writer receives the exact build/targeted reference path,
 project rules and required proof; it does **not** preload this entire skill. A reviewer receives
 only the review capsule and its lens brief. References are instructions, not additional skills.
+
+For web platform decisions (HTML/CSS, browser APIs, accessibility or client-side performance),
+read `references/modern-web-guidance.md` before choosing a mechanism. Use targeted guides,
+project browser targets and the caller's research. This also applies to the web review lens.
+Added or changed controls follow `references/operable-ui.md`; motion, `references/motion.md`.
+Text-only edits and non-web documents skip this lookup.
 
 ## Rules and proof sources
 
@@ -52,9 +59,10 @@ only the review capsule and its lens brief. References are instructions, not add
 - `references/variants.md` and `references/directions.md`: detailed variant procedure and direction
   grammars, only when choosing a new direction.
 - `references/mechanisms.md`: optional mechanism choices after relevant product research.
-- `references/motion.md`: when building, adjusting, reviewing or auditing transitions and animations.
 - `references/web-platform-<yyyy-mm>.md`: latest unexpired snapshot only when choosing a platform
   capability; verify material current claims with primary evidence.
+- `references/modern-web-guidance.md`: the lookup above, plus measured browser performance and
+  explicitly requested broad legacy modernization.
 - `references/origin.md`: method sources, when changing the skill.
 - `scripts/detect-slop.mjs`: run the detector; tests: `node --test <skill>/scripts/*.test.mjs`.
 - `evals/cases.json`: behavior cases, when changing the skill.
@@ -66,7 +74,7 @@ Without a Skill tool, read this router and only the selected capsule. Invocation
 subagents, build and critique are separate passes labelled “non-independent critique”. Missing
 browser or `node` capability remains an explicit proof limitation (`references/mode-rules.md`).
 
-Refresh a web-platform snapshot as a separate authorized task, not part of feature delivery.
+Refresh a web-platform snapshot only as its own authorized task, outside feature delivery.
 A new detector rule starts as a notice until tuned against a well-designed product, unless exact;
 add a regression test. UI rules live once in `ui-without-slop.md`; modes link to them. Validate
 changed behavior with relevant `evals/cases.json` cases using an agent that did not write the change.

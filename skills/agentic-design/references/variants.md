@@ -70,10 +70,11 @@ screenshots (contrast against the actual background, density, empty state).
    (`ui-without-slop.md` §7). Read notices, "Allowed" findings and pre-existing findings one by one.
 2. **The checklist** in `ui-without-slop.md` §5, for what a detector cannot see (lists, empty
    states, hierarchy, one dominant action, secondary text, pretend states, the cover-the-logo test).
-3. **Independent critique**: another agent, which did not build the variant, receives the
-   screenshots and task (not the answer you expect), checks them against §2 and §5 of
-   `ui-without-slop.md` and returns findings. Without subagents, make a separate pass yourself
-   and say so when showing it ("non-independent critique").
+3. **Independent critique**: one critic who did not build the variants receives the entire set,
+   screenshots and task (not the answer you expect), checks §2/§5 of `ui-without-slop.md` and
+   returns findings. Follow `variants-mode.md`'s coverage and shared-budget contract; corrections
+   need focused proof, and further critique needs a material uncovered question. Without subagents,
+   make a separate pass yourself and say so when showing it ("non-independent critique").
 
 ## 5. Capture
 
@@ -98,5 +99,7 @@ asks directly, with these options.
 Save in the caller's specified folder (on its own: a temporary folder outside the repository,
 whose path you give the human): screenshots, mockup HTML (or the prototype's route location)
 and `choice.md` with the chosen variant, source of the choice (human or delegated), requested
-adjustments, captured resolutions and themes, and prototype location. The chosen variant becomes
-the **review reference**: compare implementation with these screenshots (`proof.md`).
+adjustments, captured resolutions/themes, prototype location and critique record pointer. The
+chosen variant becomes the **review reference**: compare implementation with these screenshots
+(`proof.md`), preserving approved design decisions. Prototype critique does not establish production
+code correctness; production review covers implementation fidelity and uncovered failures.

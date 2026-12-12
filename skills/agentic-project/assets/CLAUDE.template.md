@@ -7,5 +7,6 @@ keep only the import and Claude Code specifics here. Remove this comment.
 ## Claude Code only
 - For a new feature use `agentic-feature`; to resume project setup, use `agentic-project`.
 - Implementation subagents receive a closed brief and work in their own worktree.
-- Project documents follow the language declared in `AGENTS.md`, or English by default.
+- Project documents follow current user/project language requirements and preserve existing conventions
+  where no language is declared.
 {{Project skills or commands (e.g. /ship, /deploy) and when to use each.}}

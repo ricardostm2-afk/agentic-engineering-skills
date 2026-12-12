@@ -43,6 +43,21 @@ For the failed step, save to `{{evidence folder outside the repo}}`: a screensho
 body, console and server logs, and the network trace. Report: feature, step, expected, seen,
 evidence path.
 
+## Optional release check
+
+Use this section only when validating a release; it is part of `verify`, not a mandatory extra
+skill. Keep it read-only and record the expected commit SHA, observed SHA, passed smoke command,
+explicit migration compatibility (`compatible` or `not-applicable`), verified rollback plan and
+non-empty stop criteria. Start with:
+
+```json
+{"authorization":{"mode":"read-only","requestedEffects":[],"authorized":false}}
+```
+
+Copy the packaged `agentic-project/scripts/release-check.mjs` beside this skill when selected and
+call `verifyRelease(facts)`. A `stop` result blocks the release check. Do not migrate, roll back or
+deploy here; any state-changing effect needs separate explicit human authorization.
+
 ## Teardown
 
 {{stop command}}. Run it after a failure midway too. Check that no process from Boot is left.

@@ -69,7 +69,7 @@ $All = @('claude', 'codex', 'cursor', 'gemini', 'copilot', 'opencode')
 $Legacy = @('codex-legacy')
 # Claude Code agent definitions (-Agents) are agentic-implement assets.
 $AgentsSource = Join-Path (Join-Path (Join-Path (Join-Path $Repo 'skills') 'agentic-implement') 'assets') 'agents'
-$AgentsList = @('implementer', 'implementer-ui', 'researcher', 'reviewer')
+$AgentsList = @('implementer', 'implementer-ui', 'retriever', 'researcher', 'reviewer')
 
 foreach ($s in $Skills) {
   $f = Join-Path (Join-Path (Join-Path $Repo 'skills') $s) 'SKILL.md'

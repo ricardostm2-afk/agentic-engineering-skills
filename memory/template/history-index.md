@@ -1,12 +1,10 @@
 ---
 name: history-index
-description: sub-index of closed states and superseded facts; open only when a past decision or incident matters
+description: sub-index of closed states (completed programs, audits and resolved incidents); open only if you need the past
 metadata:
   type: reference
 ---
 
-Closed states. Each line is a retrieval unit: `- [Title](file.md) — scope, closed date and retrieval trigger`. Split a sub-index in two at ~25 entries or ~3 KB.
+Closed states. Each line is a memory: `- [Title](file.md) — one-line hook`. Split a sub-index in two at ~20 entries or ~2 KB.
 
-<!-- No entries yet. Copy to create a topic sub-index: change name/description and the heading,
-then link it from MEMORY.md. Keep original sources/dates in closed memories; history is not
-current authority. -->
+<!-- No entries yet. Copy this file to create a topic sub-index: change `name`, `description` and the title, and link it in MEMORY.md. -->

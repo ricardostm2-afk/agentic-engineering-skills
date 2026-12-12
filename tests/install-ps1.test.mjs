@@ -124,27 +124,27 @@ test("-Help prints usage and exits 0", options, (t) => {
 });
 
 const AGENTS_SOURCE = path.join(ROOT, "skills", "agentic-implement", "assets", "agents");
-const FOUR_AGENTS = ["implementer", "implementer-ui", "researcher", "reviewer"];
+const AGENT_NAMES = ["implementer", "implementer-ui", "retriever", "researcher", "reviewer"];
 test("-Agents dry run lists files and excerpt, creating nothing", options, (t) => {
   const { home, run } = sandbox(t, [".claude"]);
   const r = run("-Agent", "claude", "-Agents");
   assert.equal(r.status, 0, r.out);
   assert.match(r.out, /^claude \(agents\) → ~\/\.claude\/agents$/m);
-  for (const a of FOUR_AGENTS) assert.match(r.out, new RegExp("^\\s+would copy\\s+" + a + "$", "m"), a);
+  for (const a of AGENT_NAMES) assert.match(r.out, new RegExp("^\\s+would copy\\s+" + a + "$", "m"), a);
   assert.match(r.out, /Excerpt for your CLAUDE\.md/);
   assert.match(r.out, /^## Agents and models per task$/m);
-  assert.match(r.out, /^agents: 4 to copy, 0 already present\.$/m);
+  assert.match(r.out, /^agents: 5 to copy, 0 already present\.$/m);
   assert.ok(!existsSync(path.join(home, ".claude", "agents")));
 });
-test("-Apply -Agents copies exactly four agents without editing CLAUDE.md", options, (t) => {
+test("-Apply -Agents copies exactly five agents without editing CLAUDE.md", options, (t) => {
   const { home, run } = sandbox(t, [".claude"]);
   const claudeMd = path.join(home, ".claude", "CLAUDE.md");
   writeFileSync(claudeMd, "my rules\n");
   const r = run("-Apply", "-Agent", "claude", "-Agents");
   assert.equal(r.status, 0, r.out);
-  assert.deepEqual(readdirSync(path.join(home, ".claude", "agents")).sort(), FOUR_AGENTS.map((a) => a + ".md").sort());
-  for (const a of FOUR_AGENTS) assert.deepEqual(readFileSync(path.join(home, ".claude", "agents", a + ".md")), readFileSync(path.join(AGENTS_SOURCE, a + ".md")), a);
-  assert.match(r.out, /^agents: 4 copied, 0 kept\.$/m);
+  assert.deepEqual(readdirSync(path.join(home, ".claude", "agents")).sort(), AGENT_NAMES.map((a) => a + ".md").sort());
+  for (const a of AGENT_NAMES) assert.deepEqual(readFileSync(path.join(home, ".claude", "agents", a + ".md")), readFileSync(path.join(AGENTS_SOURCE, a + ".md")), a);
+  assert.match(r.out, /^agents: 5 copied, 0 kept\.$/m);
   assert.equal(readFileSync(claudeMd, "utf8"), "my rules\n");
 });
 test("-Agents never overwrites even with -Force; -Project selects repository agents", options, (t) => {

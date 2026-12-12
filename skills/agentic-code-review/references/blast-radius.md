@@ -69,5 +69,5 @@ Asked on its own:
 - **Cleared**: what was checked and why it is fine.
 - **Before integrating**: the cheapest test or script that would catch the real defect.
 
-Ideas from the `blast-radius` and `interrogate` skills of `cursor/plugins` pstack (MIT, revision
-`93b916d4a`), in our own words.
+Ideas from the `blast-radius` and `interrogate` skills of `cursor/plugins` pstack (MIT); see
+`origin.md`.

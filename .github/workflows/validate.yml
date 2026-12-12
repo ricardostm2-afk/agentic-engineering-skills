@@ -35,6 +35,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
+      - run: npm run check:export
       - run: node --test
       - run: node tools/context-budget.mjs
 

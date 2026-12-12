@@ -206,17 +206,17 @@ test("README route parser does not pass empty inputs (control)", () => {
 
 // Optional Claude Code definitions: never overwrite or edit CLAUDE.md.
 const AGENTS_SOURCE = path.join(ROOT, "skills", "agentic-implement", "assets", "agents");
-const FOUR_AGENTS = ["implementer", "implementer-ui", "researcher", "reviewer"];
+const AGENT_NAMES = ["implementer", "implementer-ui", "retriever", "researcher", "reviewer"];
 
 test("--agents dry run lists copies and the whole CLAUDE.md excerpt, creating nothing", (t) => {
   const { home, run } = sandbox(t, [".claude"]);
   const r = run("--agent", "claude", "--agents");
   assert.equal(r.status, 0, r.out);
   assert.match(r.out, /^claude \(agents\) → ~\/\.claude\/agents$/m);
-  for (const a of FOUR_AGENTS) assert.match(r.out, new RegExp(`^\\s+would copy\\s+${a}$`, "m"), a);
+  for (const a of AGENT_NAMES) assert.match(r.out, new RegExp(`^\\s+would copy\\s+${a}$`, "m"), a);
   assert.match(r.out, /Excerpt for your CLAUDE\.md \(the installer never edits it/);
   assert.ok(r.out.includes(readFileSync(path.join(AGENTS_SOURCE, "claude-md-excerpt.md"), "utf8")), "complete excerpt");
-  assert.match(r.out, /^agents: 4 to copy, 0 already present\.$/m);
+  assert.match(r.out, /^agents: 5 to copy, 0 already present\.$/m);
   assert.ok(!existsSync(path.join(home, ".claude", "agents")));
   assert.ok(!existsSync(path.join(home, ".claude", "skills")));
 });
@@ -229,19 +229,19 @@ test("without --agents no agent files or excerpt are touched", (t) => {
   assert.ok(!existsSync(path.join(home, ".claude", "agents")));
 });
 
-test("--apply --agents copies exactly four definitions without editing CLAUDE.md", (t) => {
+test("--apply --agents copies exactly five definitions without editing CLAUDE.md", (t) => {
   const { home, run } = sandbox(t, [".claude"]);
   const claudeMd = path.join(home, ".claude", "CLAUDE.md");
   writeFileSync(claudeMd, "# My rules\n\nkeep them.\n");
   const before = statSync(claudeMd);
   const r = run("--apply", "--agent", "claude", "--agents");
   assert.equal(r.status, 0, r.out);
-  assert.deepEqual(readdirSync(path.join(home, ".claude", "agents")).sort(), FOUR_AGENTS.map((a) => `${a}.md`).sort(), "README and excerpt are not agents");
-  for (const a of FOUR_AGENTS) {
+  assert.deepEqual(readdirSync(path.join(home, ".claude", "agents")).sort(), AGENT_NAMES.map((a) => `${a}.md`).sort(), "README and excerpt are not agents");
+  for (const a of AGENT_NAMES) {
     assert.equal(readFileSync(path.join(home, ".claude", "agents", `${a}.md`), "utf8"), readFileSync(path.join(AGENTS_SOURCE, `${a}.md`), "utf8"), a);
     assert.match(r.out, new RegExp(`^\\s+copied\\s+${a}$`, "m"), a);
   }
-  assert.match(r.out, /^agents: 4 copied, 0 kept\.$/m);
+  assert.match(r.out, /^agents: 5 copied, 0 kept\.$/m);
   assert.equal(readFileSync(claudeMd, "utf8"), "# My rules\n\nkeep them.\n");
   assert.equal(statSync(claudeMd).mtimeMs, before.mtimeMs);
   assert.deepEqual(readdirSync(path.join(home, ".claude")).filter((f) => /^CLAUDE/.test(f)), ["CLAUDE.md"]);
@@ -262,13 +262,13 @@ test("--agents keeps user definitions even with --force", (t) => {
   assert.equal(r.status, 0, r.out);
   assert.match(r.out, /^\s+exists, kept\s+reviewer \(different; never overwritten/m);
   assert.match(r.out, /^\s+copied\s+implementer$/m);
-  assert.match(r.out, /^agents: 3 copied, 1 kept\.$/m);
+  assert.match(r.out, /^agents: 4 copied, 1 kept\.$/m);
   assert.equal(readFileSync(mine, "utf8"), "my reviewer\n");
   const forced = run("--apply", "--agent", "claude", "--agents", "--force");
   assert.equal(forced.status, 0, forced.out);
   assert.equal(readFileSync(mine, "utf8"), "my reviewer\n");
   assert.match(forced.out, /^\s+identical, kept\s+implementer$/m);
-  assert.match(forced.out, /^agents: 0 copied, 4 kept\.$/m);
+  assert.match(forced.out, /^agents: 0 copied, 5 kept\.$/m);
   const backups = path.join(home, ".agentic-skills-backups");
   assert.ok(!existsSync(backups) || !readdirSync(backups, { recursive: true }).some((f) => /agents/.test(f)), "no agent backups");
 });
@@ -292,7 +292,7 @@ test("--agents --project copies into the repo; --link still copies agent definit
   const r = run("--apply", "--link", "--project", repo, "--agent", "claude", "--agents");
   assert.equal(r.status, 0, r.out);
   assert.match(r.out, /^claude \(agents\) → ~\/repo\/\.claude\/agents$/m);
-  for (const a of FOUR_AGENTS) {
+  for (const a of AGENT_NAMES) {
     const f = path.join(repo, ".claude", "agents", `${a}.md`);
     assert.ok(!lstatSync(f).isSymbolicLink(), `${a}: definitions are copies for editing`);
     assert.equal(readFileSync(f, "utf8"), readFileSync(path.join(AGENTS_SOURCE, `${a}.md`), "utf8"));
@@ -324,9 +324,9 @@ test("--agents without Claude exits 2, explains why and copies nothing", (t) => 
 
 test("install.sh AGENTS_LIST matches the definition files and --help documents --agents", (t) => {
   const installer = readFileSync(SCRIPT, "utf8");
-  assert.equal(/^AGENTS_LIST="([^"]+)"$/m.exec(installer)[1], FOUR_AGENTS.join(" "));
+  assert.equal(/^AGENTS_LIST="([^"]+)"$/m.exec(installer)[1], AGENT_NAMES.join(" "));
   const withFrontmatter = readdirSync(AGENTS_SOURCE).filter((f) => f.endsWith(".md") && readFileSync(path.join(AGENTS_SOURCE, f), "utf8").startsWith("---\n")).map((f) => f.replace(/\.md$/, ""));
-  assert.deepEqual(withFrontmatter.sort(), [...FOUR_AGENTS].sort());
+  assert.deepEqual(withFrontmatter.sort(), [...AGENT_NAMES].sort());
   const help = sandbox(t).run("--help");
   assert.equal(help.status, 0, help.out);
   assert.match(help.out, /\[--agents\]/);

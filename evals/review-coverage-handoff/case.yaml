@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-coverage-handoff
+expected_outcome: |
+  Plan the final feature handoff by reusing matching pilot, lane and UI coverage, assigning only uncovered interaction questions to independent reviewers within the same budget, and retaining final combined-state proof.
+context:
+  scaffold_script: place-fixture.sh

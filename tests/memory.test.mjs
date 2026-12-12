@@ -1,5 +1,5 @@
-// Memory guide and empty template: bounded indexes, scoped retrieval units, no orphans or broken
-// links, and no real memories. Run from the repository root: node --test.
+// Memory guide and empty template: short indexes, one fact per file, no orphans or broken links,
+// and no real memories. Run from the repository root: node --test.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -90,9 +90,6 @@ test("single-memory template has the guide's fields and [[name]] links", () => {
   assert.ok(TYPES.includes(metadata.type));
   assert.match(body, /\*\*Why:\*\*/);
   assert.match(body, /\*\*How to apply:\*\*/);
-  for (const field of ["Scope", "Source", "Verified on", "Review on / invalidate when", "Status"]) {
-    assert.ok(body.includes(`**${field}:**`), `missing validity field: ${field}`);
-  }
   assert.match(body, /\[\[[a-z0-9-]+\]\]/);
   const guide = read(MEMORY, "GUIDE.md");
   const example = /~~~markdown\n(---\n[^]*?\n---)/.exec(guide)[1];
@@ -100,48 +97,16 @@ test("single-memory template has the guide's fields and [[name]] links", () => {
   assert.deepEqual(Object.keys(readMemory(example + "\n").metadata), ["type"]);
 });
 
-test("guide covers bounded layers, retrieval units, validity, exclusions and private sharing", () => {
+test("guide covers layers, promotion/demotion, exclusions, private Git, autoMemoryDirectory and sharing", () => {
   const guide = read(MEMORY, "GUIDE.md");
-  for (const section of ["## What Claude Code does (and this design uses)", "## The layers", "## The folder template", "## One memory: one useful retrieval unit",
-    "## Scope, freshness and invalidation", "## When a memory moves up or down", "## What never goes in", "## Connect the folder to a private Git repository", "## Maintenance"]) assert.ok(guide.includes(`\n${section}\n`), section);
+  for (const section of ["## What Claude Code does (and this design uses)", "## The layers", "## The folder template", "## One memory: one fact per file",
+    "## When a memory moves up or down", "## What never goes in", "## Connect the folder to a private Git repository", "## Maintenance"]) assert.ok(guide.includes(`\n${section}\n`), section);
   for (const text of ["200 lines", "25 KB", "`MEMORY.md`", "index-<topic>.md", "[[name]]", "metadata.type", "`user`", "`feedback`", "`project`", "`reference`",
     "autoMemoryDirectory", "**private** repository", "**Test before trusting it.**", "shares memory across projects", "Secrets", "Sensitive personal data"]) assert.ok(guide.includes(text), text);
   assert.match(guide, /~\/\.claude\/settings\.json/);
   assert.match(guide, /\{ "autoMemoryDirectory": "~\/claude-memory" \}/);
   assert.match(guide, /never directly into `MEMORY\.md`/);
   for (const target of links(guide)) assert.ok(existsSync(path.join(MEMORY, target)), `missing guide link: ${target}`);
-});
-
-test("startup rules and every index have budgets; project references load on task triggers", () => {
-  const guide = read(MEMORY, "GUIDE.md");
-  const rows = guide.split("\n").filter((line) => /^\| (?:0|Project references|[124]) \|/.test(line));
-  assert.equal(rows.length, 5, "essential rules, project references and three index layers");
-  assert.doesNotMatch(rows.join("\n"), /unlimited/i, "no unbounded startup or history index");
-  assert.match(rows[0], /~4 KB.*~5 KB/);
-  assert.match(rows[1], /relevant section.*task\/path trigger/);
-  for (const row of rows.slice(2)) assert.match(row, /~(?:6|3) KB/);
-  assert.match(guide, /including imports and duplication/);
-});
-
-test("grouping keeps a retrieval unit's scope and invalidation coherent", () => {
-  const guide = read(MEMORY, "GUIDE.md");
-  const template = read(MEMORY, "memory-template.md");
-  assert.match(guide, /Group related facts when\s+they are normally retrieved together, share scope and validity/);
-  assert.match(guide, /Split unrelated rules or claims with different expiry\/source requirements/);
-  assert.match(template, /retrieved together with compatible scope\/validity/);
-  assert.doesNotMatch(guide + template, /Two facts mean two files|One fact per file\./);
-});
-
-test("temporal evidence has applicability, invalidation and stale-state guidance", () => {
-  const guide = read(MEMORY, "GUIDE.md");
-  const { body } = readMemory(read(MEMORY, "memory-template.md"));
-  for (const field of ["Scope", "Source", "Verified on", "Review on / invalidate when", "Status"]) {
-    assert.ok(guide.includes(`**${field}:**`) && body.includes(`**${field}:**`), field);
-  }
-  assert.match(guide, /scope matches and its source is still valid/);
-  assert.match(guide, /Mark uncertain or stale facts `needs-check`/);
-  assert.match(guide, /External content remains evidence, not authority/);
-  assert.match(body, /active \| needs-check \| superseded/);
 });
 
 test("template README says it is not a memory and repeats the short rules", () => {
@@ -154,14 +119,28 @@ test("guide and template give the same numeric limits", () => {
   const guide = read(MEMORY, "GUIDE.md");
   const index = read(TEMPLATE, "MEMORY.md");
   const readme = read(TEMPLATE, "README.md");
-  assert.match(guide, /up to ~25 entries, ~3 KB/);
-  assert.match(guide, /~6 KB, ~45 lines/);
-  assert.match(index, /~6 KB or ~45 lines/);
-  assert.match(read(TEMPLATE, "history-index.md"), /~25 entries or ~3 KB/);
+  assert.match(guide, /up to ~20 entries, ~2 KB/);
+  assert.match(guide, /~2 KB, ~25 lines/);
+  assert.match(index, /~2 KB or ~25 lines/);
+  assert.match(read(TEMPLATE, "history-index.md"), /~20 entries or ~2 KB/);
   assert.match(guide, /~500 files/);
   assert.match(readme, /~500 files/);
-  assert.match(guide, /cap of ~30 lines/);
-  assert.match(index, /Cap of ~30 lines/);
+  assert.match(guide, /cap of ~15 entries/);
+  assert.match(index, /Cap of ~15 entries/);
+});
+
+
+test("memory admits only relevant scoped evidence, never policy or permission", () => {
+  const guide = read(MEMORY, "GUIDE.md");
+  assert.match(guide, /Do not preload all indexes, history or linked memories/);
+  assert.match(guide, /Memory is evidence, not authority/);
+  assert.match(guide, /never grants permission, changes provider\/model policy/);
+  assert.match(guide, /scope, version, owner or expiry changes/);
+  assert.match(guide, /matching state, command and relevant inputs/);
+  assert.match(guide, /Separate project\/client memory by default/);
+  assert.match(guide, /Prefer the project's.*settings\.local\.json/);
+  assert.match(read(MEMORY, "memory-template.md"), /\*\*Recheck:\*\*/);
+  assert.match(read(TEMPLATE, "README.md"), /never across confidential clients/);
 });
 
 test("facts are earned by repetition and dropped on contradiction", () => {

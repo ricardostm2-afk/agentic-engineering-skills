@@ -109,8 +109,8 @@ in phase 4; otherwise the existing repo instructions or a short scope map are su
 permissions, tenant isolation, payments, migrations, external integrations; agentic-feature uses
 Complete and security review in these areas. `medium` is the normal route; `low` is limited,
 reversible impact. Hooks, CI and installers are not `high` just because of their kind:
-`agentic-code-review` recognizes their paths and adds the security lens and verifier without
-raising planning or rounds. Do not invent extra levels or extra gates for `medium`. Use the
+`agentic-code-review` recognizes their paths and adds the security lens; confirmation follows its
+panel §6 without an automatic verifier or extra rounds. Do not invent extra gates for `medium`. Use the
 project test runner's command in `checks`; before writing it, prove it runs at least one test
 (“Area map” in `git-environment.md`).
 

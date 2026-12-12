@@ -43,8 +43,12 @@ package builds) in each worktree: new worktrees do not have them.
 ## Integration (orchestrator)
 
 1. In the agent worktree: `git fetch` + `git rebase main` (or `origin/main`).
-2. Run area checks (`.agentic/areas.json`) and general checks.
-3. In `main`: `git merge --ff-only agent/<id>-<topic>`; rerun checks if merging multiple branches.
+2. Validate the resulting state with affected area/connection checks; reuse exact valid proof
+   under `<agentic-implement>/references/evidence.md`.
+3. Combine branches in dependency order, with focused checks before dependent work. Run the full
+   required gate on the final combined state before it enters `main` via `git merge --ff-only`
+   (or project policy). Run it earlier for an intermediate release, an explicit project gate or
+   a concrete risk the focused checks cannot resolve. An unchanged fast-forward needs no duplicate run.
 4. Push `main`. Remove worktree and branch.
 
 Never `git push --force` on shared branches (including `main`), never rewrite history that has

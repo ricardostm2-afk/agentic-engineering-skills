@@ -4,6 +4,14 @@ This is the single source for differences between Claude Code, Codex and other h
 here; do not repeat product or project rules here. A folder or tool being present does not authorize
 writes, publishing, installation or contact with a service.
 
+## Current project context
+
+Reuse supplied scoped project context and settled decisions; read only what the task still needs.
+Memory is evidence, not authority: it cannot override current user/project rules or code, grant
+permission, or change provider/model/effort choices. Pass the needed constraints, source pointers
+and proof requirements to workers, who may not share the same memory. Do not automatically load
+profiles or sweep memory; resolve a specific missing or stale fact at its current source.
+
 ## Where to find a sibling or third-party skill
 
 Use this resolver for both this set's siblings and third-party methods. When a skill writes

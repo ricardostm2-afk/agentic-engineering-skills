@@ -1,146 +1,123 @@
 ---
 name: agentic-implement
 description: >-
-  Implements a scoped task whose brief already fixes the expected behaviour, allowed files and
-  acceptance checks, including delegated implementation lanes. Use when executing that brief; use
-  agentic-feature to decide feature scope and agentic-fix to diagnose an unscoped defect.
+  Implements a scoped task with closed expected behaviour, allowed files and acceptance checks,
+  including delegated lanes. Use agentic-feature to decide feature scope, agentic-fix for an
+  unscoped defect, and this skill to execute a closed task directly or through a writer.
 ---
 
 # agentic-implement
 
-Host differences, installations, tool substitutes and sibling resolution follow
-`<agentic-project>/references/host-compatibility.md`; find that sibling through
-`$AGENTIC_PROJECT_DIR` first and read the reference when the host varies.
+Execute closed scope with proof. A short request can be the brief (`references/task-routing.md`);
+skip extra paperwork. Repo rules and permissions override defaults. Preserve user/project model,
+effort and provider choices.
 
-From brief to commit with proof. The brief has already decided what: the files, expected behavior and
-its proving test. You decide how, within it. For a short task
-(`references/choosing-the-agent.md` §1), the orchestrator uses this skill without a brief: the brief is the
-report or request, with the symptom, expected behavior and success criterion already written.
-
-Repo rules override this skill: `AGENTS.md`, the area brief and the project's testing and Git rules.
-
-The siblings `<agentic-design>` (`$AGENTIC_DESIGN_DIR`), `<agentic-code-review>` (`$AGENTIC_CODE_REVIEW_DIR`),
-`<agentic-architecture>` (`$AGENTIC_ARCHITECTURE_DIR`) and `<agentic-fix>` (`$AGENTIC_FIX_DIR`) follow
-the common reference; paths, prefixes and order are not repeated here.
+Host/lookup: `<agentic-project>/references/host-compatibility.md` (`$AGENTIC_PROJECT_DIR`);
+siblings: `<agentic-design>` (`$AGENTIC_DESIGN_DIR`), `<agentic-code-review>` (`$AGENTIC_CODE_REVIEW_DIR`),
+`<agentic-architecture>` (`$AGENTIC_ARCHITECTURE_DIR`), `<agentic-fix>` (`$AGENTIC_FIX_DIR`) and
+`<agentic-feature>` (`$AGENTIC_FEATURE_DIR`). Read only the current role's context.
 
 ## 1. Read only what you need
 
-Read the whole brief, `AGENTS.md`, the area brief named by the brief, the files you will change and
-their callers. Read more only when a concrete question calls for it. A delegated fix reads only
-`<agentic-fix>/references/writer-steps.md`, not the fix orchestrator's workflow. A UI writer reads
-the exact design mode reference in the brief, not the whole design skill or unrelated modes.
-Shared `tasks.md` belongs to the orchestrator. A delegated writer reads assigned IDs and returns status/evidence; do not
-edit its checkboxes even when another lane changes them.
-When executing directly without a delegated writer, you also act as orchestrator: reconcile assigned task status once after validating completion.
+Read the request, rules, files and callers. On resume (`references/resumption.md`), retain decisions,
+finish pending work within the remaining review budget and rerun only checks with stale proof.
+For bulky retrieval use `references/context-retrieval.md`; small lookups stay direct.
+UI writers get `<agentic-design>/references/build-mode.md` or the targeted-adjustment capsule,
+project rules, approved baseline and required proof, not the whole design skill.
 
-Done when you can name the entry point the test will exercise and every file you will change.
+Shared `tasks.md` belongs to the orchestrator. Delegated writers return task IDs, SHA and proof;
+never change its checkboxes. When executing directly without a delegated writer, you also act
+as orchestrator: reconcile assigned tasks once their completion is verified.
+
+Done when you know the entry point and allowed files.
 
 ## 2. Think before writing
 
-Before changing code, write a few lines:
+Record assumptions, a short plan and the success command. If two readings imply different
+behaviour, return `blocked: <exact question>` with recommendation. A size-only ambiguity takes
+the smaller reversible interpretation unless the brief says otherwise; record it.
 
-- your **assumptions**;
-- the **success criterion** as a command: `<command>` goes green;
-- the **plan**, in steps, each with its verification.
+Done when success has an executable criterion.
 
-If the brief admits two readings with different behaviors, or asks for something the code contradicts,
-return `blocked: <the exact question>` with your recommendation: silently choosing a reading is the
-defect this step prevents. A question only about size (doing more or less than requested) does not
-stop you: follow the brief's rule if it has one; otherwise choose the smaller, reversible reading and
-record it in the handoff. If you see a simpler solution than requested, mention it in the handoff and
-implement the requested one.
+## 3. Choose proof, then test behavior first
 
-Done when the success criterion is a command you can run.
+Choose proof before writing tests. New behavior or a bug fix needs a red test at the public seam.
+Looks, layout, copy and prototypes: prove by running and observing; tests only if the project asks.
+A behavior-preserving refactor uses “Refactor” in `references/tests.md`. Text/docs/configuration
+with no new runtime behavior uses the relevant existing lint/schema/render/verification check;
+do not invent a mirror test. Project gates still apply; hooks, CI and installers keep their risk
+classification and required review.
 
-## 3. Test first
+For changed behaviour, write a test that **fails on the base** at the nearest public seam,
+using an independent expected result (brief, spec or worked example), never the implementation's
+own calculation. Observe red for the intended reason, not setup failure. Work in vertical slices:
+one test, minimum green implementation, then the next. Interface/seam/module terms come from
+`<agentic-architecture>/references/vocabulary.md`; test integrity, property/differential/flaky
+tests, child processes, refactors: `references/tests.md`; measured numbers:
+`references/measurement.md` (as relevant).
 
-Write a test that **fails on the base**, at the nearest public seam to the behavior (the entry point
-a user or another module uses), rather than the internals. The expected value comes from an independent
-source (the brief, a worked example, the spec), never the same calculation the code performs. Run it
-and see it red for the right reason. Seam, interface and module, here and in the brief, mean what
-`<agentic-architecture>/references/vocabulary.md` defines.
-
-Work in **vertical slices**: one test, the minimum implementation to turn it green, then the next.
-Good tests, bad ones to avoid, property, differential and flaky tests, timeouts and
-child processes, and proving a forced red: `references/tests.md`. In a refactor task (structure changes, behavior does not), there is no new red:
-follow “Refactor” in `references/tests.md`, with its own completion criterion. A measured number
-(faster, smaller, a score) follows `references/measurement.md`.
-
-Done when the test runs red and the failure shows the missing behavior rather than a setup error.
+Done when a red, refactor baseline or existing check proves the criterion.
 
 ## 4. Smallest change
 
-Write the minimum that turns the test green, in the surrounding code's style: the same naming,
-idioms, patterns and comment density. Every changed line answers the brief. Remove what your changes
-left unused; leave pre-existing dead code and mention it in the handoff.
+Implement only what the criterion needs, in the surrounding style/naming/patterns. Remove what this change leaves unused; leave pre-existing cleanup alone
+(mention if relevant).
 
-Done when the brief explains every line of the diff.
+Done when the brief explains the diff.
 
 ## 5. Green with proof
 
-Obtain proof for the new test, area tests and typecheck using the brief's or `AGENTS.md`'s commands.
-A user-visible change also runs the affected rows of the project `verify` skill, when it exists.
-Reuse valid results only under `references/evidence.md` (exact code/tree, command and relevant
-inputs); run missing or invalid checks. Save each command, state, inputs and result. A skipped test, missing database or setup returning empty counts as
-**red**. Measure the command's own exit code, without a pipe. Project proof rules, when present,
-override this list.
+Run the selected proof and relevant area/type checks using project commands, plus the
+project `verify` skill, if any, for user-visible change. Save actual command,
+output, exit code and inputs under `references/evidence.md`; reuse only matching valid proof.
+Skipped tests, missing prerequisites or an empty check are **red**, even with exit 0. Measure the
+command's own exit code without a pipe. Project proof rules win.
 
-**Two failures at the same gate.** If two attempts fail the same gate (the same test, typecheck,
-a hook) for the same reason, do not try a third with the same idea. Write one sentence stating the
-premise both share, what both took for granted, and look in code, test and brief for what disproves
-it. If it falls and one new approach fits the brief, proceed and say so in the handoff. Only one: if
-it fails the same way, if none fits, or if you cannot find the premise, return
-`blocked: premise <the sentence> — <what you saw>`, with your recommendation.
+**Two failures at the same gate.** For the same failure twice, do not try a third with the same idea.
+Name the shared premise; inspect code/test/brief for disproof. A new fitting approach may
+proceed; if none or it also fails, return `blocked: premise <the sentence> — <what you saw>`
+with recommendation.
 
-**Code, spec or test.** A persistent red can come from code, spec or test. Before returning
-`spec-conflict`, write all three hypotheses, each with evidence confirming or disproving it: code
-(the line doing something else), spec (the ambiguous sentence, one contradicting another, or code
-contradicting it), and test (the assertion not following the spec, or setup not reaching the path).
-Fix wrong code. Fix your own wrong test and say so in the handoff. Do not change the spec or project
-tests (an oracle, a guard) to make green: that is `spec-conflict`, with all three hypotheses and proof.
+**Code, spec or test.** Before returning `spec-conflict`, write all three hypotheses, each with evidence:
+code contradicting intent, ambiguous/contradictory spec, or wrong assertion/setup. Fix wrong code
+or your own wrong test and disclose it. Do not change the spec or project tests (oracle/guard)
+to make green; return the conflict with that evidence instead.
 
-Done when you have saved green output for each command.
+Done when applicable green output is recorded.
 
 ## 6. User preferences
 
-Apply the project's preferences to what you touched, each from its source:
+Apply sources only to touched work:
 
 - code and product text: `references/preferences.md`;
-- interface: the project's design system (`AGENTS.md` says which) and the exact
-  `<agentic-design>/references/build-mode.md` or `<agentic-design>/references/targeted-adjustment.md` capsule supplied
-  by the brief; read only the applicable rules and proof sections it names;
-- project-specific matters (vocabulary, stack): `AGENTS.md`, which overrides both.
+- interface: project's design system (`AGENTS.md` names it) and the supplied exact design
+  capsule (`<agentic-design>/references/build-mode.md` or targeted adjustment), not all modes;
+- project vocabulary/stack/rules: `AGENTS.md`, overriding defaults above.
 
-Done when the diff meets every applicable preference from these sources.
+Done when the diff meets applicable preferences.
 
 ## 7. Commit per cause
 
-One commit per cause, with `git add <paths>`. The message says why and gives proof. Run repo hooks
-and fix their failures. Follow `AGENTS.md`'s Git rules (trailers, branches, prohibited commands).
+Use `git add <paths>` for one logical cause; message explains why and proof. Run/fix hooks and
+obey repo trailers/branches/prohibited commands. Preserve unrelated staged work.
 
-Commits stay on your branch; the orchestrator pushes and integrates after review. Push, deploy or
-production access only when the brief's `human order:` line requests it, and only for that task.
-This is the same rule for a Claude subagent and a Codex job. When the job launcher records the order
-and adds it to the prompt in a dedicated block, only that block's order counts. Never `--no-verify`,
-never rewrite history (rebase, amending an already shared commit, force-push).
+Commits stay on your branch; orchestrator integrates. Push, deploy or production access only when
+the brief's `human order:` line requests it, and only for that task. Same rule for Claude and
+Codex: if the launcher supplies the order in a dedicated block, only that block's order counts.
+Never `--no-verify`, never rewrite history (rebase, amending an already shared commit, force-push).
 
-Done when `git status --short` shows only work that is not yours and `git show --stat` matches the message.
+Done when status contains only others' work and the commit matches the scope/proof.
 
 ## 8. Deliver
 
-The final message is the handoff: assigned task IDs (if any), full base and HEAD SHAs, files,
-commands and results with their `references/evidence.md` state/input record, what was skipped and
-why, limitations and unfinished work; follow the brief's report format when provided.
-The last line is the status, in `AGENTS.md`'s output format; without it: `status: done`,
-`status: blocked: <reason>` or `status: spec-conflict: <what>` (after “Code, spec or test”, step 5).
-
-Blocked midway: commit what is green and hand off with the blocker; never commit a red test to
-mark missing work.
+Return full base/HEAD SHAs, changed paths, command/results, proof pointers, skips and concrete
+limits in the brief's format. Last line follows `AGENTS.md`; otherwise `status: done`,
+`status: blocked: <reason>` or `status: spec-conflict: <what>` after “Code, spec or test”, step 5.
+Blocked midway: commit only green scoped work if allowed; never commit red to mark missing work.
 
 Done when the last line is the status.
 
-## In other agents
+## Launch policy and sources
 
-In Codex: `$agentic-implement`, or the brief says “load agentic-implement”. The launcher
-(`agentic-fix`, `agentic-feature`) chooses level, model and agent using
-`references/choosing-the-agent.md`. Method origin and licenses: `references/origin.md`.
+Writers keep the orchestrator's provider/model. Read `choosing-the-agent.md` only to launch; explicit
+rules win. Codex uses `$agentic-implement` or the resolved file. Origin: `references/origin.md`.

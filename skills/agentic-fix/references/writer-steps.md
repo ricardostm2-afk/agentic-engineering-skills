@@ -1,15 +1,16 @@
 # Fix writer: steps 3–5
 
-This is the delegated writer's complete fix-specific procedure. Read it with the closed brief,
-project rules and `agentic-implement`; do not load the fix orchestrator's planning, launch, review
-or integration steps. Paths beginning `references/` here are relative to the fix skill folder.
+Complete writer procedure: read the brief, project rules and `agentic-implement`; do not load fix
+planning, launch, review or integration. For a no-edit brief, read `references/diagnosis-only.md`
+first and stop before edits or repository instrumentation. Paths beginning `references/` here are
+relative to the fix skill folder.
 The brief fixes symptom, expected behavior, allowed scope and success criterion. Return material
 ambiguity or out-of-scope work to the orchestrator; do not question the human or launch a panel.
 
 ## Step 3: reproduce (agent)
 
-Build a **red** loop before reading code to theorize: a command following the defect's real path
-and failing with the reported symptom. In preference order:
+Before theorizing, run a **red** command through the real path; it must fail with this symptom.
+Prefer:
 
 1. test at the entry point reaching the defect (unit, integration or end-to-end);
 2. HTTP script against the development server;
@@ -32,6 +33,8 @@ Done when there is **one** command, already run with output shown without secret
 for this defect and only this defect.
 
 ## Step 4: cause and class (agent)
+
+Bulky logs: `<agentic-implement>/references/context-retrieval.md`; cause needs proof.
 
 - **Known cause** (red points to the line): proceed to the class.
 - **Unknown cause**: follow `references/diagnosis.md` in the fix skill (minimize, falsifiable hypotheses, instrument
@@ -58,9 +61,10 @@ and green proof under `<agentic-implement>/references/evidence.md`; a handoff al
 - The red test is step 3's, at the entry point catching the real pattern. If the only possible
   test is too shallow to catch it, record it in the handoff: architecture prevents pinning the defect.
 - The smallest change fixes every class instance and nothing else.
-- **Safeguards** (killswitch, flag marked permanent, mitigation path, security guard): if the fix
-  touches one, stop before changing it and ask. In a subagent or job, return
-  `status: blocked: <the question>` to the orchestrator, who takes it to the human.
+- **Safeguards** (killswitch, permanent flag, mitigation, security guard): preserve intended
+  protection and prove affected refusal paths when correcting within existing authorization.
+  Stop for unapproved weakening/removal or material scope change; delegated writers return
+  `status: blocked: <question>` to the orchestrator. Reuse authorization; a correction is no new gate.
 - Green: the new test, step 3's loop against the original scenario (not only the minimized one),
   and area tests.
 - Cleanup: remove temporary instrumentation (marked with a unique prefix, removed with a grep)
@@ -70,4 +74,3 @@ and green proof under `<agentic-implement>/references/evidence.md`; a handoff al
 
 Done when the agent returns `done` with the commit, red then green, and the class addressed;
 or `blocked` or `spec-conflict` with the reason.
-

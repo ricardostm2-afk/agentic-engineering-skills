@@ -1,6 +1,6 @@
 # Verification and delivery (steps 6 and 7)
 
-Independent review belongs to sibling agentic-code-review (`<agentic-code-review>/SKILL.md`, located
+Review belongs to sibling agentic-code-review (`<agentic-code-review>/SKILL.md`, located
 as SKILL.md says): level/lenses, models/ceiling, consolidation/confirmation, labels/proof, responses/
 rounds, post-review commits/rebase, undo/Review: line (`<agentic-code-review>/references/panel-and-rounds.md`).
 Here only feature-specific handoff/results, verification, traps, delivery.
@@ -15,25 +15,28 @@ Here only feature-specific handoff/results, verification, traps, delivery.
      Reading line: standards lens checks dependencies/new patterns);
    - UI: selected mode, variants/choice.md when one exists, chosen or preserved-baseline screenshots,
      exact `<agentic-design>/references/review-mode.md` path and relevant proof scope;
-   - round 2 onward: closed findings and responses.
-2. **Each returning Important** fixed per step 5 (new agentic-implement brief or implementation.md
-   §4 short form), after reproduction (panel-and-rounds.md §6). Unreproduced is not fixed: respond
-   “wrong: not reproduced” with attempt. Every Important gets response (§8) before delivery;
-   unanswered security Important leaves feature unfinished.
+   - prior pilot/lane/UI coverage, findings/responses and remaining change-level budget (§1/§9);
+     assign only uncovered delta/integration questions, combining compatible lenses under §3.
+2. **Each returning Important** is handled by the existing author or orchestrator per step 5;
+   create a new writer brief only for a useful handoff. Reuse reproduction proof or reproduce under
+   panel-and-rounds.md §6 before fixing. A narrow proven correction and checked diff use §9's
+   closure rule without automatically launching a reviewer or new round. Use “wrong” only when
+   evidence disproves the claim; missing setup/inconclusive attempts stay unconfirmed under §6.
+   Every Important gets a response (§8); unresolved required coverage/security leaves the feature unfinished.
 3. **Reviewer acceptance test** (spec lens), file only for Complete (panel-and-rounds.md §3):
    author integrates unchanged before next round or main integration. Failure is Important.
 4. **Direction** (challenges approved spec-summary approach): not fixed in review. Human under
    Needs you for product, backlog for technical matters.
 5. **Pre-existing**: report line goes to retro, outside backlog and incidental fixes.
-6. **At round limit** with open Important, review stops for human decision and summary: feature
-   unfinished until decision (rethink, split, accept with reason).
+6. **At the round or change-level budget limit** with open Important, stop for human decision:
+   feature unfinished until decision (rethink, split, accept with reason).
 
 ## Verification
 
 After review/fixes on the combined branch, match each required check to existing proof under
 `<agentic-implement>/references/evidence.md`. Reuse exact valid evidence and run missing/invalid
-checks. New combined or rebased states need integration proof; moving between roles is not itself
-an invalidation.
+checks. New combined or rebased states need affected integration proof; run the full required gate
+on the final combined state. Moving between roles is not itself an invalidation or another review.
 
 1. **speckit-converge** (with Spec Kit): compare code/spec/plan/tasks, add missing work. New tasks
    return to step 5. Without Spec Kit compare manually to light spec.
@@ -63,7 +66,7 @@ Each trap → prevention. Check in review and whenever writing/assessing tests.
 1. **Measure before planning**: building existing behavior → Reading before any plan, with paths;
    mandatory search for Reuse/Missing connection suggestions.
 2. **Author test inherits author error**: wrong query and accepting test → independent reviewer
-   checks tests, adds own spec-based acceptance (panel-and-rounds.md §3).
+   derives acceptance from intent; reuse valid independent proof or add it per panel-and-rounds.md §3.
 3. **Primitive proof is not connection proof**: tested engine not called by route/screen → at
    least one real end-to-end test (gesture/request → route → engine → observed effect), fails
    when connection removed.

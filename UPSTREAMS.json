@@ -151,8 +151,8 @@
       "sourceSha256": "552240a5ab5cec6b67c15dd1ad6e9f6962b1bca6ce870059a8c2713760c20392",
       "targetPath": "skills/agentic-architecture/SKILL.md",
       "mode": "adapted",
-      "reason": "English adaptation retaining source-grounded module analysis, measured history/call-site evidence and seam/test reasoning. Local assess/design/refactor modes bound the stopping point; text is the default report and alternatives, questions and execution depend on material uncertainty and authorization.",
-      "targetSha256": "c27c920e4de6833b78bc847621c41a2525adcaf3b897920103ab8984fa37bff2"
+      "reason": "English adaptation of improve-codebase-architecture: six steps with completion criteria, measured proof for each candidate in a declared history window (commits per candidate, coupling, co-change, deletion test, file:line and a command for every number), an agentic-design-compliant visual report published with Artifact, a one-question-at-a-time grill and execution through agentic-feature. Frontmatter has name and description only; requests trigger the skill. The agentic-implement sibling supplies the refactor recipe linked by deepening.md.",
+      "targetSha256": "4b11d422d62a093151d028706dca8b5432a8d38d1e94939d12d92a9ea466b4b8"
     },
     {
       "upstream": "mattpocock",
@@ -178,7 +178,7 @@
       "sourceSha256": "52b52e75655a27aea59c6966b410bac82448968ad46ef1ebb9f07c274e3ae010",
       "targetPath": "skills/agentic-architecture/references/design-it-twice.md",
       "mode": "adapted",
-      "reason": "English adaptation with conditional interface alternatives: compare materially different choices, reuse settled local interfaces, and delegate only when useful. Design-only requests stop at the decision.",
+      "reason": "English adaptation: without subagents, designs are sequential and the choice returns to the grill as the next question.",
       "targetSha256": "fad68fbf16ff69c99356d759150184cbee2334b5e18d09ab176c021ba4b39619"
     },
     {
@@ -187,7 +187,7 @@
       "sourceSha256": "581e8bb5a521e46bbda8ca7e19b15948bed882187108092ebb90c62513b77528",
       "targetPath": "skills/agentic-architecture/references/report.md",
       "mode": "adapted",
-      "reason": "English adaptation retaining per-candidate evidence and a declared history window. Text and evidence tables are the default; actual optional HTML loads the design review capsule and retains detector/browser QA.",
+      "reason": "English adaptation with a Proof block per candidate and a declared history window. The human-facing report follows agentic-design rules: no spaced uppercase, colored pills, gradients, cards or side borders; color tokens retain upstream values and the detector exits 0 on the page. Artifact publishing applies the artifact-design contract over the skeleton.",
       "targetSha256": "2949ecf8b78023045a61ce35ef93597b86ec6c8c6d92da82a475045be39774b6"
     },
     {
@@ -196,7 +196,7 @@
       "sourceSha256": "befdff1e27a1dfe2a294d5871169ac1afe16d983911daa4f32627514a48c1e15",
       "targetPath": "skills/agentic-architecture/references/grill.md",
       "mode": "adapted",
-      "reason": "English adaptation of the candidate interview, limited to material unresolved decisions. Recommendations precede questions, prior delegation carries forward, and glossary/ADR updates remain proportional.",
+      "reason": "Candidate grill: one question at a time, recommendation before context, no emojis, plus glossary/ADR side effects from improve-codebase-architecture step 3.",
       "targetSha256": "81e8a05e0e5550a330f3318f0edc685d046bf1321091e253b420c501dad3c55c"
     },
     {
@@ -210,12 +210,30 @@
     },
     {
       "upstream": "mattpocock",
+      "sourcePath": "skills/engineering/improve-codebase-architecture/SKILL.md",
+      "sourceSha256": "552240a5ab5cec6b67c15dd1ad6e9f6962b1bca6ce870059a8c2713760c20392",
+      "targetPath": "skills/agentic-architecture/references/assessment.md",
+      "mode": "adapted",
+      "reason": "Extracted assessment capsule: a declared history window when needed, exact commit frequency, verified coupling, counterfactual deletion reasoning and explicit unmeasured values. Named-module assessment may stay bounded to its callers, tests and requirements.",
+      "targetSha256": "d6e2cb0c5ab9ad896d5091772f8d0a3b09bcc5b1bcde8ef7afc7b6ea47626f57"
+    },
+    {
+      "upstream": "mattpocock",
       "sourcePath": "skills/engineering/diagnosing-bugs/SKILL.md",
       "sourceSha256": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d",
       "targetPath": "skills/agentic-fix/SKILL.md",
       "mode": "adapted",
-      "reason": "Original orchestration around the adapted diagnosing-bugs red cycle, now delegated through references/writer-steps.md. Adds role-scoped context, defect-class safeguards, fresh review and escaped-defect learning.",
-      "targetSha256": "d2dcaf3d8852a51b4c305c0b013eda93c23d37beccc03de2f7da0526f3cb7867"
+      "reason": "The entry routes writers to the red cycle adapted from diagnosing-bugs in references/writer-steps.md. The rest is original: orchestrator/writer separation, defect class, safeguards, fresh-context review and the escaped-defect step.",
+      "targetSha256": "6777518dabd513b82cede9715ea5abc13cadf896315dd6801682c41d12447b54"
+    },
+    {
+      "upstream": "mattpocock",
+      "sourcePath": "skills/engineering/diagnosing-bugs/SKILL.md",
+      "sourceSha256": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d",
+      "targetPath": "skills/agentic-fix/references/writer-steps.md",
+      "mode": "adapted",
+      "reason": "Extracted writer capsule: the red cycle requires a command failing on this defect before hypotheses. Class-wide correction, safeguards, original-scenario proof and handoff are original.",
+      "targetSha256": "8fdeef40ae66591534deb2cdbd3c1ea96b1c56c5a6394cc8d94e8ea2e458366f"
     },
     {
       "upstream": "mattpocock",
@@ -224,7 +242,7 @@
       "targetPath": "skills/agentic-fix/references/diagnosis.md",
       "mode": "adapted",
       "reason": "English adaptation of diagnosing-bugs phases after the red cycle: secrets, minimization, falsifiable hypotheses, instrumentation and closure, with history evidence added. The human checkpoint before testing hypotheses is optional; the human-loop script and GLOSSARY.md/ADR references are omitted.",
-      "targetSha256": "a68360ed8d34a28cb3fe9e54e7d40befb44373e30b202b9045d36bb0aa49d19c"
+      "targetSha256": "51a8dbc5dd1f653d278640d13672f580ffa00fffb21d723e0f6dfe0b13374f2b"
     },
     {
       "upstream": "mattpocock",
@@ -241,8 +259,8 @@
       "sourceSha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
       "targetPath": "skills/agentic-implement/SKILL.md",
       "mode": "adapted",
-      "reason": "Only step 3 (test first, vertical slices, public seam) derives from tdd. Original closed-brief workflow adds role-scoped context, single task-state ownership, exact-state evidence reuse, logical commits and status handoffs.",
-      "targetSha256": "8651e90a01aa5cc7a1d8b9fe5beaaa232cc23603e44e34b1cd1b322cd0fdd448"
+      "reason": "Only step 3 (test first, vertical slices, public seam) comes from tdd. The closed brief as input, project preferences, commit per cause and status handoff are original.",
+      "targetSha256": "1df2cc78f9c4f727c56c489c2e3dc50d1efa9247856c64b4695d870d5fd764eb"
     },
     {
       "upstream": "mattpocock",
@@ -250,7 +268,7 @@
       "sourceSha256": "3ceb807fdf4a47d6a93d4d9a891e5ba6d362a6247bd08adc451feebfc17361ef",
       "targetPath": "skills/agentic-implement/references/tests.md",
       "mode": "adapted",
-      "reason": "English adaptation of public seams and mocks at system boundaries from tdd/mocking.md. Adds process cleanup, timeouts, refactor proof and gate-cycle rules; repeated orphan checks apply only to process-lifecycle changes or an observed hang/flakiness investigation.",
+      "reason": "English adaptation of good tests, seams, bad tests and mocks only at system boundaries from tdd/mocking.md (the tdd/SKILL.md portion is listed separately). Adds timeouts, child processes, the refactor recipe and cycle rules.",
       "targetSha256": "2ecb8432478cae2ec9e7120e8c909db49d21c426d3b93d9bf91e87905a10d4fd"
     },
     {
@@ -261,15 +279,6 @@
       "mode": "verbatim",
       "reason": "Full MIT license, including Matt Pocock's copyright notice required in copies and substantial portions.",
       "targetSha256": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
-    },
-    {
-      "upstream": "mattpocock",
-      "sourcePath": "skills/engineering/diagnosing-bugs/SKILL.md",
-      "sourceSha256": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d",
-      "targetPath": "skills/agentic-fix/references/writer-steps.md",
-      "mode": "adapted",
-      "reason": "The adapted diagnosing-bugs red-before-hypothesis cycle moved from the fix entrypoint into this writer-only capsule. Class search, scope safeguards, proportional visual proof and exact-state evidence reuse are local additions.",
-      "targetSha256": "39c98cf6105b3ad7c7724e3e6c3febd18b14b00753e7c618d2a53d171e8ae755"
     }
   ]
 }

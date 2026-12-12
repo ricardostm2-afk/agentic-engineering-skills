@@ -73,8 +73,8 @@ Done when:
   needs ships; a guard or retry that “might help” is an untested hypothesis, not part of the fix.
 
 When each fix moves the failure somewhere new (another caller, shared state, another layer), stop
-patching: the cause is structural (step 4 of `agentic-fix`) and the mechanism that produces the
-state is the next hypothesis. If changing it exceeds the brief, return
+patching: the cause is structural (step 4 in `references/writer-steps.md`) and the mechanism that
+produces the state is the next hypothesis. If changing it exceeds the brief, return
 `blocked: <mechanism>` with what each attempt showed.
 
 Then proceed to the class in step 4 of `agentic-fix`.

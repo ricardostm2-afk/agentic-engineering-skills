@@ -24,3 +24,7 @@ unaffected UI is context, not a new design task. Report unrelated defects withou
 If the requested correction reveals a material visual or behavior decision, or requires broader
 scope, return that decision to the caller before dependent work. The caller re-triages; do not
 silently turn targeted adjustment into variants or a redesign.
+
+For web mechanisms, follow `modern-web-guidance.md`; reuse matching brief evidence and verify targets/fallbacks.
+Added or changed interactive controls follow `operable-ui.md` §1–§2.
+Added or changed motion follows `motion.md` §1–§4.

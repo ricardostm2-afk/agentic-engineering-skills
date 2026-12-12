@@ -15,9 +15,10 @@ if [ -z "${EVAL_MODEL:-}" ]; then
   exit 2
 fi
 for option in "$@"; do
-  case "$option" in
-    --model|--model=*|--judge-model|--judge-model=*|--json|--json=*|--output-dir|--output-dir=*|--eval-dir|--eval-dir=*|--)
-      echo "error: $option conflicts with comparison models, cases or output; use EVAL_MODEL, EVAL_JUDGE_MODEL and EVAL_RESULTS_DIR" >&2
+  case "${option%%=*}" in
+    --model|--judge-model|--ablation|--max-cost-usd|--allow-tools|--scaffold|--no-scaffold|\
+    --trust-plugin|--no-trust-plugin|--no-publish|--publish|--json|--output-dir|--eval-dir|--)
+      echo "error: $option conflicts with pinned comparison settings; use EVAL_MODEL, EVAL_JUDGE_MODEL, EVAL_MAX_COST, EVAL_EFFORT and EVAL_RESULTS_DIR for configurable settings" >&2
       exit 2 ;;
   esac
 done

@@ -27,3 +27,10 @@ Installing this folder provides instructions and references; it does not install
 6. Commit/push targets **this repository**, within the authorized scope. Updating this skill does not authorize pushing to https://github.com/morluto/rea, installing dependencies, changing configuration or publishing/deploying.
 
 The set's catalog and procedure are in this repository's `CREDITS.md` and `UPSTREAMS.json`. This origin stays inside the folder to remain accessible when installed alone in Codex or Claude.
+
+## Ideas
+
+- **Polling and resent context as costs.** From "Freehand: The Bitter Lesson Comes to Agent
+  Harnesses" ([arXiv 2612.02442](https://arxiv.org/abs/2612.02442), read on 2026-12-06): cumulative
+  input tokens across turns, not the static prompt size, drove most of the cost differences between
+  harnesses (44-91% less input), and a fixed short timeout turned one wait into 334 polling calls.

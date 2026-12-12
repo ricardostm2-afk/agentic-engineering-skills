@@ -17,8 +17,8 @@ Run from {{working directory}} with {{runtime/package manager and prerequisites}
 {{full-check}}          # project verification before integration
 ```
 Verification: {{command results; mark blocked or planned commands unverified with a reason}}.
-{{Runnable surface only: user-visible change → run the `verify` skill (`.claude/skills/verify/`).
-Optional: commits end with `Verified: <checks>` or `Verified: none — <why>`.}}
+{{Runnable surface only: user-visible change → run the `verify` skill (`.claude/skills/verify/`).}}
+{{Optional: commits end with `Verified: <checks>` or `Verified: none — <why>`.}}
 
 ## Code map
 - Change boundaries: {{owned paths; generated/vendor/protected paths}}.
@@ -26,7 +26,7 @@ Optional: commits end with `Verified: <checks>` or `Verified: none — <why>`.}}
 {{Optional existing area map, glossary, architecture or ADR pointers, with read triggers.}}
 
 ## Workflow
-- Replies and project documents use {{declared language; English by default}}.
+- Replies and project documents use {{applicable user/project language requirements; otherwise existing conventions}}.
 - Follow {{existing branch, commit and review conventions}}.
 - Features use `agentic-feature`; fixes use `agentic-fix`; review uses `agentic-code-review`.
   {{Add REVIEW.md only if it exists and contains project-specific guidance.}}
@@ -45,8 +45,8 @@ Optional: commits end with `Verified: <checks>` or `Verified: none — <why>`.}}
   publishing, accounts or DNS; carry existing authorization forward.
 - No `--no-verify`, force-push on shared branches or blind `git add -A`: preserve checks and
   other people's work; stage only intended paths.
-{{Project-specific essential rules, each with a reason; remove this placeholder if none. Optional:
-a `Rule | Enforced by` table (lint/type/test/prose) for rules that agents broke before.}}
+{{Project-specific essential rules, each with a reason; remove this placeholder if none.}}
+{{Optional: `Rule | Enforced by` table (lint/type/test/prose) for rules that agents broke before.}}
 
 ## Where to record things
 {{Existing decisions/work tracker and when to update it; omit this section if unnecessary.}}

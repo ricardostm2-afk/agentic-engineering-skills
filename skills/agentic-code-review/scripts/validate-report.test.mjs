@@ -108,10 +108,18 @@ test('refuses labels not at line start (hidden from counts)',()=>{
   const report=line=>`Review abcdef1 · Standard · round 1/1 · 0 Important · 0 Nits · 0 Pre-existing\n0 Important — nothing to fix\n${line}\nPre-existing: none`;
   for(const line of ['- [Important] src/a.ts:3 — loses discount — reproduce: npm test — class: separate total','1. [Nit] nothing','**[Important]** no file']) refuse(report(line),/outside line start/);
 });
-test('refuses round limits above skill level',()=>{
-  refuse(GOOD.replace('Standard · round 1/1','Standard · round 2/2'),/limit 2 above level «Standard» \(1\)/);
-  refuse(GOOD.replace('Standard · round 1/1','Quick (requested) · round 2/2'),/level «Quick \(requested\)» \(1\)/);
-  assert.deepEqual(problems(GOOD.replace('Standard · round 1/1','Deep · round 3/3')),[]);
+for(const [level,limit] of [['Quick',1],['Quick (requested)',1],['Standard',1],['Complete',2]]){
+  test(`${level} accepts its default round cap ${limit} and rejects the next limit`,()=>{
+    const report=GOOD.replace('Standard · round 1/1',`${level} · round ${limit}/${limit}`);
+    assert.deepEqual(problems(report),[]);
+    const above=report.replace(`round ${limit}/${limit}`,`round 1/${limit+1}`);
+    assert.deepEqual(problems(above),[`limit ${limit+1} above level «${level}» (${limit})`]);
+  });
+}
+test('custom level names keep project round limits, including names prefixed by a default',()=>{
+  for(const level of ['Deep','Standard-plus','Standard custom','Complete (custom)','Quick-check','Quick (requested) custom']){
+    assert.deepEqual(problems(GOOD.replace('Standard · round 1/1',`${level} · round 4/4`)),[],level);
+  }
 });
 // CLI
 function run(args,input){ const r=spawnSync(process.execPath,[SCRIPT,...args],{encoding:'utf8',input}); return {code:r.status,out:r.stdout+r.stderr}; }

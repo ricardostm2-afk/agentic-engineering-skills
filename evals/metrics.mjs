@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Compare completed native `claude plugin eval --json` results, with optional observed usage.
 // No model calls. Unknown native fields are ignored; unavailable telemetry is never zero-filled.
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -60,14 +60,24 @@ export function usageSummary(usage, side, cases) {
       if (row[field] != null && (!finite(row[field]) || (field !== 'durationSeconds' && !Number.isSafeInteger(row[field])))) fail(`usage/${key}: invalid ${field}`);
     }
   }
-  const total = (field) => rows.every((r) => r[field] != null) ? rows.reduce((n, r) => n + r[field], 0) : null;
-  const tokens = rows.map((r) => TOKEN_FIELDS.reduce((n, k) => n + r[k], 0));
+  const add = (a, b, label, safeInteger = false) => {
+    const total = a + b;
+    if (!Number.isFinite(total) || (safeInteger && !Number.isSafeInteger(total))) {
+      fail(`${label}: total exceeds safe integer`);
+    }
+    return total;
+  };
+  const rowTokens = (row) => TOKEN_FIELDS.reduce((n, field) => add(n, row[field], `usage/${side}/${row.case}/${row.run}`, true), 0);
+  const total = (field) => rows.every((r) => r[field] != null)
+    ? rows.reduce((n, r) => add(n, r[field], `usage/${side}/${field}`, TOKEN_FIELDS.includes(field)), 0)
+    : null;
+  const tokens = rows.map(rowTokens);
   return {
     source: usage.source,
     ...Object.fromEntries([...TOKEN_FIELDS, ...OPTIONAL_FIELDS].map((f) => [f, total(f)])),
-    totalTokens: tokens.reduce((a, b) => a + b, 0), medianTokens: median(tokens), p95Tokens: percentile(tokens, .95),
+    totalTokens: tokens.reduce((a, b) => add(a, b, `usage/${side}/totalTokens`, true), 0), medianTokens: median(tokens), p95Tokens: percentile(tokens, .95),
     cases: cases.map((c) => {
-      const values = rows.filter((r) => r.case === c.name).map((r) => TOKEN_FIELDS.reduce((n, k) => n + r[k], 0));
+      const values = rows.filter((r) => r.case === c.name).map(rowTokens);
       return { name: c.name, runs: values.length, medianTokens: median(values), p95Tokens: percentile(values, .95) };
     }),
   };
@@ -147,7 +157,8 @@ export function main(argv) {
   process.stdout.write(JSON.stringify(result, null, 2) + '\n');
   return result.passed ? 0 : 1;
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+const realPath = (file) => { try { return realpathSync(file); } catch { return path.resolve(file); } };
+if (process.argv[1] && realPath(process.argv[1]) === realPath(fileURLToPath(import.meta.url))) {
   try { process.exitCode = main(process.argv.slice(2)); }
   catch (e) { process.stderr.write(`metrics: ${e.message}\n`); process.exitCode = 2; }
 }

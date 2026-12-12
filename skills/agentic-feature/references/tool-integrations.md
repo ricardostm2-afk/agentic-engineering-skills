@@ -14,4 +14,3 @@ Read when selecting an optional integration; paths and sibling lookup follow the
 Installation (tell human; do not install without OK): `/plugin marketplace add mattpocock/skills`,
 `/plugin install mattpocock-skills@mattpocock`; Spec Kit:
 `uv tool install --force specify-cli --from git+https://github.com/github/spec-kit.git@v1.2.0`.
-

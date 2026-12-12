@@ -1,7 +1,7 @@
 # Reviewer brief: <change> · lens <lens> · round <n>/<limit>
 
 <!-- agentic-code-review template (step 2), also called by agentic-feature step 6. One brief per
-reviewer with lenses assigned by panel-and-rounds.md §3 (Standard: all in one; Complete: two); verifier uses
+reviewer with questions assigned by panel-and-rounds.md §3 (Standard: one; Complete: two); verifier uses
 last section only. Fill <...>, remove inapplicable parts and comment. <agentic-code-review>,
 <agentic-implement>, <agentic-design> are absolute skill paths (third only for UI). Recipient wrote
 no part of change. Orchestrator already classified every post-review diff before exceptions; lenses report a Level
@@ -16,15 +16,19 @@ both in panel-and-rounds.md §2's <tmp>. -->
   `git diff <previous-reviewed-sha>..<reviewed-sha>`.
 - Commits: `git log --oneline <base-sha>..<reviewed-sha>`.
 - Review level: <Quick (requested) | Standard | Complete, or `REVIEW.md`'s>, because <criterion>
-  (<+ security and verifier: hooks, CI or installers>, if applicable). Model: <user review model,
-  e.g. Sonnet high | gpt-6.1-sol medium; verifier: Opus medium | gpt-6.1-sol high; example model
-  names; the project picks its own>.
+  (<+ security: hooks, CI or installers>, if applicable). Model: <user review model,
+  e.g. Opus medium | gpt-6.1-sol medium; any explicit verifier override;
+  user/project policy wins>.
 - Intent: <spec, request, PR description or commit messages> · plan: <path or “none”> · approved
   research: <path or “none”> · UI: <variants/choice.md and screenshots, or “no UI”>.
 - Project rules: `REVIEW.md` (if present overrides brief), `AGENTS.md`, constitution. Read these,
   this brief and referenced sections; review `SKILL.md` is for orchestrator (`panel-and-rounds.md` §4).
 - Closed findings: <id · file:line · response>, or “none”. Do not repeat. Reopen only if new diff
   restores same effect on same lines.
+- Uncovered question/scope: <what this call must settle>; prior coverage: <report/SHA, reviewer,
+  lenses and why still valid, or none>. Follow panel §1; skip already covered questions.
+- Shared review budget: <used>/<limit> calls for this change, including this one; never reset by role.
+- Check ownership: <assigned checks; shared proof>; do not repeat another owner's valid check.
 
 ## Where you run
 
@@ -53,11 +57,11 @@ code. Do not install into or mutate the worktree. No extra test-writer agent is 
   to human with recommendation: neither finding nor approval. Also apply “Silence the verifier”
   and “Safety fact” from `<agentic-code-review>/references/panel-and-rounds.md` §3.
 - **Spec** (written intent only): missing, unrequested, seemingly done but incomplete behavior.
-  Also acceptance test required by `<agentic-code-review>/references/panel-and-rounds.md` §3 for
-  fixed-point level, without reading author's tests. Write and run it only in `<acceptance-tmp>`
-  (outside-repo folder filled by orchestrator), referencing code at `<reviewed-sha>` in `<review-wt>`.
-  Production stays read-only. Return the exact test file/path; author integrates unchanged.
-  If the harness cannot run under that boundary, mark it unrun with the command and blocker.
+  Apply acceptance evidence under `<agentic-code-review>/references/panel-and-rounds.md` §3:
+  derive the criterion before reading author tests. Reuse a valid independent artifact/execution;
+  write/run only missing or invalidated proof, in `<acceptance-tmp>` against `<reviewed-sha>`.
+  Production stays read-only. Return any new artifact unchanged for integration. An unavailable
+  harness is unrun proof with its command/blocker, not a reason to duplicate or invent evidence.
 - **Standards**: documented repo rules; preferences writer applied in `agentic-implement` step 6
   (`<agentic-implement>/references/preferences.md`, `AGENTS.md`, project design system for UI):
   violated preference is a finding with source line; new pattern where project had one;
@@ -107,10 +111,11 @@ End: `Pre-existing: <file:line · class; …>` on one line (or `Pre-existing: no
 `node <agentic-code-review>/scripts/validate-report.mjs <report>` exits 0 before delivery.
 Orchestrator combines lens reports before author sees them.
 
-## Verifier (round 1 only, consolidated Important findings only; review model, fresh context)
+## Verifier (conditional under panel §6; round 1 only, inside shared budget)
 
-You are this round's sole verifier: receive deduplicated Important findings from all lenses.
+You are this change's sole verifier: receive only material unresolved claims or conflicting proof,
+or the project-required subset. Already confirmed findings do not need another review.
 For each open `file:line` at `<reviewed-sha>` (in `<review-wt>`, as above), follow path to effect.
 Return confirmed, refuted (reason and `file:line`) or no verdict per finding. Add no findings.
-No verdict means not confirmed: not sent as Important, stays on a “Not confirmed” line; no second
-verifier this round.
+No verdict means not confirmed, never safe: keep it on “Not confirmed”, with any blocked required
+coverage or unresolved security effect explicit. No second verifier or new full-diff search.

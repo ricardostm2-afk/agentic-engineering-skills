@@ -9,7 +9,7 @@ function fixture(t) {
   const root = mkdtempSync(path.join(os.tmpdir(), 'context-budget-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(path.join(root, 'skills', 'example'), { recursive: true });
-  writeFileSync(path.join(root, 'skills/example/SKILL.md'), '---\nname: example\ndescription: Example\n---\nText é.\n');
+  writeFileSync(path.join(root, 'skills/example/SKILL.md'), '---\nname: example\ndescription: Example\n---\nText λ.\n');
   return { root, config: { schemaVersion: 1, metadataMaxBytes: 100, skillMaxBytes: 100,
     routes: [{ name: 'example', files: ['skills/example/SKILL.md'], maxBytes: 100 }] } };
 }

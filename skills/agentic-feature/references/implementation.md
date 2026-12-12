@@ -1,7 +1,8 @@
-# Implementation by agents (step 5)
+# Implementation and delegation (step 5)
 
-You orchestrate: split work, write briefs, launch agents, combine lanes, verify. Agents (Claude
-subagents or Codex jobs with agentic-implement) implement in separate worktrees without collisions.
+Execute one closed, coherent lane directly when a handoff adds no useful parallelism or specialist
+work. For delegation, split ownership, write briefs and combine verified lanes. Follow
+`<agentic-implement>/references/task-routing.md`; independent review depends on risk, not who writes.
 
 ## 1. Split into lanes
 
@@ -19,10 +20,10 @@ subagents or Codex jobs with agentic-implement) implement in separate worktrees 
    but never edit its checkboxes or shared status. They return task IDs, full commit SHA and proof;
    the orchestrator reconciles completion after validating the handoff and combined state.
 
-Record grouping in `batch.md` from `assets/batch.template.md`: base, groups/owners (one per file),
-meeting files/guards, order. Do not copy rules into batch.
+For multiple lanes, record grouping in `batch.md` from `assets/batch.template.md`: base, owners,
+meeting files/guards and order. One direct lane uses the existing plan/log, not another artifact.
 
-Without subagents/jobs: execute lanes yourself with agentic-implement using §4 short form.
+Direct execution, including without subagents/jobs, uses §4's compact checklist.
 
 ## 2. Prepare worktrees
 
@@ -42,8 +43,8 @@ git worktree add ../<repo>-<feature>-<lane> -b agent/<id>-<topic> "$BASE"
 
 ## 3. Write briefs
 
-Copy/fill `assets/agent-brief.template.md` per lane. Brief is agent prompt for subagent and Codex
-job, and its only context: it has not seen conversation, Reading or grill. Reread as that agent:
+Copy/fill `assets/agent-brief.template.md` per delegated lane. It is the subagent/Codex job's only
+context: it has not seen conversation, Reading or grill. Reread as that agent:
 can I finish without questions? Which exact command proves done? Which files are forbidden?
 Any “no” means brief is not closed.
 
@@ -57,37 +58,40 @@ or rejected choices). UI lane: exact absolute path to
 project design rules, chosen variant or unchanged baseline, and required proof. Do not preload the
 whole design skill, variants workflow or orchestrator gates into an implementer.
 
-## 4. Launch
+## 4. Execute or launch
 
-- **Who/how**: choose level/model/effort/agent by
+- **When delegating**: choose level/model/effort/agent by
   `<agentic-implement>/references/choosing-the-agent.md` §1–§3; launch per §4: Claude subagent in
   lane worktree or Codex job through launcher, otherwise codex exec. Prompt is brief; load
   agentic-implement (Codex `$agentic-implement`). Prepended common launcher rules plus brief by
-  pointer, as project AGENTS.md/CLAUDE.md specifies. Every lane/job uses launch script when
+  pointer, as project AGENTS.md/CLAUDE.md specifies. Every delegated lane/job uses launch script when
   available, with choosing-the-agent.md §4 checks; never bypass with direct launch.
-- **No subagents/jobs, short form**: execute lanes yourself with agentic-implement, sequentially
+- **Direct execution**: execute lanes yourself with agentic-implement, sequentially
   in one feature branch, without worktrees (one executor cannot collide with itself). Brief shrinks
   to 3-line checklist: agreed interface, forbidden files, proving command. Still perform §3's
   brief test: catches wrong names/examples before code. No formal report: proof goes in log and
-  commit message. Also use when sandbox cannot create ../ worktrees/write .git and human has not
-  approved Git commands (Codex workspace-write; SKILL.md “In other agents”).
-- **Pilot**: over 3 similar lanes: launch one first; immediately review with 1 fresh-context
-  reviewer using agentic-code-review. Found classes enter remaining briefs before launch. Final
-  review still required.
+  commit message. For a capability block follow `<agentic-project>/references/host-compatibility.md`;
+  do not infer access from a sandbox label.
+- **Pilot**: use a representative unit when an uncertain repeated transformation could multiply a
+  defect. Request early independent review only for that material uncertainty; otherwise use the
+  unit's focused proof. Carry discovered classes into remaining work. Reuse reviewed coverage at
+  final review and examine only uncovered changes/integration questions, under
+  `<agentic-code-review>/references/panel-and-rounds.md` §1/§9 and the same change-level budget.
 - **Mechanical batch** (same transformation across files: rename, move, pattern replacement,
   design-system component adoption): one script, not N lanes. In order:
   1. manually transform one unit of each distinct shape; write **playbook** in batch.md:
      transformation, scripted/manual shapes, files, proving command;
-  2. human approves playbook before batch (`decision add`, recommendation): rule, not each file;
+  2. human approves playbook before batch (reuse recorded approval covering it; `decision add`
+     only with an adopted board): rule, not each file;
   3. script reproduces manual unit byte-for-byte (empty git diff against it) before rest;
-  4. one agent runs script, commit per class, green area tests after each;
+  4. one executor runs script, commit per class, green area tests after each;
   5. class review per `<agentic-code-review>/references/maintenance.md`, “Mechanical batch”.
 
-  In sensitive zones (REVIEW.md; otherwise tenant, session, billing, personal data), playbook does
+  In sensitive zones (REVIEW.md; otherwise auth, session, money, personal data), playbook does
   not replace diff review: exclude these files from script or review at their level.
 - Independent lanes parallel in one message, after pilot where applicable; dependent lanes only
   after predecessor combined/green (§6).
-- Record each lane's board `start`.
+- Record each lane's board `start` only if a board is adopted; otherwise use the existing work log.
 
 **While they run**:
 
@@ -126,9 +130,9 @@ Combine on short feature branch (or main if project works directly on trunk and 
 main integration is step 7. Lane by lane in dependency order:
 
 ```bash
-git -C ../<worktree> rebase <feature-branch>      # bring lane above already combined work
+git -C ../<worktree> rebase <feature-branch>      # bring lane above combined work; if the project forbids rebase: git -C ../<worktree> merge <feature-branch>
 git merge --ff-only agent/<id>-<topic>             # or project's required merge
-<full-project-verification>                        # validate each new combined state
+<affected-integration-check>                      # prove changed connections before dependent work
 ```
 
 - Step 6 review applies to reviewed SHA. Later additions (rebase, resolved conflict, fix) follow
@@ -137,11 +141,16 @@ git merge --ff-only agent/<id>-<topic>             # or project's required merge
 - Each new combined state needs integration proof under
   `<agentic-implement>/references/evidence.md`; exact existing proof may be reused. Equal patches
   after a rebase do not make the old runtime evidence apply to a new base.
+- Run the required full integration gate on the final combined state. Earlier combinations need
+  focused checks of affected areas/connections; run a full gate earlier only for an intermediate
+  release, an explicit project requirement or a concrete risk the focused checks cannot resolve.
+- Lane receipt and combining do not launch reviews by themselves. Carry prior coverage and the
+  remaining change-level budget to step 6; new review answers uncovered questions (§1/§9 above).
 - Resolve conflicts yourself reading both sides/spec; never wholesale ours/theirs. Verify the result.
 - After a lane is combined and its evidence accepted, the orchestrator alone marks its task IDs
   complete in `tasks.md`, recording the commit/proof pointer. Reconcile missing IDs or contradictions
   before changing status; a lane's claim is not a completion mark.
-- Never force-push shared branch. Rewriting private agent branch before combining is acceptable.
+- Never force-push shared branch. Rewriting private agent branch before combining is acceptable only where the project allows history rewrites.
 - Red after combining: identify causing lane (git bisect if unclear), fix with reproducing test,
   then next lane.
 - End: remove only worktrees/branches you created for feature (`git worktree remove`, `git branch -d`)

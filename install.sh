@@ -38,7 +38,7 @@ ALL="claude codex cursor gemini copilot opencode"
 LEGACY="codex-legacy"  # opt-in: current Codex reads ~/.agents/skills
 # Claude Code agent definitions (--agents) are agentic-implement assets.
 AGENTS_SOURCE="agentic-implement/assets/agents"
-AGENTS_LIST="implementer implementer-ui researcher reviewer"
+AGENTS_LIST="implementer implementer-ui retriever researcher reviewer"
 
 APPLY=0
 WITH_AGENTS=0

@@ -15,9 +15,9 @@ that a screenshot reveals. The procedure is in `references/variants.md`; in brie
    model), using the project's tokens and realistic data; each with a name, thesis, structure,
    signature and limit. New work: the grammars in `references/directions.md`.
 3. **Working screenshots**: main resolution and theme, populated and empty.
-4. **Three filters**: the detector (exit 0), the `ui-without-slop.md` §5 checklist and another
-   agent's critique (below).
-5. **Corrections** for what the filters caught.
+4. **Three filters**: the detector (exit 0), the `ui-without-slop.md` §5 checklist and one
+   independent critique of the variant set (below).
+5. **Corrections** for what the filters caught, with focused proof of affected results.
 6. **Final screenshots** at the requested depth (`references/proof.md`, "Capture").
 7. **Choice package**: side by side, with a recommendation and what each sacrifices.
 8. **`choice.md`** in the specified folder, with the choice, its source (human or delegated) and adjustments.
@@ -30,8 +30,10 @@ rules and proof requirements to the UI implementer; do not preload the variants 
 
 ## Independent critique
 
-Building and critiquing are separate passes. Give another agent screenshots, the task and
-`ui-without-slop.md` §2/§5, never the answer you expect. It returns evidenced findings before the
-choice package is shown. Delegate independent research, composition and critique without two
-agents writing the same file. Without subagents, make a separate pass and label it
-“non-independent critique”.
+Building and critiquing are separate passes. Give one independent critic the whole variant set,
+screenshots, task and `ui-without-slop.md` §2/§5, never the answer you expect. It returns evidenced
+findings before the choice package is shown. Reuse its coverage; a further critique needs a
+material uncovered question, not merely a correction or final screenshot. Carry its record into
+the caller's change-level budget under `<agentic-code-review>/references/panel-and-rounds.md`
+§1/§9. Production review checks implementation fidelity and new failures without reopening the
+approved direction. Without subagents, make a separate pass and label it “non-independent critique”.

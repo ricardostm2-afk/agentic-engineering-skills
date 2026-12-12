@@ -50,6 +50,27 @@ Evaluation set is lesson lines (`escaped`, `repeated`) plus **clean cases**, in
   agent ceiling (`panel-and-rounds.md` §3), never all in parallel. With many, run changed-lens
   cases first.
 
+### Replay confirmed lessons locally
+
+For the JSONL form, run the bundled [lesson helper](../scripts/lesson-cases.mjs) from the project root.
+Use separate files for tuning and held-out changes, with no shared introducing commits.
+Keep both, their findings and answer keys private. Run once per set:
+
+~~~sh
+node "$REVIEW_SKILL/scripts/lesson-cases.mjs" prepare lessons.jsonl > blind.jsonl
+node "$REVIEW_SKILL/scripts/lesson-cases.mjs" score lessons.jsonl findings.jsonl
+~~~
+
+Set REVIEW_SKILL to the installed agentic-code-review folder. Prepare checks local Git ancestry,
+confirmed fixes and changed lines. Each blind row has only a key and the base and head commit IDs.
+Give a fresh reviewer only that pair in an isolated checkout without later history or answer files.
+For each returned report record one row, for example
+`{"key":"<blind key>","findings":[{"label":"Important","file":"src/tax.js","line":8,"matched":true}]}`.
+The person checking the answer sets matched only for the same underlying bug. Use an empty array
+for a completed clean review. Missing results fail the run. Repeat for each review stage as needed.
+The helper checks age, not operational history. A human must still confirm incident-free clean cases.
+For deletion-only changes or rewritten history use the manual method above.
+
 ## Reevaluate the reviewer
 
 A reviewer change is any change to brief, `REVIEW.md`, prompts, model, effort or lens tools.

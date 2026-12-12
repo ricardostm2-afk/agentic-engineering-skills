@@ -4,6 +4,10 @@ Read this branch before research on the Complete route. Axes, sources, filtering
 remain in `references/current-research.md`; paths are relative to the skill folder.
 Without subagents, apply this same contract sequentially, one axis at a time.
 
+Use `<agentic-implement>/references/context-retrieval.md` for closed collection/extraction questions:
+the small retriever returns evidence, not recommendations. Interpretation/tradeoffs stay with the
+main agent or researcher. Do not run both over the same settled question or add a summarizer.
+
 **Complete: at most one subagent per independent unresolved axis.** First name each material
 question and its trigger from `current-research.md`, plus reusable local/primary evidence. Known,
 untouched or sufficiently evidenced axes get no researcher and no fallback search; record

@@ -14,7 +14,9 @@ Review <reviewed-sha> · <level> · [lens <lens> · ]round <n>/<limit> · <i> Im
 [Nit] <file:line> — <what>        ← at most 3 total, after Important findings
 
 Pre-existing: <file:line · class; …> | none
-Not confirmed: <file:line · why; …>      ← only if verifier gave no verdict
+Not confirmed: <file:line · why; …>      ← unresolved claims; not proof of safety
+Reused coverage: <report/SHA · scope/lenses · unchanged relevant context>   ← only when reused
+Review work: <change id · calls used/limit · reviewer/question owners>     ← consolidated report
 Acceptance test: <what it tests · file path or description>   ← spec lens
 Safe because: <fact — rung and proof> | unproven — <what is missing>   ← correctness lens, when panel §3 asks
 Direction: <challenge to approved approach>     ← only if present; not a finding
@@ -38,6 +40,9 @@ Not read: <what and why> | nothing
   `<skill>/references/panel-and-rounds.md` §3.
 - **Safe because** (correctness lens): the fact the change's safety rests on and how far its proof
   got, per `<skill>/references/blast-radius.md`. `unproven` is a limit to report, not a finding.
+- **Review work / Reused coverage**: record in the existing report, not a new artifact. Count calls
+  across pilot/lane/UI/final stages under panel §3. Partial reuse does not cover unread scope;
+  the orchestrator verifies the evidence, not this format validator.
 - Labels: only `[Important]` and `[Nit]`. Style and formatting are not findings.
 
 ## Examples

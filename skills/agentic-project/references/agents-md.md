@@ -22,8 +22,10 @@ automatically depends on that host's observed configuration.
 - **One rule in one place:** link existing principles, decisions, process and review guidance.
   Essential prohibitions belong in the entry point; detailed rationale belongs in a doc.
 - **Mechanical defenses:** use existing lint/tests/hooks when applicable. Do not install a new
-  hook system or process merely to express a one-line instruction. Hard rules may carry a short
-  `Rule | Enforced by` table; a correction repeated against a prose rule moves it up the ladder in
+  hook system or process merely to express a one-line instruction.
+- **Prose is the last rung:** a rule an agent can break without anything failing belongs in a
+  check when a machine can decide it. Hard rules may carry a short `Rule | Enforced by` table;
+  a correction repeated against a prose rule moves it up the ladder in
   `<agentic-code-review>/references/encode-corrections.md`.
 
 ## Template sections: retain only what applies
@@ -34,8 +36,9 @@ automatically depends on that host's observed configuration.
 3. **Code map:** scope and ownership boundaries; trigger-based links to existing architecture,
    glossary or area map when useful. No compulsory `.agentic/areas.json` or constitution.
 4. **Workflow:** existing branch/commit/review conventions, evidence expectations, how to ask a
-   material question and the project's language (English by default). Parallel worktree
-   instructions appear only with parallel setup; UI rules only for actual UI work.
+   material question and applicable user/project language requirements, preserving existing conventions
+   where none are declared. Parallel worktree instructions appear only with parallel setup; UI rules
+   only for actual UI work.
 5. **Hard rules:** project-specific safety and irreversible-action constraints with reasons.
 6. **Where to record things:** existing decision or work tracker; add radar/lessons/board pointers
    only when those stores exist and matter.

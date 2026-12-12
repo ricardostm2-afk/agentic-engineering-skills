@@ -39,7 +39,7 @@ take precedence when they do the same job.
 | Writing `AGENTS.md`, skills, agent docs | `mattpocock-skills:writing-for-agents` | Skill | `agents-md.md` |
 | PR text | `mattpocock-skills:pr` | Skill | what, why, proof, risk, how to undo |
 | Human-only steps (accounts, secrets) | `mattpocock-skills:wizard` | Skill | numbered steps with commands |
-| Splitting work into vertical slices | `to-tickets` | Read | SKILL.md phase 9 |
+| Splitting work into vertical slices | `to-tickets` | Read | `references/phase-9.md` |
 | Work too big for one session | `wayfinder` | Read | split into decisions first, then slices |
 | Session retrospective | `retro` | Read | 3–5 lines: went well, delayed, lesson |
 | Interview also writing docs | `grill-with-docs`, `grill-me` | Read | `grilling` + `domain-modeling` |

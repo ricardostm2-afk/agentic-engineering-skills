@@ -64,6 +64,8 @@ Measure what changes, in the running app:
 - contrast on the painted value (`getComputedStyle`) against the actual background, in each
   theme, not on the token;
 - keyboard: focus order, visible focus, Enter and Escape;
+- names: each added or changed control found by role and accessible name, unique in its region
+  (`operable-ui.md` §2);
 - click and touch targets, and states (error, selection, disabled, loading).
 
 A screenshot does not prove interaction: on an interactive screen, click and confirm that state

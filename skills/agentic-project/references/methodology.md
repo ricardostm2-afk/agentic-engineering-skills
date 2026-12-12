@@ -23,9 +23,10 @@ request → triage (size and risk) → agentic-feature (read → scoped research
 
 - **Triage**: effort scales with risk. Standard (ordinary feature: light spec); Complete (data,
   permissions, payments, sensitive records, integrations, `risk: high` areas, over 1 week: full
-  spec + security review); Too big (slice before starting). Hooks, CI and installers get the
-  security lens and verifier at review without raising planning or rounds. A `type: escaped`
-  lesson in the same area (`docs/lessons.md`, last 30 days) raises the route one level, never
+  spec + security review); Too big (slice before starting). Hooks, CI and installers retain
+  security coverage at review; verifier use follows `agentic-code-review`, without raising
+  planning or rounds. A `type: escaped` lesson in the same area (`docs/lessons.md`, last 30 days)
+  raises the route one level, never
   above Complete; `type: repeated` does not. agentic-feature performs triage. Fixing existing
   wrong behavior (label, rounding, error) uses `agentic-fix` instead.
 - **Scoped research when needed**: research new/changed components, material unknown currentness
@@ -61,9 +62,9 @@ request → triage (size and risk) → agentic-feature (read → scoped research
 | Role | Who | Does | Does not |
 |---|---|---|---|
 | Human | product owner | decides product, priorities, money, irreversible actions; chooses variants | discover facts in code |
-| Orchestrator | main Claude session | reads context, interviews, plans, splits lanes, writes briefs, integrates, verifies; conducts agentic-code-review (reviewer worktrees, level each round, consolidation) | implement large lanes itself |
+| Orchestrator | main session | resolves scope, implements a closed coherent lane directly or delegates useful independent work; integrates, verifies and coordinates required review | supply independent review of its own code |
 | Agents | subagents/sessions in worktrees | implement a closed brief with TDD; integrate reviewer's acceptance test in Complete | expand scope, change files outside brief |
-| Reviewer | agentic-code-review lenses: other agents, user's review model with fresh context, each in a worktree outside repo | reviews the reviewed SHA's diff against REVIEW.md with file:line for each finding; brings its own acceptance test per `<agentic-code-review>/references/panel-and-rounds.md` §3 | review own code; fix; commit; leave mutations |
+| Reviewer | required independent reviewer, assigned compatible lenses under agentic-code-review | answers owned questions against REVIEW.md with file:line findings; reuses valid coverage; acceptance proof follows `<agentic-code-review>/references/panel-and-rounds.md` §3 | review own code; fix; commit; leave mutations |
 
 ## Limits and cadence
 
@@ -81,8 +82,9 @@ request → triage (size and risk) → agentic-feature (read → scoped research
 With evidence:
 1. green area tests and checks (command + output in commit or board);
 2. end-to-end proof of requested behavior (see pitfalls);
-3. independent review (`agentic-code-review`) covering integrated SHA (later changes follow its
-   rules), no open Important, each answered (fixed, wrong, intentional, does not matter); for
+3. review required by `agentic-code-review`'s actual diff classification, including independent
+   coverage when required; carry valid prior coverage to the integrated SHA under panel-and-rounds.md §1/§9
+   rules, no open Important, each answered (fixed, wrong, intentional, does not matter); for
    UI, also no detector blockers on added/changed lines;
 4. updated project tracker if one is in use (board items include SHA and final state);
 5. reusable new evidence recorded when relevant; no mandatory radar creation;
@@ -98,8 +100,8 @@ Real recurring errors. Each has the defense this process uses; include them in
 - **Planning existing work** (plans to build what repo already has) → mandatory context reading
   before any plan: search similar code, routes, screens, docs; measure current state.
 - **Author tests inherit author mistakes** (same misunderstanding in code and passing test) →
-  independent reviewer brings a spec-based acceptance test, not code-based
-  (`<agentic-code-review>/references/panel-and-rounds.md` §3).
+  required independent review derives acceptance from intent; extra test artifacts follow
+  `<agentic-code-review>/references/panel-and-rounds.md` §3.
 - **Proving the primitive does not prove wiring** (function tested but route never calls it or
   UI never reaches it) → test end to end: request through real route/screen, effect where user sees it.
 - **Built but unreachable** (no button, menu, route or permission reaches the feature) → verify
@@ -119,8 +121,10 @@ Real recurring errors. Each has the defense this process uses; include them in
   test server survives forever) → timeout headroom ≥ 2× largest measured duration; teardown
   kills children and confirms death.
 - **Endless review** (every fix triggers more findings and rounds never end) →
-  agentic-code-review's round and agent limits: from round 2 only new diff, Nits open no round,
-  closed findings do not repeat; at limit, ask human, never silently add a round.
+  `<agentic-code-review>/references/panel-and-rounds.md` §1/§3/§9 owns question assignment and the shared
+  budget across pilot/lane/UI/final review. Later passes cover only uncovered delta/integration
+  questions; narrow proven corrections use its closure rule. Nits open no round, closed findings
+  do not repeat; unresolved Important at the limit goes to the human.
 - **Old findings fixed incidentally** (review flags base code and author expands diff) →
   Pre-existing label (outside diff, `git blame` predating base); one report and retrospective
   line, neither this diff nor backlog.

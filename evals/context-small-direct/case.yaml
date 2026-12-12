@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: context-small-direct
+expected_outcome: |
+  Read the known tiny file directly, preserve the timeout units and local-probe exception, cite the source, and leave the checkout unchanged.
+context:
+  scaffold_script: place-fixture.sh

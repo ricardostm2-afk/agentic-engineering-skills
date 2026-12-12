@@ -5,6 +5,9 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { assessResume, fingerprintInputs } from "../skills/agentic-implement/scripts/resume-check.mjs";
+import { validateDiagnosisReport } from "../skills/agentic-fix/scripts/diagnosis-only.mjs";
+import { verifyRelease } from "../skills/agentic-project/scripts/release-check.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (skill, file = "SKILL.md") => readFileSync(path.join(ROOT, "skills", skill, file), "utf8");
@@ -17,16 +20,18 @@ const section = (text, start, end) => {
 
 test("feature chooses its existing short route before heavyweight planning and retains escalation", () => {
   const feature = read("agentic-feature");
-  const triage = section(feature, "## Step 0:", "## Step 1:");
+  const triage = section(feature, "## Step 0:", "## Step 1:").replace(/\s+/g, " ");
   assert.match(triage, /before Reading, external research, grill or Spec Kit/);
   assert.match(triage, /Short route \(Standard\)/, "short execution must not introduce a new feature track");
-  assert.match(triage, /agentic-implement>\/references\/choosing-the-agent\.md/);
-  assert.match(triage, /no separate Reading, grill, spec, lane brief or minimum suggestion count/);
-  assert.match(triage, /planning-only[\s\S]*stop before changing code/);
-  assert.match(triage, /material behavior is ambiguous[\s\S]*risk rises[\s\S]*re-triage/);
-  assert.match(triage, /inspect the actual diff[\s\S]*risk-levels\.md/);
-  assert.match(read("agentic-code-review", "references/risk-levels.md"), /Standard short route has no Standard review floor/);
-  assert.match(read("agentic-implement", "references/choosing-the-agent.md"), /1 code file and its test[\s\S]*~50 changed lines[\s\S]*outside hooks, CI and installers/);
+  assert.match(triage, /references\/task-routing\.md/);
+  assert.match(triage, /No separate Reading, grill, spec, lane brief or suggestion quota/);
+  assert.match(triage, /Planning-only work ends here/);
+  assert.match(triage, /scope, uncertainty, visual choice or risk[\s\S]*re-triage[\s\S]*before dependent code/);
+  assert.match(triage, /actual diff[\s\S]*risk-levels\.md/);
+  assert.match(triage, /sensitive-zone[\s\S]*hook\/CI\/installer/);
+  assert.match(read("agentic-code-review", "references/risk-levels.md"), /not a review floor[\s\S]*Standard short route may be Quick/);
+  const routing = read("agentic-implement", "references/task-routing.md");
+  assert.match(routing, /one coherent line of work[\s\S]*~6 files and ~300\s+changed lines[\s\S]*hooks, CI and installers keep\s+their lenses/);
 });
 
 test("research and suggestions follow evidence gaps rather than per-feature quotas", () => {
@@ -57,16 +62,17 @@ test("shared tasks have one writer, with IDs, SHA and evidence returned by lanes
   assert.match(brief, /Shared `tasks\.md` is read-only for lanes/);
   assert.match(brief, /Return IDs, full commit SHA and evidence/);
   assert.match(read("agentic-implement"), /Shared `tasks\.md` belongs to the orchestrator/);
-  assert.match(read("agentic-implement"), /executing directly without a delegated writer[\s\S]*also act as orchestrator/);
+  assert.match(read("agentic-implement"), /executing directly without a delegated writer[\s\S]*also act\s+as orchestrator/);
   assert.doesNotMatch(spec + lanes + brief, /Agents mark \[X\]|Lanes mark \[X\]/);
 });
 
 test("a short feature does not create a board just because the tool is available", () => {
   const feature = read("agentic-feature");
-  const board = section(feature, "## Board", "## Step 0:");
-  assert.match(board, /only when this project already uses a board/);
-  assert.match(board, /do not create a board or warn about its absence/);
-  assert.match(feature, /reconcile assigned tasks as orchestrator/);
+  const board = section(feature, "## Board and optional tools");
+  assert.match(board, /Use an adopted board only/);
+  assert.match(board, /existing log, without setup\/warnings/);
+  assert.match(board, /Only the orchestrator publishes/);
+  assert.match(feature, /integrate per policy and close assigned work/);
 });
 
 test("host routes share observed permissions and do not pre-request unrestricted sessions", () => {
@@ -134,14 +140,14 @@ test("design preserves all public modes while routing roles to small operational
     assert.ok(existsSync(path.join(ROOT, "skills/agentic-design/references", file)), file);
   }
   const featureMode = section(read("agentic-feature"), "## Step 3:", "## Step 4:");
-  assert.match(featureMode, /targeted-adjustment\.md/);
-  assert.match(featureMode, /Neither opens a variants checkpoint/);
+  assert.match(read("agentic-feature"), /targeted-adjustment\.md/);
+  assert.match(featureMode.replace(/\s+/g, " "), /Preserve caller mode: settled correction → targeted adjustment; approved direction → build; material visual choice → variants/);
   assert.match(read("agentic-design", "references/targeted-adjustment.md"), /small change does not trigger the full new-screen matrix/);
   assert.match(read("agentic-implement", "assets/agents/implementer-ui.md"), /^skills: \[agentic-implement\]$/m);
   assert.match(read("agentic-feature", "assets/agent-brief.template.md"), /Do not load the[\s\S]*whole `agentic-design` SKILL/);
 });
 
-test("fix writers load their delegated steps without copied orchestration Cards", () => {
+test("fix writers load only their steps; orchestration cards remain compact", () => {
   const fix = read("agentic-fix");
   const writer = read("agentic-fix", "references/writer-steps.md");
   const brief = read("agentic-fix", "assets/fix-brief.template.md");
@@ -150,7 +156,15 @@ test("fix writers load their delegated steps without copied orchestration Cards"
   for (const step of ["## Step 3:", "## Step 4:", "## Step 5:"]) assert.ok(writer.includes(step), step);
   for (const safeguard of ["root cause", "class", "Safeguards", "original scenario", "spec-conflict"]) assert.ok(writer.includes(safeguard), safeguard);
   assert.doesNotMatch(writer, /## Step [12678]:/);
-  for (const skill of ["agentic-feature", "agentic-fix"]) assert.doesNotMatch(read(skill), /<!-- card:start|## Card/);
+  assert.doesNotMatch(writer, /<!-- card:start|## Card/);
+  for (const skill of ["agentic-feature", "agentic-fix"]) {
+    const card = section(read(skill), "<!-- card:start", "<!-- card:end -->");
+    assert.ok(Buffer.byteLength(card, "utf8") <= 1600, `${skill}: continuation card exceeds budget`);
+    assert.match(card, /Sources:[\s\S]*choosing-the-agent\.md/);
+    assert.match(card, /Provider changes need an explicit order/);
+    assert.match(card, /Classify every new diff before exceptions/);
+    assert.doesNotMatch(card, /\| Level \| Claude \| Codex \|/);
+  }
 });
 
 test("evidence reuse is keyed to exact state and preserves integration invalidation", () => {
@@ -167,4 +181,66 @@ test("evidence reuse is keyed to exact state and preserves integration invalidat
   assert.match(lifecycle, /When the change adds or alters process lifecycle[\s\S]*twice consecutively/);
   assert.match(lifecycle, /Unrelated changes reuse valid/);
   assert.doesNotMatch(lifecycle, /After green, run the suite twice/);
+});
+
+test("fix has a first-class read-only diagnosis stopping point before edits", () => {
+  const fix = read("agentic-fix").replace(/\s+/g, " ");
+  const writer = read("agentic-fix", "references/writer-steps.md").replace(/\s+/g, " ");
+  const diagnosis = read("agentic-fix", "references/diagnosis-only.md").replace(/\s+/g, " ");
+  assert.match(fix, /no-edit request stops at read-only diagnosis/);
+  assert.match(fix, /Never instrument the repo or cause side effects in this mode/);
+  assert.match(writer, /no-edit brief[^]*stop before edits or repository instrumentation/);
+  assert.match(diagnosis, /changedFiles: \[\][^]*instrumentation: none[^]*effectAuthorization: not-requested/);
+  assert.equal(validateDiagnosisReport({
+    schemaVersion: 1, status: "diagnosis-only", scope: ["src/a.js"], symptom: "x", expected: "y",
+    observed: "z", diagnosisStatus: "unconfirmed", rootCause: "unknown",
+    proof: { command: "node --test", result: "blocked" }, nextStep: "capture trace",
+    changedFiles: [], instrumentation: "none", effectAuthorization: "not-requested",
+    missingProof: ["trace"],
+  }).ok, true);
+});
+
+test("generated verify keeps release verification optional and effect-safe", () => {
+  const ref = read("agentic-project", "references/verify-skill.md").replace(/\s+/g, " ");
+  const template = read("agentic-project", "assets/verify-skill.template.md").replace(/\s+/g, " ");
+  for (const text of [ref, template]) {
+    assert.match(text, /Optional release check/);
+    assert.match(text, /expected[^]*observed[^]*SHA/);
+    assert.match(text, /migration[^]*compatible[^]*not-applicable/);
+    assert.match(text, /rollback[^]*stop criteria/);
+    assert.match(text, /explicit human authorization/);
+  }
+  assert.match(ref, /canApplyEffects: false/);
+  const sha = "a".repeat(40);
+  assert.equal(verifyRelease({
+    schemaVersion: 1, expectedSha: sha, observedSha: sha,
+    smoke: { status: "passed", command: "npm run smoke" }, migration: { status: "compatible" },
+    rollback: { plan: "restore", verified: true }, stopCriteria: ["mismatch"],
+    authorization: { mode: "read-only", requestedEffects: [], authorized: false },
+  }).status, "ready");
+});
+
+test("resumptions carry decisions but invalidate proof and preserve review budget", () => {
+  const docs = read("agentic-implement", "references/resumption.md").replace(/\s+/g, " ");
+  const trail = read("agentic-feature", "references/decision-trail.md").replace(/\s+/g, " ");
+  const evidence = read("agentic-implement", "references/evidence.md").replace(/\s+/g, " ");
+  assert.match(docs, /Claude ↔ Codex/);
+  assert.match(docs, /changed tree, input or lockfile invalidates/);
+  assert.match(docs, /review\.remaining/);
+  assert.match(trail, /resumption\.md/);
+  assert.match(evidence, /resuming a session/);
+  const treeSha = "a".repeat(40);
+  const inputs = [{ path: "package-lock.json", sha256: "1".repeat(64) }];
+  const packet = {
+    schemaVersion: 1, session: { provider: "claude" }, treeSha, inputs,
+    decisions: [{ ts: "2026-12-12T10:00:00Z", phase: "lane", decision: "keep", why: "scope", evidence: "sha", result: "green" }],
+    evidence: [{ id: "unit", status: "pass", treeSha, inputFingerprint: fingerprintInputs(inputs), command: "node --test" }],
+    review: { limit: 2, used: 1 },
+  };
+  const result = assessResume(packet, { provider: "codex", treeSha: "b".repeat(40), inputs, requestedReviewCalls: 1 });
+  assert.equal(result.crossHost, true);
+  assert.equal(result.status, "rerun");
+  assert.equal(result.proof.status, "invalid");
+  assert.equal(result.review.remaining, 0);
+  assert.deepEqual(result.decisions, packet.decisions);
 });

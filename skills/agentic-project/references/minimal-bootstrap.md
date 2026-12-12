@@ -15,6 +15,11 @@ the next task: scope, rules, commands and verification. This route does not inst
    Prefer existing commands over inventing wrappers. A docs-only or Python repository does not
    need Node merely because optional board/prepare scripts use it.
 
+For a bulky inventory use `<agentic-implement>/references/context-retrieval.md`; read current
+instructions and decisive source ranges yourself. A small repository needs no retrieval agent.
+On a large unfamiliar codebase a code graph (`<agentic-implement>/references/code-graph.md`) speeds
+the inventory. Graphify's assistant integration and git hooks are a setup choice: offer, never default.
+
 ## Verify and write
 
 Run the smallest representative command that proves an agent can verify the relevant area, and

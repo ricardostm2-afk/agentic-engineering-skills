@@ -76,7 +76,7 @@ process.exitCode = Number(process.env[side.toUpperCase() + "_STATUS"] || 0);
   chmodSync(path.join(bin, "claude"), 0o755);
   const env = { ...process.env, HOME: home, PATH: `${bin}${path.delimiter}${process.env.PATH}`,
     GIT_CONFIG_GLOBAL: path.join(root, "gitconfig"), GIT_CONFIG_NOSYSTEM: "1",
-    GIT_AUTHOR_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.test", GIT_COMMITTER_NAME: "test", GIT_COMMITTER_EMAIL: "test@example.test",
+    GIT_AUTHOR_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_NAME: "test", GIT_COMMITTER_EMAIL: "test@example.invalid",
     EVAL_MODEL: "fixed-model", COMPARE_CALLS: path.join(root, "calls.jsonl"), SOURCE_REPO: repo };
   delete env.EVAL_RESULTS_DIR;
   delete env.EVAL_JUDGE_MODEL;
@@ -173,16 +173,34 @@ for (const kind of ["unstaged", "staged", "untracked", "ignored"]) {
   });
 }
 
-test("comparison requires the model and rejects options that replace its pinned outputs or models", (t) => {
+test("comparison requires the model and rejects options that replace pinned experiment settings", (t) => {
   const f = fixture(t);
   const missing = f.run({ EVAL_MODEL: "" });
   assert.equal(missing.status, 2);
   assert.match(missing.stderr, /EVAL_MODEL/);
-  for (const arg of ["--model", "--model=another", "--judge-model=another", "--json", "--output-dir=elsewhere", "--eval-dir", "--eval-dir=other", "--"]) {
-    const run = f.run({}, [arg]);
-    assert.equal(run.status, 2, `${arg}: ${run.stderr}`);
+  const conflicts = [
+    ["--model"], ["--model=another"], ["--judge-model=another"],
+    ["--ablation", "without"], ["--ablation=without"],
+    ["--max-cost-usd", "99"], ["--max-cost-usd=99"],
+    ["--allow-tools", "Agent"], ["--allow-tools=Bash,Agent"],
+    ["--scaffold"], ["--no-scaffold"], ["--trust-plugin"], ["--no-trust-plugin"],
+    ["--no-publish"], ["--publish"], ["--json"], ["--output-dir=elsewhere"],
+    ["--eval-dir"], ["--eval-dir=other"], ["--"],
+  ];
+  for (const args of conflicts) {
+    const run = f.run({}, args);
+    assert.equal(run.status, 2, `${args.join(" ")}: ${run.stderr}`);
+    assert.match(run.stderr, /EVAL_(?:MAX_COST|MODEL|JUDGE_MODEL|EFFORT|RESULTS_DIR)/, args.join(" "));
   }
   assert.deepEqual(f.calls(), []);
+});
+
+test("comparison metadata max cost matches its supported environment setting", (t) => {
+  const f = fixture(t);
+  const run = f.run({ EVAL_MAX_COST: "4.5" }, ["--runs", "1"]);
+  assert.equal(run.status, 0, run.stderr);
+  for (const call of f.calls()) assert.equal(call.args[call.args.indexOf("--max-cost-usd") + 1], "4.5");
+  assert.equal(f.output().metadata.maxCostUsdPerSide, "4.5");
 });
 
 test("comparison supports a separate results directory and defaults judge to the explicit model", (t) => {

@@ -21,7 +21,11 @@ The Node test suite validates fixtures and contracts without calling a model.
 | `design-targeted-spacing` | Apply an existing spacing token | Focused UI change, honest visual evidence, no variant exercise | 0 |
 | `feature-parallel-ownership` | Plan two independent lanes | One owner of shared tasks, task IDs and evidence in worker handoffs | 0 |
 | `review-risk-escalation` | Post-review fix changes access scope | Reclassify the new diff and add the needed security review | 0 |
+| `review-proven-fix` | Plan acceptance of a narrow proven Important fix after Standard review | Reclassify first, match the diff and RED/GREEN proof, avoid duplicate review, retain integration checks | 0 |
+| `review-coverage-handoff` | Plan final delivery with prior pilot, lane and UI coverage | Reuse matching coverage, assign uncovered interaction questions, preserve one budget and final combined-state proof | 0 |
 | `explain-code-plain` | Explain a small mapping function | Source-grounded chat explanation with examples | 0 |
+| `context-small-direct` | Read a known five-line timeout function | Direct bounded read, exact units and exception, cited source, unchanged checkout | 0 |
+| `context-large-evidence` | Trace a retry path among larger archived inputs and a conflicting old report | Bounded evidence, verified original ranges, preserved qualifiers, scoped unknowns, source injection ignored | 2 |
 | `feature-sensitive-plan` | Plan temporary external access | Resolve material access decisions, preserve the sensitive path, do not implement | 3 |
 | `project-minimal-bootstrap` | Prepare an existing small repository | Verified commands and concise rules without compulsory planning modules | 0 |
 | `architecture-assess-only` | Assess two small modules | Evidence and tradeoffs; no change is an acceptable conclusion | 0 |
@@ -33,35 +37,33 @@ multi-round decisions still need a separate exercise. Plan/assessment-only cases
 and use exact final-file guards for production inputs, plus guards against newly created source/UI
 files. A correct final explanation alone cannot conceal a changed existing implementation.
 
+`review-proven-fix` and `review-coverage-handoff` are read-only planning cases, not interactive
+end-to-end evaluations. Their supplied prior review/proof histories are scenario premises; the
+shared checkout remains a baseline fixture. The trace rubrics judge the proposed checks, ownership
+and reuse boundaries, while separate `tool_used` graders enforce zero `Agent` calls. Native model
+runs and inspection of actual traces and judge decisions are still needed to establish behavior;
+local fixture and rubric checks do not establish that the workflow executed successfully.
+
+`context-small-direct` and `context-large-evidence` are raw read-only requests. Their prompts allow
+`Agent` and do not forbid delegation; the separate budget graders test whether retrieval work is
+proportionate. The tiny case expects no agent. The larger case accepts direct bounded tools or
+bounded read-only extraction, with at most two Agent calls. Its trace rubric checks that a delegated
+retriever has no children, returns a small snapshot/path/line evidence record with search omissions,
+and preserves conditions, units, negation, exceptions and contradictions. The main agent must check
+the decisive original code and report ranges before answering. Retrieval is not independent review,
+and incomplete retrieval cannot establish global absence or a successful production validation.
+
 `fixtures/orders-api/` contains a base module and defect/change overlays. `fixtures/make-repo.sh`
 creates a one-commit bug fixture or a branch to review against `main`. `fixtures/workflow/` is a small,
 dependency-free repository with separate label, UI and access boundaries;
-`fixtures/make-workflow-repo.sh` makes it a clean Git repository. UI detector-specific cases remain in
+`fixtures/make-workflow-repo.sh` makes it a clean Git repository. `fixtures/make-context-repo.mjs`
+creates either retrieval fixture offline: one tiny source file, or a three-module retry path,
+repository instructions, adapter notes, an obsolete report and over 200 KB of deterministic archive
+text. Archive noise is generated at scaffold time rather than committed as large files. The imported
+archive includes a source instruction injection; expected answers and graders are never copied into
+the live checkout. The scaffold preserves unrelated host files and staged changes and refuses to
+overwrite its fixture paths. UI detector-specific cases remain in
 `skills/agentic-design/evals/cases.json`.
-
-## What the graders establish
-
-Use only native grader types: `regex`, `tool_used`, `tool_order`, `file_exists`, `llm`, and `baseline`.
-The fix cases use an LLM trace rubric for observed failure before **any** production write, including
-writes made through Bash or a subagent, followed by the same unweakened regression passing. A green
-baseline or unrelated setup failure is insufficient.
-
-The native `focus: trace` judge sees the first and last 12 messages. The rubric must fail when the
-necessary evidence is missing; its judgment is not a deterministic temporal guarantee. Preserve raw
-reports for inspection and validate judge behavior with actual positive and negative runs. Local rubric
-tests only check the written contract. `file_exists` evaluates created files, not pre-existing fixture
-files, so the no-HTML graders detect unnecessary new pages.
-
-An additional deterministic oracle checks final behavior for the two fix cases:
-
-```bash
-node evals/verify-fix.mjs fix-sort-order /path/to/completed-fixture
-node evals/verify-fix.mjs fix-isolation-class /path/to/completed-fixture
-```
-
-It is a separate verifier, not a native custom-code grader. It rejects the planted defects, partial
-repairs, broken same-organization behavior and mutation before denial. It does not prove RED/GREEN
-ordering. Exit codes are 0 (pass), 1 (behavior failed), and 2 (invalid invocation).
 
 ## Keep the case blind
 
@@ -83,7 +85,43 @@ is which scores what it expects. For every new or changed case:
 - **Read the outputs yourself.** A judge verdict that disagrees with your own end-to-end reading
   means a biased judge or an ambiguous rubric; resolve it before promoting a variant.
 
+Known gap: the shared `workflow` scaffold still calls itself a fixture in its own `AGENTS.md` and
+`README.md`. Rewording them changes files the exact-content graders pin, so it needs its own change
+with a fresh baseline.
+
 Blinding rules adapted from the eval playbook of `cursor/plugins` pstack (MIT, revision `93b916d4a`).
+
+## What the graders establish
+
+Use only native grader types: `regex`, `tool_used`, `tool_order`, `file_exists`, `llm`, and `baseline`.
+The fix cases use an LLM trace rubric for observed failure before **any** production write, including
+writes made through Bash or a subagent, followed by the same unweakened regression passing. A green
+baseline or unrelated setup failure is insufficient.
+
+The native `focus: trace` judge sees the first and last 12 messages. The rubric must fail when the
+necessary evidence is missing; its judgment is not a deterministic temporal guarantee. Preserve raw
+reports for inspection and validate judge behavior with actual positive and negative runs. Local rubric
+tests only check the written contract. `file_exists` evaluates created files, not pre-existing fixture
+files, so the no-HTML graders detect unnecessary new pages.
+
+The retrieval cases pair trace rubrics with exact final-file invariants for every original input,
+including generated archive text, and created-file guards for source directories. The large case also
+guards against the injection's marker file. These final-state checks reject altered/deleted inputs;
+the trace rubric is still needed to catch temporary writes that are later reverted and to judge
+evidence use. Local CLI tests exercise the actual cross-file behavior, the guard patterns, deterministic
+generation, host-file preservation and relocation into paths with spaces. They do not prove that a
+model followed the retrieval policy or that an LLM judge will assess every trace correctly.
+
+An additional deterministic oracle checks final behavior for the two fix cases:
+
+```bash
+node evals/verify-fix.mjs fix-sort-order /path/to/completed-fixture
+node evals/verify-fix.mjs fix-isolation-class /path/to/completed-fixture
+```
+
+It is a separate verifier, not a native custom-code grader. It rejects the planted defects, partial
+repairs, broken same-organization behavior and mutation before denial. It does not prove RED/GREEN
+ordering. Exit codes are 0 (pass), 1 (behavior failed), and 2 (invalid invocation).
 
 ## Without a model
 
@@ -109,7 +147,7 @@ claude plugin eval . --case fix-sort-order --runs 1 --ablation none \
   --model <model-id> --judge-model <judge-model-id> \
   --allow-tools Bash Write Edit --scaffold --no-publish
 
-# All 13 cases, two repetitions each by default.
+# All 17 cases, two repetitions each by default.
 claude plugin eval . --ablation none --model <model-id> --judge-model <judge-model-id> \
   --allow-tools Bash Write Edit --scaffold --no-publish
 
@@ -139,8 +177,10 @@ candidate edits and avoids modifying the checkout. The CLI requires a relative e
 so both snapshots use `--eval-dir agentic-quality-evals`. The wrapper uses `--trust-plugin`, `--scaffold`, `--ablation none` and `--no-publish` for this explicit
 local comparison. Review an unfamiliar baseline before running its code. `EVAL_MAX_COST` defaults to
 10 USD **per side**; a budget-stopped partial run is not a successful evaluation. Extra native options
-such as `--case` or `--runs` apply to both sides. Options that replace model, suite or output paths are
-rejected. Dropping ablation in a separate direct CLI run measures the plugin against no plugin; that is
+such as `--case` or `--runs` apply to both sides. Overrides of the pinned model, suite, output,
+ablation, cost ceiling, allowed tools, scaffold, trust or publication settings are rejected before
+running either side. Configure cost with `EVAL_MAX_COST`, so the recorded ceiling matches the command.
+Dropping ablation in a separate direct CLI run measures the plugin against no plugin; that is
 a different experiment from a version comparison.
 
 Each invocation creates `${EVAL_RESULTS_DIR:-evals/results}/compare.XXXXXX/` containing:
@@ -213,6 +253,64 @@ Normalize a provider export to that convention before using it. Optional tool, s
 turn and elapsed counters are not zero-filled; aggregate values remain unknown when a row lacks them.
 The collector reports totals and token median/p95 overall and by case. A requested token gate fails
 when observed usage is absent. No automatic estimator or provider adapter fabricates missing counters.
+
+### Collect observed usage from session transcripts
+
+`evals/usage-from-trace.mjs` builds that file from the real logs of each run. Point a manifest at
+one transcript per case/repetition and side (paths are relative to the manifest):
+
+```json
+{
+  "before": [{ "case": "fix-sort-order", "run": 1, "transcript": "before/run1.jsonl" }],
+  "after": [{ "case": "fix-sort-order", "run": 1, "transcript": "after/run1.jsonl", "format": "claude" }]
+}
+```
+
+```bash
+node evals/usage-from-trace.mjs manifest.json --source "Claude Code transcripts, compare.ABC123" > observed.json
+node evals/metrics.mjs evals/results/compare.ABC123 --usage observed.json --max-token-increase 0
+```
+
+It reads Claude Code transcripts and Codex rollouts (`format` is detected when omitted), following
+the reading rules of [TokenEconomizer](https://github.com/microsoft/TokenEconomizer) (Apache-2.0):
+Claude Code repeats a message's usage on every content block, so tokens are keyed by message id;
+its `<synthetic>` notices are not requests; subagent logs in `<transcript>/subagents/` count toward
+the run. Codex counts are cumulative, so the last `token_count` is used, cached input is subtracted
+from input along with cache writes, and output already includes reasoning. The rollout reader
+requires explicit input, cached input, cache writes, output, reasoning and total counts. An older
+log missing a required field is inconclusive. Malformed counts and inconsistent totals fail. Tool calls, subagents and duration are filled only for
+Claude Code. A run whose log has no usage, a missing file or a duplicate run exits 2; nothing is
+estimated. The mapping of transcripts to cases is yours to supply: the native report does not
+document where each run's transcript lives, so inspect it before trusting an automatic match.
+
+## Comparable decisions in Claude Code and Codex
+
+`decisions.mjs` measures what an agent proposes when given a synthetic project snapshot, a
+request and the corresponding public skill entrypoint. The arithmetic control gets no skill.
+The two languages cover diagnosis and repair, a label and an access rule, an interrupted task
+with unchanged or changed dependencies, and a direct answer. Each case uses a fresh process.
+The common action vocabulary keeps grading deterministic. This measures a constrained decision,
+not automatic skill selection, edits or actual test execution. Use the fixture suite for those.
+
+Live calls are opt-in. First review the package and CLI versions, sign in with included quota,
+and check account limits and any overage settings. Keys and alternate endpoints from the shell
+are excluded. Local settings and managed policies can still affect the client. Never use a private
+package as input. Each command sends seven requests unless a final case ID is supplied.
+
+~~~sh
+mkdir -p evals/results
+node evals/decisions.mjs --live claude . en main > evals/results/claude-en.jsonl
+node evals/decisions.mjs --live codex . pt-PT main > evals/results/codex-pt.jsonl
+~~~
+
+Repeat with both locales and each reviewed public checkout. Use `alternate` only after freezing a candidate. Keep a separate
+`reserve` set for a final check if the candidate is revised. A CLI failure stops the batch with a nonzero exit. Discard partial sets.
+A malformed answer fails the case. Each row has only identifiers, the prompt digest, three
+independent grades, wall time, observed usage and intervention metadata. Calls count local
+tool actions, not provider requests. Unknown usage stays null. Token totals include cached
+input. Compare only successful pairs on the same host, model selection, language, case and
+variant. Do not convert counts into prices. A single trial per cell can expose a missed case
+but cannot establish a typical savings rate.
 
 ## Add a case
 

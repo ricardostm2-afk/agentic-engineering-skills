@@ -20,7 +20,7 @@ const shortHash = (file) => createHash("sha256").update(readFileSync(file)).dige
 const skillFile = (root, name) => path.join(root, "skills", name, "SKILL.md");
 const fail = (message) => { throw new Error(message); };
 
-const HOSTS = Object.freeze({
+export const HOSTS = Object.freeze({
   codex: {
     projectSkills: ".agents/skills",
     globalSkills: (home) => [path.join(home, ".agents", "skills"), "/etc/codex/skills"],
@@ -64,7 +64,7 @@ function candidatePath(root, name) {
   return path.join(root, name);
 }
 
-function projectSkillCandidates(projectRoot, name, host) {
+export function projectSkillCandidates(projectRoot, name, host) {
   if (!projectRoot) return [];
   const spec = hostSpec(host);
   const roots = [];
@@ -78,7 +78,7 @@ function projectSkillCandidates(projectRoot, name, host) {
   return roots.map((root) => candidatePath(root, name));
 }
 
-function pluginSkillsRoot(pluginRoot, host) {
+export function pluginSkillsRoot(pluginRoot, host) {
   if (!pluginRoot) return null;
   const root = realpathSync(pluginRoot);
   if (host === "claude") return path.join(root, "skills");
@@ -271,7 +271,7 @@ export function runProof(root = ROOT) {
   return { root, names, catalogSha, clientVersion, tempRoot, copyHome, linkHome, pluginRoot: plugin.root, generatedManifest: plugin.generatedManifest, version: plugin.version, livePluginDiscovery: false };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   try { console.log(JSON.stringify(runProof(), null, 2)); }
   catch (error) { console.error(`codex-compatibility: ${error.message}`); process.exitCode = 1; }
 }

@@ -65,7 +65,8 @@ test('observed usage counts exclusive token categories once and leaves unobserve
 test('missing, duplicate, estimated or ambiguous usage is rejected', () => {
   for (const mutate of [(u) => u.after.pop(), (u) => u.after[1].run = 1,
     (u) => delete u.after[0].cacheReadTokens, (u) => u.measurement = 'estimated',
-    (u) => u.inputConvention = 'includes-cache', (u) => u.after[0].inputTokens = -1]) {
+    (u) => u.inputConvention = 'includes-cache', (u) => u.after[0].inputTokens = -1,
+    (u) => u.after[0].inputTokens = '50']) {
     const u = observed(); mutate(u); assert.throws(() => compareResults(report(), report(), meta(), {}, u));
   }
 });
@@ -86,4 +87,10 @@ test('zero-cost baseline cannot hide newly incurred cost behind a null percentag
   const b = report(); b.costUsd = 0;
   const r = compareResults(b, report(), meta(), { maxCostIncreasePct: 10 });
   assert.equal(r.costChangePct, null); assert.equal(r.passed, false);
+});
+
+test('usage aggregates reject unsafe token totals instead of reporting impossible counts', () => {
+  const u = observed();
+  u.before[0].inputTokens = Number.MAX_SAFE_INTEGER;
+  assert.throws(() => compareResults(report(), report(), meta(), {}, u), /safe integer/);
 });

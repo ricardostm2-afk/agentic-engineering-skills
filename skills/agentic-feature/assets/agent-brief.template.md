@@ -7,7 +7,7 @@
 - If project prepends common job rules, prompt is those rules plus this brief by pointer; do not copy.
 - Fill every field; remove unused options. No placeholders, TBD or undecided choices.
 - Without subagents do not ask for lanes/panels/verifiers: agentic-implement choosing-the-agent.md §4.
-- Level labels exactly per choosing-the-agent.md §1, read by launch guard. Order uses human's
+- Level labels exactly per task-routing.md, read by launch guard. Order uses human's
   words or none; use launcher's recorded-order mechanism when available.
 - No UI: delete UI block. UI: states/widths in task table.
 - Refactor Red test on base column: behavior-pinning command (agentic-implement tests.md Refactor).
@@ -52,6 +52,8 @@ before editing; required outside paths mean blocker to orchestrator.
 | <id> | <route, function, screen> | <result and distinguishing data> | <file, failure and reason> |
 
 Pilot-learned classes to prevent: <applicable classes/proof or not applicable>.
+Prior review coverage: <pointer to reviewed scope/questions and findings/responses, or none>.
+The orchestrator owns further review under the same change-level budget; do not launch a panel.
 
 ## Completion criterion
 

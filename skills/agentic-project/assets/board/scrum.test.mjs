@@ -293,39 +293,177 @@ test('negative control: without the lock, the same 20 calls lose events (the tes
   assert.ok(lost.length > 0, 'nothing lost without lock: the concurrency test would not prove locking')
 })
 
-test('lock: abandoned (> 10 s) lock is broken; live lock waits then exits 75', () => {
+const lockOwner = (pid) => JSON.stringify({ pid, host: os.hostname(), token: crypto.randomBytes(12).toString('hex') })
+const oldLock = (lock) => { const old = new Date(Date.now() - 20000); fs.utimesSync(lock, old, old) }
+function deadPid() {
+  const p = spawnSync(process.execPath, ['-e', 'process.stdout.write(String(process.pid))'], { encoding: 'utf8', timeout: 3000 })
+  assert.equal(p.status, 0, p.stderr)
+  const pid = Number(p.stdout)
+  assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' }, 'the child has exited and was reaped')
+  return pid
+}
+// Preload-only barriers: pause after the ownership check, immediately before rename; or pause the
+// liveness probe while holding the recovery guard. No production timing hook can make these pass.
+function pausedCli(dir, args, operation, target, extra = {}) {
+  const name = crypto.randomBytes(6).toString('hex')
+  const preload = path.join(dir, `pause-${name}.mjs`), paused = `${preload}.paused`, resume = `${preload}.resume`
+  fs.writeFileSync(preload, `import fs from 'node:fs'
+const { PAUSE_OPERATION: operation, PAUSE_TARGET: target, PAUSE_MARKER: marker, PAUSE_RESUME: resume } = process.env
+let done = false
+function pause() {
+  if (done) return
+  done = true
+  fs.writeFileSync(marker, '')
+  const s = new Int32Array(new SharedArrayBuffer(4)), limit = Date.now() + 10000
+  while (!fs.existsSync(resume)) {
+    if (Date.now() > limit) throw new Error('test barrier timed out')
+    Atomics.wait(s, 0, 0, 5)
+  }
+}
+if (operation === 'rename') {
+  const rename = fs.renameSync
+  fs.renameSync = function (from, to) { if (String(to) === target) pause(); return rename.call(this, from, to) }
+} else {
+  const kill = process.kill
+  process.kill = function (pid, signal) { if (String(pid) === target && signal === 0) pause(); return kill.call(this, pid, signal) }
+}
+`)
+  const child = spawn(process.execPath, ['--import', pathToFileURL(preload).href, CLI, ...args], {
+    env: environment(dir, { ...extra, PAUSE_OPERATION: operation, PAUSE_TARGET: String(target), PAUSE_MARKER: paused, PAUSE_RESUME: resume }),
+  })
+  let stdout = '', stderr = ''
+  child.stdout.on('data', (b) => { stdout += b })
+  child.stderr.on('data', (b) => { stderr += b })
+  const result = new Promise((resolve, reject) => {
+    child.on('error', reject)
+    child.on('close', (code) => resolve({ code, stdout, stderr }))
+  })
+  return { child, paused, result, release: () => fs.writeFileSync(resume, '') }
+}
+
+test('lock: only a confirmed dead owner older than 10 s is recovered', () => {
   const d = newDir()
   const lock = path.join(d, 'state', '.lock')
   fs.mkdirSync(lock, { recursive: true })
+  fs.writeFileSync(path.join(lock, 'owner'), lockOwner(deadPid()))
   const r = scrum(d, ['event', 'note', 'waiting'], { SCRUM_WAIT_MS: '300' })
   assert.equal(r.code, 75)
   assert.match(r.err.error, /busy/)
-  const old = new Date(Date.now() - 20000)
-  fs.utimesSync(lock, old, old)
+  oldLock(lock)
   ok(d, ['event', 'note', 'after abandoned lock'])
   assert.equal(fs.existsSync(lock), false)
 })
 
-test('frozen process with broken lock resumes with code 75 and cannot overwrite intervening writes', async () => {
+test('lock: old live/reused PIDs, foreign hosts and uncertain owners remain locked', () => {
+  const pid = deadPid(), owner = JSON.parse(lockOwner(pid))
+  for (const metadata of [
+    lockOwner(process.pid), // A different nonce with a live/reused PID never proves the former owner dead.
+    JSON.stringify({ ...owner, host: `${os.hostname()}-other` }),
+    JSON.stringify({ ...owner, pid: 0 }), JSON.stringify({ ...owner, pid: -1 }),
+    JSON.stringify({ ...owner, token: '' }), `${pid}-old-format`, '{invalid', '', null,
+  ]) {
+    const d = newDir(), lock = path.join(d, 'state', '.lock'), file = path.join(lock, 'owner')
+    fs.mkdirSync(lock, { recursive: true })
+    if (metadata !== null) fs.writeFileSync(file, metadata)
+    oldLock(lock)
+    const r = scrum(d, ['event', 'note', 'must not write'], { SCRUM_WAIT_MS: '40' })
+    assert.equal(r.code, 75, `owner ${metadata}: ${r.stderr}`)
+    assert.equal(fs.existsSync(lock), true)
+    assert.equal(metadata === null ? fs.existsSync(file) : fs.readFileSync(file, 'utf8'), metadata === null ? false : metadata)
+    assert.equal(fs.existsSync(path.join(d, 'state', 'events.json')), false)
+  }
+})
+
+test('lock: permission errors do not establish owner death', async () => {
+  const d = newDir(), lock = path.join(d, 'state', '.lock')
+  fs.mkdirSync(lock, { recursive: true })
+  fs.writeFileSync(path.join(lock, 'owner'), lockOwner(deadPid()))
+  oldLock(lock)
+  const preload = path.join(d, 'eperm.mjs')
+  fs.writeFileSync(preload, "process.kill = () => { throw Object.assign(new Error('uncertain'), { code: 'EPERM' }) }\n")
+  const r = await run(d, ['--import', pathToFileURL(preload).href, CLI, 'event', 'note', 'must not write'], { SCRUM_WAIT_MS: '40' })
+  assert.equal(r.code, 75, r.stderr)
+  assert.equal(fs.existsSync(lock), true)
+  assert.equal(fs.existsSync(path.join(d, 'state', 'events.json')), false)
+})
+
+test('lock: an abandoned recovery guard never expires or permits a new acquisition', () => {
+  for (const hasLock of [false, true]) {
+    const d = newDir(), lock = path.join(d, 'state', '.lock'), breaker = `${lock}-break`
+    fs.mkdirSync(breaker, { recursive: true })
+    oldLock(breaker)
+    if (hasLock) {
+      fs.mkdirSync(lock)
+      fs.writeFileSync(path.join(lock, 'owner'), lockOwner(deadPid()))
+      oldLock(lock)
+    }
+    const r = scrum(d, ['event', 'note', 'must not write'], { SCRUM_WAIT_MS: '80' })
+    assert.equal(r.code, 75, r.stderr)
+    assert.equal(fs.existsSync(breaker), true)
+    assert.equal(fs.existsSync(lock), hasLock)
+    assert.equal(fs.existsSync(path.join(d, 'state', 'events.json')), false)
+  }
+})
+
+test('lock: a live writer paused after ownership check keeps exclusion through rename', async () => {
   const d = newDir()
   ok(d, ['event', 'note', 'before'])
-  const extra = { SCRUM_TRINCO_VELHO_MS: '300' }
-  // A reads state then holds its lock for 2 s (like a SIGSTOP-frozen job) before writing.
-  const a = scrumAsync(d, ['event', 'note', 'A frozen'], { ...extra, SCRUM_TESTE_ATRASO_MS: '2000' })
-  await new Promise((r) => setTimeout(r, 900))
-  // B finds the lock older than 300 ms, breaks it and writes.
-  ok(d, ['event', 'note', 'B after'], extra)
-  const ra = await a
-  assert.equal(ra.code, 75, ra.stderr)
-  assert.match(JSON.parse(ra.stderr).error, /this command's lock was broken/)
-  assert.deepEqual(read(d, 'events').items.map((e) => e.text), ['B after', 'before'], 'B survives; A cannot write stale state')
-  assert.deepEqual(fs.readdirSync(path.join(d, 'state')).filter((f) => f.startsWith('.lock')), [], 'A neither leaves locks nor removes another owner\'s')
+  const extra = { SCRUM_TRINCO_VELHO_MS: '200' }, lock = path.join(d, 'state', '.lock')
+  const a = pausedCli(d, ['event', 'note', 'A paused'], 'rename', path.join(d, 'state', 'events.json'), extra)
+  let b
+  try {
+    await until(() => fs.existsSync(a.paused), 'A after ownLock, before rename', 3000)
+    const owner = fs.readFileSync(path.join(lock, 'owner'), 'utf8')
+    await waitForMs(250) // Past TTL while A is alive, including the original check→rename race window.
+    const busy = scrum(d, ['event', 'note', 'B after'], { ...extra, SCRUM_WAIT_MS: '100' })
+    assert.equal(busy.code, 75, busy.stderr)
+    assert.equal(fs.readFileSync(path.join(lock, 'owner'), 'utf8'), owner)
+    assert.deepEqual(read(d, 'events').items.map((e) => e.text), ['before'])
+    let finishedB = false
+    b = scrumAsync(d, ['event', 'note', 'B after'], { ...extra, SCRUM_WAIT_MS: '3000' })
+    b.then(() => { finishedB = true })
+    await waitForMs(60)
+    assert.equal(finishedB, false)
+    a.release()
+    const [ra, rb] = await Promise.all([a.result, b])
+    assert.equal(ra.code, 0, ra.stderr)
+    assert.equal(rb.code, 0, rb.stderr)
+    assert.deepEqual(read(d, 'events').items.map((e) => e.text), ['B after', 'A paused', 'before'])
+    assert.deepEqual(fs.readdirSync(path.join(d, 'state')).filter((f) => f.startsWith('.lock')), [])
+  } finally { a.release(); await a.result; if (b) await b }
+})
+
+test('lock: recovery guard excludes replacement acquisition while the former owner exits', async () => {
+  const d = newDir(), lock = path.join(d, 'state', '.lock'), extra = { SCRUM_TRINCO_VELHO_MS: '1' }
+  ok(d, ['event', 'note', 'before'])
+  const a = pausedCli(d, ['event', 'note', 'A'], 'rename', path.join(d, 'state', 'events.json'), extra)
+  let b
+  try {
+    await until(() => fs.existsSync(a.paused), 'A before rename', 3000)
+    oldLock(lock)
+    b = pausedCli(d, ['event', 'note', 'B'], 'kill', a.child.pid, extra)
+    await until(() => fs.existsSync(b.paused), 'B probing A while holding recovery guard', 3000)
+    a.release()
+    const ra = await a.result
+    assert.equal(ra.code, 0, ra.stderr)
+    assert.equal(fs.existsSync(lock), false, 'A released the main lock while B still has the guard')
+    oldLock(`${lock}-break`)
+    const c = scrum(d, ['event', 'note', 'C'], { ...extra, SCRUM_WAIT_MS: '100' })
+    assert.equal(c.code, 75, c.stderr)
+    assert.equal(fs.existsSync(lock), false, 'no replacement can be acquired under a pending recovery')
+    b.release()
+    const rb = await b.result
+    assert.equal(rb.code, 0, rb.stderr)
+    ok(d, ['event', 'note', 'C'], extra)
+    assert.deepEqual(read(d, 'events').items.map((e) => e.text), ['C', 'B', 'A', 'before'])
+  } finally { a.release(); if (b) b.release(); await a.result; if (b) await b.result }
 })
 
 test('abandoned lock with 20 waiting callers: broken without losing any event', async () => {
   const d = newDir()
   const lock = path.join(d, 'state', '.lock')
   fs.mkdirSync(lock, { recursive: true })
+  fs.writeFileSync(path.join(lock, 'owner'), lockOwner(deadPid()))
   const old = new Date(Date.now() - 60000)
   fs.utimesSync(lock, old, old)
   const rs = await Promise.all(Array.from({ length: 20 }, (_, i) => scrumAsync(d, ['event', 'note', `parallel ${i}`], { SCRUM_TESTE_ATRASO_MS: '25' })))
@@ -754,7 +892,7 @@ test('hook.sh: job start/heartbeat/end (prompt name/item, exit code); board fail
   const d = newDir()
   const prompt = path.join(d, 'p.md')
   fs.writeFileSync(prompt, 'Rules…\nitem: i-107-board\nareas: ops\n\n## Task 131 — spec 107: Live board\n\nBody.\n')
-  const hook = (args, extra = {}) => spawnSync('bash', [HOOK, ...args], { env: { ...environment(d), ...extra }, encoding: 'utf8' })
+  const hook = (args, extra = {}) => spawnSync('bash', [HOOK, ...args], { env: { ...environment(d), ...extra }, encoding: 'utf8', timeout: 3000 })
   let g = hook(['start', '131-Board', '--prompt', prompt, '--type', 'codex-job', '--model', 'model-x'])
   assert.deepEqual([g.status, g.stdout, g.stderr], [0, '', ''])
   let a = read(d, 'agents').items[0]
@@ -782,6 +920,25 @@ test('hook.sh: job start/heartbeat/end (prompt name/item, exit code); board fail
   assert.deepEqual([g.status, g.stdout, g.stderr], [0, '', ''])
   g = hook([])
   assert.deepEqual([g.status, g.stdout, g.stderr], [0, '', ''])
+})
+
+test('hook.sh: every truncated or option-valued argument exits silently without changing state', () => {
+  const d = newDir()
+  ok(d, ['agent', 'heartbeat', 'job', '--name', 'Existing job', '--type', 'other-agent'])
+  ok(d, ['event', 'note', 'before'])
+  const snapshot = () => ['agents', 'events'].map((n) => fs.readFileSync(path.join(d, 'state', `${n}.json`), 'utf8'))
+  const before = snapshot()
+  for (const option of ['--name', '--type', '--model', '--item', '--detail', '--prompt', '--code', '--status']) {
+    for (const tail of [[option], [option, '--name', 'Wrong'], [option, '--unknown']]) {
+      for (const phase of ['start', 'heartbeat', 'end']) {
+        const args = [phase, 'job', ...tail]
+        const r = spawnSync('bash', [HOOK, ...args], { env: environment(d), encoding: 'utf8', timeout: 1000 })
+        assert.equal(r.error, undefined, `${args.join(' ')}: must finish before timeout`)
+        assert.deepEqual([r.status, r.stdout, r.stderr], [0, '', ''], args.join(' '))
+        assert.deepEqual(snapshot(), before, `${args.join(' ')}: malformed invocation must not update the job`)
+      }
+    }
+  }
 })
 
 test('markdown: readable decisions, open requests and items by status (criterion and dependencies)', () => {

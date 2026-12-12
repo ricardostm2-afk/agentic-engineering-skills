@@ -12,7 +12,8 @@ result.
 - The repo ships something a user or another system drives: a web or mobile app, a desktop app,
   a CLI or an HTTP/queue service. A library with no runnable surface does not need one. Its seam
   tests are its proof.
-- Create it in phase 6. In adopt mode, propose it as a diff. Never overwrite an existing `verify` skill.
+- Create it in phase 6, or in minimal bootstrap when the user asked to set up verification. In
+  adopt mode, propose it as a diff. Never overwrite an existing `verify` skill.
 - Put it at `.claude/skills/verify/SKILL.md`, and also at `.agents/skills/verify/SKILL.md` when
   another host reads that folder. Write it from `assets/verify-skill.template.md`. Link it from
   `AGENTS.md` (Commands → “User-visible change: run the `verify` skill”) only once it runs green.
@@ -41,6 +42,23 @@ result.
 6. **Teardown.** Stop every process it started, including after a failure midway. Kill what it
    started, never by process name. Teardown keeps the evidence: proof files survive it, in the
    folder the skill names.
+
+## Optional release check
+
+Select this inside the generated `verify` skill only when a release or migration is being
+validated; it is not a mandatory extra skill. Record, without changing state:
+
+- the expected release commit SHA and the observed running/released SHA;
+- a smoke command and its passed result;
+- migration status (`compatible` or explicit `not-applicable`), never an inference;
+- a rollback plan/identifier and whether it is verified;
+- non-empty stop criteria for SHA mismatch, smoke failure, incompatibility and rollback gaps;
+- `authorization: {mode: "read-only", requestedEffects: [], authorized: false}`.
+
+Copy the data-only `scripts/release-check.mjs` helper beside the generated skill when this route is
+selected and call `verifyRelease(facts)`. A `stop` result is a blocker. The helper always returns
+`canApplyEffects: false`: migration, rollback, deploy and other effects require a separate,
+explicit human authorization and are never performed by `verify`.
 
 ## Keep it fast and reliable
 
@@ -76,7 +94,7 @@ The upkeep pass adapts the `maintain-verification-skill` idea of `cursor/plugins
 ## How the other skills use it
 
 - `agentic-implement` and `agentic-fix` writers run the affected rows before committing a
-  user-visible change, and record the result as proof in the handoff.
+  user-visible change, and record the result as proof (`<agentic-implement>/references/evidence.md`).
 - `agentic-code-review` uses a red or missing `verify` run on a user-visible change as evidence. It
   does not replace a lens.
 - The commit's `Verified:` trailer names `verify` when the skill ran (`git-environment.md`, “Commit
