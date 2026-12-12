@@ -70,7 +70,8 @@ function createTemplate() {
     GIT_AUTHOR_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_NAME: "test", GIT_COMMITTER_EMAIL: "test@example.invalid",
   };
   writeFileSync(env.GIT_CONFIG_GLOBAL, "");
-  const git = (...args) => execFileSync("git", args, { cwd: repo, env, encoding: "utf8" });
+  // Keep the template immutable after commit, including .git/objects/maintenance.lock.
+  const git = (...args) => execFileSync("git", ["-c", "maintenance.auto=false", ...args], { cwd: repo, env, encoding: "utf8" });
   git("init", "-q", "-b", "main");
   git("add", ".");
   git("commit", "-qm", "baseline");

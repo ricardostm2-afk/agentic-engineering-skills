@@ -1562,7 +1562,7 @@
       "mode": 493
     },
     "skills/agentic-project/assets/board/scrum.test.mjs": {
-      "sha256": "231f6ed1f46bf6bff51b204a1cfb24babc17afa07299b7cd4662a2b27d3797c8",
+      "sha256": "2efb37db28320824859d39f9e01f36a855ec458ad35b3ab5f4e85d98410ae469",
       "mode": 420
     },
     "skills/agentic-project/assets/decisions.template.md": {
@@ -1674,7 +1674,7 @@
       "mode": 493
     },
     "skills/agentic-project/scripts/prepare-repo.test.mjs": {
-      "sha256": "8eca8583c8f13e4a2876bc9c3ff0bd525f6faebca2e7f1734009167f9ce8f8b9",
+      "sha256": "3e8d77889d439f3404e53490625cfc7208e529a1ed2a806d0a25d8f6ebebcc5a",
       "mode": 420
     },
     "skills/agentic-project/scripts/release-check.mjs": {
@@ -1726,7 +1726,7 @@
       "mode": 420
     },
     "tests/eval-compare.test.mjs": {
-      "sha256": "16f0203a6832adfef42a4871edcd6e43773d71c8582733e78fc0c77cfef92440",
+      "sha256": "ff59ebfd49c7a88a078af88e17f8c420d0578c06df0853197256fc9f93090ca8",
       "mode": 420
     },
     "tests/evals.test.mjs": {

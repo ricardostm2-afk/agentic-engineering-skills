@@ -143,7 +143,8 @@ function createRepo(base) {
 function gitAt(r) {
   return (args, when, extra = {}) => execFileSync('git', [
     '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null',
-    '-C', r, ...args,
+    // Detached maintenance can change .git/objects while copying the seed.
+    '-c', 'maintenance.auto=false', '-C', r, ...args,
   ], { encoding: 'utf8', env: { ...process.env, ...(when && { GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when }), ...extra } }).trim()
 }
 

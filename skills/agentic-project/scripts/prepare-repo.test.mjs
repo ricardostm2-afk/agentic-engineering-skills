@@ -51,7 +51,8 @@ function makeRepo(template) {
   if (template) cpSync(template, repo, { recursive: true });
   else mkdirSync(repo);
   const env = environment(root);
-  const git = (...a) => execFileSync("git", a, { cwd: repo, env, encoding: "utf8" });
+  // Detached maintenance can remove .git/objects/maintenance.lock during cpSync.
+  const git = (...a) => execFileSync("git", ["-c", "maintenance.auto=false", ...a], { cwd: repo, env, encoding: "utf8" });
   const sh = (args, extra = {}) => spawnSync("bash", [SCRIPT, ...args], { cwd: repo, env: { ...env, ...extra }, encoding: "utf8" });
   // Git sends hook output to stderr: "out" combines both streams.
   const commit = (msg, extra = {}) => {
