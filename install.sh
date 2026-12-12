@@ -177,7 +177,7 @@ new=0      # installed or replaced (or would be, in a dry run)
 handled_destinations=""
 
 install_one() { # install_one <source> <destination>
-  mkdir -p "$(dirname "$2")"
+  [ -d "${2%/*}" ] || mkdir -p "${2%/*}"
   if [ "$LINK" = 1 ]; then
     ln -s "$1" "$2"
   else
@@ -227,7 +227,7 @@ for a in $selected; do
       fi
       backup="$HOME/.agentic-skills-backups/$STAMP/$(printf '%s' "$d" | tr '/' '_')/$s"
       if [ "$APPLY" = 1 ]; then
-        mkdir -p "$(dirname "$backup")"
+        mkdir -p "${backup%/*}"
         mv "$dst" "$backup"
         install_one "$src" "$dst"
         echo "  replaced             $s (previous version in $(short_path "$backup"))"
@@ -269,7 +269,7 @@ if [ "$WITH_AGENTS" = 1 ]; then
       continue
     fi
     if [ "$APPLY" = 1 ]; then
-      mkdir -p "$da"
+      [ -d "$da" ] || mkdir -p "$da"
       cp "$src" "$dst"
       echo "  copied               $f"
     else

@@ -13,6 +13,7 @@ commands, names and formats. If in doubt, `scrum.sh help` takes precedence.
 | `hook.sh` | Connects any agent runner to the board: job start, heartbeat and end. Silent, always exits 0. |
 | `board.html` | Read-only page (plus the owner's new-request form), published as an artifact with `db`. |
 | `scrum.test.mjs` | Tests: `node --test scrum.test.mjs` (offline, synthetic git, fixed clock); keep `board.html` beside it for the CLI-to-page contract checks. |
+| `scrum-test-adapter.mjs` | Test worker for repeated commands. Processes still exercise CLI errors, locks, wrappers and streams. |
 
 **Source and copies.** CLI code has one source: this skill's `scrum.mjs`. Project copies
 (`<repo>/.agentic/board/`, or another folder named by `AGENTS.md` or `CLAUDE.md`, with state located

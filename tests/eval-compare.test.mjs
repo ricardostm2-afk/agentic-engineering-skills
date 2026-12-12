@@ -1,11 +1,12 @@
 // Exercise the comparison wrapper with a local CLI double: no model calls or credentials.
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
+import { prepareQualitySuite } from "../evals/prepare-quality-suite.mjs";
 
 const SCRIPT = path.join(import.meta.dirname, "..", "evals", "compare.sh");
 const PREPARE = path.join(import.meta.dirname, "..", "evals", "prepare-quality-suite.mjs");
@@ -16,6 +17,69 @@ const GRADERS = {
   "04-verification.md": "---\ntype: tool_used\ntool: Bash\n---\n",
   "05-code.md": "---\ntype: regex\npattern: 'correct'\n---\nA rubric mentioning type: tool_used and tool: Agent is retained.\n",
 };
+
+const FAKE_CLAUDE = `#!/usr/bin/env node
+const fs = require("node:fs");
+const path = require("node:path");
+if (process.argv[2] === "--version") { console.log("fake-claude 2.1.299"); process.exit(0); }
+const side = path.basename(process.cwd()) === "before" ? "before" : "after";
+const args = process.argv.slice(2);
+const evalDirectory = args.includes("--eval-dir") ? args[args.indexOf("--eval-dir") + 1] : "evals";
+const graders = Object.fromEntries(fs.readdirSync(path.join(evalDirectory, "case-a/graders")).sort().map(name => [name, fs.readFileSync(path.join(evalDirectory, "case-a/graders", name), "utf8")]));
+const run = { side, args, effort: process.env.CLAUDE_CODE_EFFORT_LEVEL || null,
+  cases: fs.readFileSync(path.join(evalDirectory, "case.txt"), "utf8"), graders,
+  skill: fs.readFileSync("skill.txt", "utf8"),
+  localInput: fs.existsSync("ignored.txt") ? fs.readFileSync("ignored.txt", "utf8") : null,
+  copiedResults: fs.existsSync(path.join(evalDirectory, "results/previous.txt")),
+  hasOriginalEvals: evalDirectory !== "evals" && fs.existsSync("evals") };
+fs.appendFileSync(process.env.COMPARE_CALLS, JSON.stringify(run) + "\\n");
+if (side === "before" && process.env.MUTATE_SOURCE) {
+  fs.writeFileSync(path.join(process.env.SOURCE_REPO, "evals/case.txt"), "changed during run\\n");
+  fs.writeFileSync(path.join(process.env.SOURCE_REPO, "skill.txt"), "changed during run\\n");
+}
+console.log(JSON.stringify({ schemaVersion: 1, side, partial: false, cases: [] }));
+console.error(side + " diagnostic");
+process.exitCode = Number(process.env[side.toUpperCase() + "_STATUS"] || 0);
+`;
+
+// Creating the Git history and CLI double is the expensive, invariant part of these tests.
+// Freeze it once per file; fixture() copies it before each test so mutations remain isolated.
+const TEMPLATE = createTemplate();
+after(() => rmSync(TEMPLATE.root, { recursive: true, force: true }));
+
+function createTemplate() {
+  const root = mkdtempSync(path.join(tmpdir(), "eval-compare-template-"));
+  const repo = path.join(root, "repo"), bin = path.join(root, "bin");
+  mkdirSync(path.join(repo, "evals"), { recursive: true });
+  mkdirSync(bin, { recursive: true });
+  copyFileSync(SCRIPT, path.join(repo, "evals", "compare.sh"));
+  copyFileSync(PREPARE, path.join(repo, "evals", "prepare-quality-suite.mjs"));
+  mkdirSync(path.join(repo, "evals", "case-a", "graders"), { recursive: true });
+  writeFileSync(path.join(repo, "evals", "case-a", "prompt.md"), "---\nruns: 2\n---\nPerform the task.\n");
+  for (const [name, contents] of Object.entries(GRADERS)) writeFileSync(path.join(repo, "evals", "case-a", "graders", name), contents);
+  writeFileSync(path.join(repo, ".gitignore"), "evals/results/\nignored.txt\n");
+  writeFileSync(path.join(repo, "skill.txt"), "before\n");
+  writeFileSync(path.join(repo, "evals", "case.txt"), "same cases\n");
+  const claude = path.join(bin, "claude");
+  writeFileSync(claude, FAKE_CLAUDE);
+  chmodSync(claude, 0o755);
+  const env = {
+    ...process.env,
+    PATH: `${bin}${path.delimiter}${process.env.PATH}`,
+    GIT_CONFIG_GLOBAL: path.join(root, "gitconfig"), GIT_CONFIG_NOSYSTEM: "1",
+    GIT_AUTHOR_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.invalid", GIT_COMMITTER_NAME: "test", GIT_COMMITTER_EMAIL: "test@example.invalid",
+  };
+  writeFileSync(env.GIT_CONFIG_GLOBAL, "");
+  const git = (...args) => execFileSync("git", args, { cwd: repo, env, encoding: "utf8" });
+  git("init", "-q", "-b", "main");
+  git("add", ".");
+  git("commit", "-qm", "baseline");
+  const beforeSha = git("rev-parse", "HEAD").trim();
+  writeFileSync(path.join(repo, "skill.txt"), "after\n");
+  git("add", "skill.txt");
+  git("commit", "-qm", "candidate");
+  return { root, repo, bin, claude, beforeSha };
+}
 
 function snapshot(dir) {
   const files = {};
@@ -41,38 +105,9 @@ function fixture(t) {
   const root = mkdtempSync(path.join(tmpdir(), "eval-compare-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const repo = path.join(root, "repo"), bin = path.join(root, "bin"), home = path.join(root, "home");
-  for (const dir of [path.join(repo, "evals"), bin, home]) mkdirSync(dir, { recursive: true });
-  copyFileSync(SCRIPT, path.join(repo, "evals", "compare.sh"));
-  if (existsSync(PREPARE)) copyFileSync(PREPARE, path.join(repo, "evals", "prepare-quality-suite.mjs"));
-  mkdirSync(path.join(repo, "evals", "case-a", "graders"), { recursive: true });
-  writeFileSync(path.join(repo, "evals", "case-a", "prompt.md"), "---\nruns: 2\n---\nPerform the task.\n");
-  for (const [name, contents] of Object.entries(GRADERS)) writeFileSync(path.join(repo, "evals", "case-a", "graders", name), contents);
-  writeFileSync(path.join(repo, ".gitignore"), "evals/results/\nignored.txt\n");
-  writeFileSync(path.join(repo, "skill.txt"), "before\n");
-  writeFileSync(path.join(repo, "evals", "case.txt"), "same cases\n");
-  writeFileSync(path.join(bin, "claude"), `#!/usr/bin/env node
-const fs = require("node:fs");
-const path = require("node:path");
-if (process.argv[2] === "--version") { console.log("fake-claude 2.1.299"); process.exit(0); }
-const side = path.basename(process.cwd()) === "before" ? "before" : "after";
-const args = process.argv.slice(2);
-const evalDirectory = args.includes("--eval-dir") ? args[args.indexOf("--eval-dir") + 1] : "evals";
-const graders = Object.fromEntries(fs.readdirSync(path.join(evalDirectory, "case-a/graders")).sort().map(name => [name, fs.readFileSync(path.join(evalDirectory, "case-a/graders", name), "utf8")]));
-const run = { side, args, effort: process.env.CLAUDE_CODE_EFFORT_LEVEL || null,
-  cases: fs.readFileSync(path.join(evalDirectory, "case.txt"), "utf8"), graders,
-  skill: fs.readFileSync("skill.txt", "utf8"),
-  localInput: fs.existsSync("ignored.txt") ? fs.readFileSync("ignored.txt", "utf8") : null,
-  copiedResults: fs.existsSync(path.join(evalDirectory, "results/previous.txt")),
-  hasOriginalEvals: evalDirectory !== "evals" && fs.existsSync("evals") };
-fs.appendFileSync(process.env.COMPARE_CALLS, JSON.stringify(run) + "\\n");
-if (side === "before" && process.env.MUTATE_SOURCE) {
-  fs.writeFileSync(path.join(process.env.SOURCE_REPO, "evals/case.txt"), "changed during run\\n");
-  fs.writeFileSync(path.join(process.env.SOURCE_REPO, "skill.txt"), "changed during run\\n");
-}
-console.log(JSON.stringify({ schemaVersion: 1, side, partial: false, cases: [] }));
-console.error(side + " diagnostic");
-process.exitCode = Number(process.env[side.toUpperCase() + "_STATUS"] || 0);
-`);
+  cpSync(TEMPLATE.repo, repo, { recursive: true, dereference: true });
+  for (const dir of [bin, home]) mkdirSync(dir, { recursive: true });
+  copyFileSync(TEMPLATE.claude, path.join(bin, "claude"));
   chmodSync(path.join(bin, "claude"), 0o755);
   const env = { ...process.env, HOME: home, PATH: `${bin}${path.delimiter}${process.env.PATH}`,
     GIT_CONFIG_GLOBAL: path.join(root, "gitconfig"), GIT_CONFIG_NOSYSTEM: "1",
@@ -84,13 +119,7 @@ process.exitCode = Number(process.env[side.toUpperCase() + "_STATUS"] || 0);
   delete env.CLAUDE_CODE_EFFORT_LEVEL;
   writeFileSync(env.GIT_CONFIG_GLOBAL, "");
   const git = (...args) => execFileSync("git", args, { cwd: repo, env, encoding: "utf8" });
-  git("init", "-q", "-b", "main");
-  git("add", ".");
-  git("commit", "-qm", "baseline");
-  const beforeSha = git("rev-parse", "HEAD").trim();
-  writeFileSync(path.join(repo, "skill.txt"), "after\n");
-  git("add", "skill.txt");
-  git("commit", "-qm", "candidate");
+  const beforeSha = TEMPLATE.beforeSha;
   const run = (extra = {}, args = []) => spawnSync("bash", [path.join(repo, "evals", "compare.sh"), beforeSha, ...args], {
     cwd: repo, env: { ...env, ...extra }, encoding: "utf8",
   });
@@ -101,7 +130,24 @@ process.exitCode = Number(process.env[side.toUpperCase() + "_STATUS"] || 0);
     const dir = path.join(base, dirs[0]);
     return { dir, metadata: JSON.parse(readFileSync(path.join(dir, "metadata.json"), "utf8")) };
   };
-  return { root, repo, git, run, calls, output, beforeSha };
+  return { root, repo, git, run, calls, output, beforeSha: TEMPLATE.beforeSha };
+}
+
+function qualityFixture(t) {
+  const root = mkdtempSync(path.join(tmpdir(), "eval-quality-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const source = path.join(root, "source"), destination = path.join(root, "destination");
+  cpSync(path.join(TEMPLATE.repo, "evals"), source, { recursive: true, dereference: true });
+  return { root, source, destination };
+}
+
+function thrown(fn) {
+  try {
+    fn();
+  } catch (error) {
+    return error;
+  }
+  assert.fail("expected the operation to throw");
 }
 
 test("comparison saves both JSON reports, diagnostics and pinned run metadata", (t) => {
@@ -261,24 +307,22 @@ test("quality preparation rejects a case left with only an Agent budget before a
 });
 
 test("quality preparation handles quoted budget metadata and does not remove a different tool", (t) => {
-  const f = fixture(t);
-  writeFileSync(path.join(f.repo, "evals/case-a/graders/02-budget.md"), "---\r\ntype: 'tool_used' # exact type\r\ntool: \"Agent\" # budget\r\n---\r\n");
-  writeFileSync(path.join(f.repo, "evals/case-a/graders/06-other.md"), "---\ntype: tool_used\ntool: AgentOther\n---\n");
-  const run = f.run();
-  assert.equal(run.status, 0, run.stderr);
-  for (const call of f.calls()) {
-    assert.equal(call.graders["02-budget.md"], undefined);
-    assert.ok(call.graders["06-other.md"]);
-  }
+  const f = qualityFixture(t);
+  writeFileSync(path.join(f.source, "case-a/graders/02-budget.md"), "---\r\ntype: 'tool_used' # exact type\r\ntool: \"Agent\" # budget\r\n---\r\n");
+  writeFileSync(path.join(f.source, "case-a/graders/06-other.md"), "---\ntype: tool_used\ntool: AgentOther\n---\n");
+  const profile = prepareQualitySuite(f.source, f.destination);
+  const graders = readdirSync(path.join(f.destination, "case-a/graders"));
+  assert.equal(profile.comparisonProfile, "quality-only-v1");
+  assert.deepEqual(profile.excludedGraders, ["case-a/graders/02-budget.md"]);
+  assert.ok(!graders.includes("02-budget.md"));
+  assert.ok(graders.includes("06-other.md"));
 });
 
 test("quality preparation fails clearly for inline graders it cannot classify", (t) => {
-  const f = fixture(t);
-  writeFileSync(path.join(f.repo, "evals/case-a/case.yaml"), 'schema_version: "1.1"\nname: case-a\ngraders:\n  - name: inline-budget\n    type: tool_used\n    tool: Agent\n');
-  const run = f.run();
-  assert.equal(run.status, 1, run.stdout + run.stderr);
-  assert.match(run.stderr, /inline case.yaml graders.*use graders\/\*\.md/);
-  assert.deepEqual(f.calls(), []);
+  const f = qualityFixture(t);
+  writeFileSync(path.join(f.source, "case-a/case.yaml"), 'schema_version: "1.1"\nname: case-a\ngraders:\n  - name: inline-budget\n    type: tool_used\n    tool: Agent\n');
+  const error = thrown(() => prepareQualitySuite(f.source, f.destination));
+  assert.match(error.message, /inline case.yaml graders.*use graders\/\*\.md/);
 });
 
 test("quality profile rejects quoted/escaped keys, flow roots and structural aliases", (t) => {
@@ -298,22 +342,21 @@ test("quality profile rejects quoted/escaped keys, flow roots and structural ali
     "second document": header + '---\nname: another-case\ngraders: ' + budget + '\n',
     "carriage-return boundary hidden after literal text": header + 'expected_outcome: |\n  Safe text\rgraders:\r  - name: budget\r    type: tool_used\r    tool: Agent\r',
   };
+  const f = qualityFixture(t);
   for (const [name, yaml] of Object.entries(variants)) {
-    const f = fixture(t);
-    writeFileSync(path.join(f.repo, "evals/case-a/case.yaml"), yaml);
-    const run = f.run();
-    assert.equal(run.status, 1, `${name}: ${run.stdout}\n${run.stderr}`);
-    assert.match(run.stderr, /single block mapping.*graders\/\*\.md/, name);
-    assert.deepEqual(f.calls(), [], name + ": no native eval before a profile is established");
+    writeFileSync(path.join(f.source, "case-a/case.yaml"), yaml);
+    const destination = path.join(f.root, `destination-${Object.keys(variants).indexOf(name)}`);
+    const error = thrown(() => prepareQualitySuite(f.source, destination));
+    assert.match(error.message, /single block mapping.*graders\/\*\.md/, name);
   }
 });
 
 test("quality profile accepts the case format with literal outcome text and scalar context", (t) => {
-  const f = fixture(t);
-  writeFileSync(path.join(f.repo, "evals/case-a/case.yaml"), 'schema_version: "1.1"\nname: case-a\nexpected_outcome: |\n  Text can mention "graders":, &anchors and *aliases without defining YAML structure.\ncontext:\n  scaffold_script: place-fixture.sh\n');
-  const run = f.run();
-  assert.equal(run.status, 0, run.stderr);
-  assert.equal(f.output().metadata.comparisonProfile, "quality-only-v1");
+  const f = qualityFixture(t);
+  writeFileSync(path.join(f.source, "case-a/case.yaml"), 'schema_version: "1.1"\nname: case-a\nexpected_outcome: |\n  Text can mention "graders":, &anchors and *aliases without defining YAML structure.\ncontext:\n  scaffold_script: place-fixture.sh\n');
+  const profile = prepareQualitySuite(f.source, f.destination);
+  assert.equal(profile.comparisonProfile, "quality-only-v1");
+  assert.match(profile.suiteDigest, /^[0-9a-f]{64}$/);
 });
 
 test("repository-local temporary directories do not recurse into snapshots or mark the source dirty", (t) => {

@@ -1,7 +1,9 @@
 // Board CLI tests: node --test scrum.test.mjs
-// Each test uses a temporary SCRUM_DIR, fixed clock (SCRUM_NOW) and SCRUM_OFFLINE=1 (no fetch,
-// production command or readyz), except tests proving the production command and readyz against a
-// local server. The repository is synthetic; the caller's SCRUM_* environment variables are excluded.
+// Ordinary fixture calls use the test-only worker adapter; entrypoint/error/stream/lock/concurrency,
+// environment and subprocess cases retain real OS CLI calls. Each test uses a temporary SCRUM_DIR,
+// fixed clock (SCRUM_NOW) and SCRUM_OFFLINE=1 (no fetch, production command or readyz), except tests
+// proving the production command and readyz against a local server. The repository is synthetic;
+// the caller's SCRUM_* environment variables are excluded.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn, spawnSync, execFileSync } from 'node:child_process'
@@ -12,6 +14,7 @@ import crypto from 'node:crypto'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import http from 'node:http'
 import vm from 'node:vm'
+import { createCliAdapter } from './scrum-test-adapter.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const CLI = path.join(HERE, 'scrum.mjs')
@@ -25,12 +28,24 @@ const environment = (dir, extra = {}) => ({
   ...withoutScrum(), SCRUM_DIR: dir, SCRUM_OFFLINE: '1', SCRUM_REPO: path.join(dir, 'no-repo'), SCRUM_NOW: NOW, TZ: 'Europe/London', ...extra,
 })
 const jsonLine = (s) => (s.trim() ? JSON.parse(s) : null)
-function scrum(dir, args, extra) {
+const fastCli = createCliAdapter(CLI)
+function scrumProcess(dir, args, extra) {
   const r = spawnSync(process.execPath, [CLI, ...args], { env: environment(dir, extra), encoding: 'utf8' })
   return { code: r.status, stdout: r.stdout, stderr: r.stderr, out: jsonLine(r.stdout), err: jsonLine(r.stderr) }
 }
+function fastScrum(dir, args, extra) {
+  const r = fastCli(args, environment(dir, extra))
+  return { code: r.code, stdout: r.stdout, stderr: r.stderr, out: jsonLine(r.stdout), err: jsonLine(r.stderr) }
+}
+const scrum = scrumProcess
+function okProcess(dir, args, extra) {
+  const r = scrumProcess(dir, args, extra)
+  assert.equal(r.code, 0, `scrum ${args.join(' ')} → ${r.code} ${r.stderr}`)
+  assert.equal(r.stdout.trim().split('\n').length, 1, 'one JSON line')
+  return r.out
+}
 function ok(dir, args, extra) {
-  const r = scrum(dir, args, extra)
+  const r = fastScrum(dir, args, extra)
   assert.equal(r.code, 0, `scrum ${args.join(' ')} → ${r.code} ${r.stderr}`)
   assert.equal(r.stdout.trim().split('\n').length, 1, 'one JSON line')
   return r.out
@@ -252,12 +267,12 @@ test('lifecycle: item start/end, request follows items, production promotes SHA 
 
 test('agents: heartbeat creates/updates, end, 45 min without heartbeat → waiting only in export', () => {
   const d = newDir()
-  const r = scrum(d, ['agent', 'heartbeat', 'job-1'])
+  const r = scrumProcess(d, ['agent', 'heartbeat', 'job-1'])
   assert.equal(r.code, 2)
   assert.match(r.err.error, /--name and --type/)
   ok(d, ['agent', 'heartbeat', 'job-1', '--name', 'Job 1', '--type', 'other-agent', '--model', 'model-x', '--item', 'i-x'])
   assert.equal(ok(d, ['agent', 'heartbeat', 'ci-tests', '--name', 'CI', '--type', 'verify']).agent.type, 'verification', 'alias accepted and saved as canonical value')
-  assert.equal(scrum(d, ['agent', 'heartbeat', 'x-1', '--name', 'X', '--type', 'robot']).code, 2)
+  assert.equal(scrumProcess(d, ['agent', 'heartbeat', 'x-1', '--name', 'X', '--type', 'robot']).code, 2)
   const a = ok(d, ['agent', 'heartbeat', 'job-1', '--detail', 'running'], { SCRUM_NOW: plus(10) }).agent
   assert.deepEqual({ name: a.name, start: a.start, last_heartbeat: a.last_heartbeat, item: a.item },
     { name: 'Job 1', start: '2026-10-15T20:00:00+01:00', last_heartbeat: '2026-10-15T20:10:00+01:00', item: 'i-x' })
@@ -268,7 +283,7 @@ test('agents: heartbeat creates/updates, end, 45 min without heartbeat → waiti
   ok(d, ['export', '--out', out], { SCRUM_NOW: plus(10 + 46) })
   assert.equal(job().status, 'waiting')
   assert.equal(read(d, 'agents').items.find((a) => a.id === 'job-1').status, 'active', 'export does not change local state')
-  assert.equal(scrum(d, ['agent', 'end', 'job-1', '--status', 'active']).code, 2)
+  assert.equal(scrumProcess(d, ['agent', 'end', 'job-1', '--status', 'active']).code, 2)
   assert.equal(ok(d, ['agent', 'end', 'job-1', '--status', 'error']).agent.status, 'error')
   assert.equal(ok(d, ['agent', 'heartbeat', 'job-1'], { SCRUM_NOW: plus(90) }).agent.start, '2026-10-15T21:30:00+01:00', 'restart')
 })
@@ -346,11 +361,11 @@ test('lock: only a confirmed dead owner older than 10 s is recovered', () => {
   const lock = path.join(d, 'state', '.lock')
   fs.mkdirSync(lock, { recursive: true })
   fs.writeFileSync(path.join(lock, 'owner'), lockOwner(deadPid()))
-  const r = scrum(d, ['event', 'note', 'waiting'], { SCRUM_WAIT_MS: '300' })
+  const r = scrumProcess(d, ['event', 'note', 'waiting'], { SCRUM_WAIT_MS: '300' })
   assert.equal(r.code, 75)
   assert.match(r.err.error, /busy/)
   oldLock(lock)
-  ok(d, ['event', 'note', 'after abandoned lock'])
+  okProcess(d, ['event', 'note', 'after abandoned lock'])
   assert.equal(fs.existsSync(lock), false)
 })
 
@@ -366,7 +381,7 @@ test('lock: old live/reused PIDs, foreign hosts and uncertain owners remain lock
     fs.mkdirSync(lock, { recursive: true })
     if (metadata !== null) fs.writeFileSync(file, metadata)
     oldLock(lock)
-    const r = scrum(d, ['event', 'note', 'must not write'], { SCRUM_WAIT_MS: '40' })
+    const r = scrumProcess(d, ['event', 'note', 'must not write'], { SCRUM_WAIT_MS: '40' })
     assert.equal(r.code, 75, `owner ${metadata}: ${r.stderr}`)
     assert.equal(fs.existsSync(lock), true)
     assert.equal(metadata === null ? fs.existsSync(file) : fs.readFileSync(file, 'utf8'), metadata === null ? false : metadata)
@@ -397,7 +412,7 @@ test('lock: an abandoned recovery guard never expires or permits a new acquisiti
       fs.writeFileSync(path.join(lock, 'owner'), lockOwner(deadPid()))
       oldLock(lock)
     }
-    const r = scrum(d, ['event', 'note', 'must not write'], { SCRUM_WAIT_MS: '80' })
+    const r = scrumProcess(d, ['event', 'note', 'must not write'], { SCRUM_WAIT_MS: '80' })
     assert.equal(r.code, 75, r.stderr)
     assert.equal(fs.existsSync(breaker), true)
     assert.equal(fs.existsSync(lock), hasLock)
@@ -407,7 +422,7 @@ test('lock: an abandoned recovery guard never expires or permits a new acquisiti
 
 test('lock: a live writer paused after ownership check keeps exclusion through rename', async () => {
   const d = newDir()
-  ok(d, ['event', 'note', 'before'])
+  okProcess(d, ['event', 'note', 'before'])
   const extra = { SCRUM_TRINCO_VELHO_MS: '200' }, lock = path.join(d, 'state', '.lock')
   const a = pausedCli(d, ['event', 'note', 'A paused'], 'rename', path.join(d, 'state', 'events.json'), extra)
   let b
@@ -415,7 +430,7 @@ test('lock: a live writer paused after ownership check keeps exclusion through r
     await until(() => fs.existsSync(a.paused), 'A after ownLock, before rename', 3000)
     const owner = fs.readFileSync(path.join(lock, 'owner'), 'utf8')
     await waitForMs(250) // Past TTL while A is alive, including the original check→rename race window.
-    const busy = scrum(d, ['event', 'note', 'B after'], { ...extra, SCRUM_WAIT_MS: '100' })
+    const busy = scrumProcess(d, ['event', 'note', 'B after'], { ...extra, SCRUM_WAIT_MS: '100' })
     assert.equal(busy.code, 75, busy.stderr)
     assert.equal(fs.readFileSync(path.join(lock, 'owner'), 'utf8'), owner)
     assert.deepEqual(read(d, 'events').items.map((e) => e.text), ['before'])
@@ -435,7 +450,7 @@ test('lock: a live writer paused after ownership check keeps exclusion through r
 
 test('lock: recovery guard excludes replacement acquisition while the former owner exits', async () => {
   const d = newDir(), lock = path.join(d, 'state', '.lock'), extra = { SCRUM_TRINCO_VELHO_MS: '1' }
-  ok(d, ['event', 'note', 'before'])
+  okProcess(d, ['event', 'note', 'before'])
   const a = pausedCli(d, ['event', 'note', 'A'], 'rename', path.join(d, 'state', 'events.json'), extra)
   let b
   try {
@@ -448,13 +463,13 @@ test('lock: recovery guard excludes replacement acquisition while the former own
     assert.equal(ra.code, 0, ra.stderr)
     assert.equal(fs.existsSync(lock), false, 'A released the main lock while B still has the guard')
     oldLock(`${lock}-break`)
-    const c = scrum(d, ['event', 'note', 'C'], { ...extra, SCRUM_WAIT_MS: '100' })
+    const c = scrumProcess(d, ['event', 'note', 'C'], { ...extra, SCRUM_WAIT_MS: '100' })
     assert.equal(c.code, 75, c.stderr)
     assert.equal(fs.existsSync(lock), false, 'no replacement can be acquired under a pending recovery')
     b.release()
     const rb = await b.result
     assert.equal(rb.code, 0, rb.stderr)
-    ok(d, ['event', 'note', 'C'], extra)
+    okProcess(d, ['event', 'note', 'C'], extra)
     assert.deepEqual(read(d, 'events').items.map((e) => e.text), ['C', 'B', 'A', 'before'])
   } finally { a.release(); if (b) b.release(); await a.result; if (b) await b.result }
 })
@@ -838,6 +853,10 @@ test('export: quickly trims months of state (3000 items, ~2 MB), only as much as
 test('errors: invalid command/option/field or missing arguments exit nonzero with JSON on stderr', () => {
   const d = newDir()
   const did = ok(d, ['decision', 'add', '--question', 'Publish now?', '--recommendation', 'yes']).decision.id
+  assert.deepEqual(fastScrum(d, ['show', 'decisions']), scrumProcess(d, ['show', 'decisions']))
+  const adapterFailure = fastScrum(d, ['unknown'])
+  const processFailure = scrumProcess(d, ['unknown'])
+  assert.deepEqual(adapterFailure, processFailure, 'worker adapter preserves the real CLI entrypoint failure exactly')
   assert.equal(did, 'd-20261015-publish-now')
   for (const [args, code, re] of [
     [['unknown'], 2, /unknown command "unknown"/],
@@ -856,7 +875,7 @@ test('errors: invalid command/option/field or missing arguments exit nonzero wit
     [['sent', '--all'], 2, /--all no longer exists/],
     [['sent', 'events'], 2, /name without --plan/],
   ]) {
-    const r = scrum(d, args)
+    const r = scrumProcess(d, args)
     assert.equal(r.code, code, `${args.join(' ')}: ${r.stderr}`)
     assert.equal(r.stdout, '')
     assert.equal(r.err.ok, false)

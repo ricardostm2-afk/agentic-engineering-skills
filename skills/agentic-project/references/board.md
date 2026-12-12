@@ -36,7 +36,7 @@ transitions in commit messages; put this exact arrangement in `AGENTS.md`.
 
 1. **Read** `assets/board/README.md`. **Artifact/ArtifactData**: before authorized publishing,
    seeding or syncing, also read `assets/board/artifact-sync.md` in full.
-2. **Copy into repo** `scrum.mjs`, `scrum.sh`, `hook.sh`, `scrum.test.mjs`, `board.html`, `README.md`, `artifact-sync.md` into
+2. **Copy into repo** `scrum.mjs`, `scrum.sh`, `hook.sh`, `scrum.test.mjs`, `scrum-test-adapter.mjs`, `board.html`, `README.md`, `artifact-sync.md` into
    `<repo>/.agentic/board/`; verify `.gitignore` has `.agentic/board/state/` (adopt mode: add
    only with approval); `chmod +x .agentic/board/*.sh` (zip/shared-folder copies often lose
    executable bits and agents invoke `.sh` directly; git records 100755); run

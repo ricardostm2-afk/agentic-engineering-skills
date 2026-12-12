@@ -814,7 +814,7 @@
       "mode": 493
     },
     "install.sh": {
-      "sha256": "df065c7711711c4004b6519a3b0dec1a06b6ac93357f5eae95c256391361dd4a",
+      "sha256": "8c8028ddc2e1b9d9c73d2d841f59cc4ef2f2e38a5f4335b7b93cb577b72b4b59",
       "mode": 493
     },
     "memory/GUIDE.md": {
@@ -1090,7 +1090,7 @@
       "mode": 420
     },
     "skills/agentic-design/scripts/detect-slop.test.mjs": {
-      "sha256": "eb877623c5c817ebcb55b3243f1a0eb320f57954d1cddc72af0bf8a7acec5b95",
+      "sha256": "4db20ebbe0e926417f41fe12d6a92e187dcdcb4f9d2d78c71a0acbde0e93e955",
       "mode": 420
     },
     "skills/agentic-design/scripts/fixtures/blocks.module.css": {
@@ -1530,7 +1530,7 @@
       "mode": 420
     },
     "skills/agentic-project/assets/board/README.md": {
-      "sha256": "fc1a1b65ebfe50270cd5be6ae966fa077c4b7773310cc5906b398fa2d32796e8",
+      "sha256": "7bb968a0a904d6260f1c40793722819b7063bd137b74a63713fe8416735e4cec",
       "mode": 420
     },
     "skills/agentic-project/assets/board/artifact-sync.md": {
@@ -1545,6 +1545,10 @@
       "sha256": "9923e813e76238a7d1a4a004949ed5285b3cdc18a2d7d6f5bb91d4968a6a50e0",
       "mode": 493
     },
+    "skills/agentic-project/assets/board/scrum-test-adapter.mjs": {
+      "sha256": "6ce63666f9598565b71cbbf7074512cbf22d6d168c612486f68d04260c2942bc",
+      "mode": 420
+    },
     "skills/agentic-project/assets/board/scrum.mjs": {
       "sha256": "ca85f5c336b05af6f71379e64b5ab551eadcb39bca4f7c9918bebc6ed8b635b4",
       "mode": 493
@@ -1554,7 +1558,7 @@
       "mode": 493
     },
     "skills/agentic-project/assets/board/scrum.test.mjs": {
-      "sha256": "5d5f319ac6ab2b6839d306b0c8c723a199dfeee352c3a1d2d6bc318f60997714",
+      "sha256": "203a6cc12d6c43ba92ac9351ef5f5ac4fdb4f6ff9f0a3b68c7ad227b26e130e2",
       "mode": 420
     },
     "skills/agentic-project/assets/decisions.template.md": {
@@ -1582,7 +1586,7 @@
       "mode": 420
     },
     "skills/agentic-project/references/board.md": {
-      "sha256": "ddb30dd69c234ce0be15bbc8eb5518efc5210e7aa119092bac70a1fd9e9e5df6",
+      "sha256": "6c6afba28c07e17143b9842233dd39545ea3482d97860cbe3ab31a390ee63b21",
       "mode": 420
     },
     "skills/agentic-project/references/git-environment.md": {
@@ -1658,7 +1662,7 @@
       "mode": 420
     },
     "skills/agentic-project/scripts/check-environment.sh": {
-      "sha256": "35c9b926dff07926bf6a65053c4731cf19c3dcd4bc87b156a04a13a09bdf15ef",
+      "sha256": "1d1c7745357b0531e1c03afd80c3b1b278d716693c7c99e501f5eabdb8aceb1b",
       "mode": 493
     },
     "skills/agentic-project/scripts/prepare-repo.sh": {
@@ -1666,7 +1670,7 @@
       "mode": 493
     },
     "skills/agentic-project/scripts/prepare-repo.test.mjs": {
-      "sha256": "2200f5e396c6646aaacbe58fbb8875be338aada95471099746644c5bb5ee069b",
+      "sha256": "32e51398ac2a6644da80c510026de2b82d5acb0efe21261128b8c78fb14256d4",
       "mode": 420
     },
     "skills/agentic-project/scripts/release-check.mjs": {
@@ -1718,7 +1722,7 @@
       "mode": 420
     },
     "tests/eval-compare.test.mjs": {
-      "sha256": "e7e3faf5da9cf9401803691c77ef74b5d9928259457a5acb56deeb159c96421e",
+      "sha256": "16f0203a6832adfef42a4871edcd6e43773d71c8582733e78fc0c77cfef92440",
       "mode": 420
     },
     "tests/evals.test.mjs": {
@@ -1726,7 +1730,7 @@
       "mode": 420
     },
     "tests/install-ps1.test.mjs": {
-      "sha256": "ec45c2aea0a0542bbd1bcc0faa0d0a564de6aff1626fcadef1411a1da288a369",
+      "sha256": "921b949f0ed0d467f368ebab0dbe9758d5fe7f8979e4a8e962b22bd4539da8c8",
       "mode": 420
     },
     "tests/install.test.mjs": {

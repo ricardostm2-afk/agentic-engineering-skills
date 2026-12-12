@@ -4,10 +4,10 @@
 // its own HOME (no user skills or plugins) and no global git configuration.
 // The slop detector is a simple double (blocks lines containing "SLOP", unless the previous
 // line contains "slop-ok:"); a separate test uses the real neighboring agentic-design detector.
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, existsSync, rmSync, copyFileSync, appendFileSync, symlinkSync } from "node:fs";
+import { cpSync, mkdtempSync, writeFileSync, readFileSync, mkdirSync, existsSync, rmSync, copyFileSync, appendFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,11 +45,11 @@ function environment(root) {
   return env;
 }
 
-function newRepo(t) {
+function makeRepo(template) {
   const root = mkdtempSync(path.join(tmpdir(), "prepare-test-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
   const repo = path.join(root, "repo");
-  mkdirSync(repo);
+  if (template) cpSync(template, repo, { recursive: true });
+  else mkdirSync(repo);
   const env = environment(root);
   const git = (...a) => execFileSync("git", a, { cwd: repo, env, encoding: "utf8" });
   const sh = (args, extra = {}) => spawnSync("bash", [SCRIPT, ...args], { cwd: repo, env: { ...env, ...extra }, encoding: "utf8" });
@@ -62,22 +62,40 @@ function newRepo(t) {
   return { root, repo, env, git, sh, commit, write };
 }
 
-// Install hooks after committing existing CSS with SLOP. Seed data never bypasses a hook.
+const removeRepo = ({ root }) => rmSync(root, { recursive: true, force: true });
+function newRepo(t, template) {
+  const instance = makeRepo(template);
+  t.after(() => removeRepo(instance));
+  return instance;
+}
+
+// Prepare one committed baseline per detector and seed. Each test still gets its own
+// index, files, hooks and HOME. No test can modify a template or another test's copy.
+const hookTemplates = new Map();
+after(() => {
+  for (const template of hookTemplates.values()) removeRepo(template);
+});
 function repoWithHooks(t, { versioned = true, detector = DOUBLE, seed = {} } = {}) {
-  const r = newRepo(t);
-  r.git("init", "-q", "-b", "main");
-  r.write("src/legacy.css", ".a { x: SLOP; }\n.b { color: var(--x); }\n");
-  r.write("src/escaped.css", "/* slop-ok: approved by the owner, D-001 */\n.c { x: SLOP; }\n");
-  for (const [file, text] of Object.entries(seed)) r.write(file, text);
-  r.git("add", "src");
-  r.git("commit", "-qm", "base");
-  assert.equal(r.sh(["--apply", "--dir", r.repo]).status, 0);
+  const key = JSON.stringify([versioned, detector, seed]);
+  if (hookTemplates.has(key)) return newRepo(t, hookTemplates.get(key).repo);
+
+  const template = makeRepo();
+  const { repo, git, write, sh } = template;
+  git("init", "-q", "-b", "main");
+  write("src/legacy.css", ".a { x: SLOP; }\n.b { color: var(--x); }\n");
+  write("src/escaped.css", "/* slop-ok: approved by the owner, D-001 */\n.c { x: SLOP; }\n");
+  for (const [file, text] of Object.entries(seed)) write(file, text);
+  git("add", "src");
+  git("commit", "-qm", "base");
+  const applied = sh(["--apply", "--dir", repo]);
+  assert.equal(applied.status, 0, applied.stdout + applied.stderr);
   if (versioned) {
-    r.write(".agentic/detect-slop.mjs", detector);
-    r.git("add", ".agentic/detect-slop.mjs");
-    r.git("commit", "-qm", "detector");
+    write(".agentic/detect-slop.mjs", detector);
+    git("add", ".agentic/detect-slop.mjs");
+    git("commit", "-qm", "detector");
   }
-  return r;
+  hookTemplates.set(key, template);
+  return newRepo(t, repo);
 }
 
 test("--show prints the current hook with its version marker; unknown name exits 2", () => {

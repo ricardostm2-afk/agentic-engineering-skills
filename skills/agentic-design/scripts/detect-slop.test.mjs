@@ -8,6 +8,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, 
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { run as detect } from "./detect-slop.mjs";
 
 const HERE = import.meta.dirname;
 const SCRIPT = path.join(HERE, "detect-slop.mjs");
@@ -18,7 +19,20 @@ function run(args, cwd = HERE) {
   return { code: r.status, out: r.stdout, err: r.stderr, json };
 }
 
-const findings = (...files) => run(["--json", ...files]).json.findings.map((a) => `${a.line} ${a.rule}`).sort();
+// Rule tables need the real scanner and project resolution. The CLI, diff, status,
+// diagnostics and symlink tests still use separate processes. Keep cwd changes synchronous.
+function scan(files, cwd = HERE) {
+  const prior = process.cwd();
+  try {
+    process.chdir(cwd);
+    const { code, text } = detect(["--json", ...files]);
+    assert.ok(code === 0 || code === 1, text);
+    return JSON.parse(text);
+  } finally {
+    process.chdir(prior);
+  }
+}
+const findings = (...files) => scan(files).findings.map((a) => `${a.line} ${a.rule}`).sort();
 const lineWith = (file, text) => {
   const n = readFileSync(path.join(HERE, file), "utf8").split("\n").findIndex((l) => l.includes(text)) + 1;
   assert.ok(n > 0, `fixture ${file} no longer contains "${text}"`);
@@ -35,6 +49,7 @@ test("a clean screen (TSX and CSS) has 0 findings and exits 0 — comments, toke
   assert.equal(r.code, 0);
   assert.deepEqual(r.json.findings, []);
   assert.equal(r.json.summary.files, 3);
+  assert.deepEqual(scan(["fixtures/clean.tsx", "fixtures/clean.module.css", "fixtures/component.vue"]), r.json);
 });
 
 // -----------------------------------------------------------------------------
@@ -115,7 +130,7 @@ test("notices (literal colour, corners, repeated shadows, No data, motion and st
 // -----------------------------------------------------------------------------
 
 const forRule = (rule, ...files) => {
-  const r = run(["--json", ...files]).json.findings.filter((a) => a.rule === rule);
+  const r = scan(files).findings.filter((a) => a.rule === rule);
   return { locations: r.map((a) => `${a.file}:${a.line}`).sort(), severities: [...new Set(r.map((a) => a.severity))] };
 };
 const at = (...pairs) => pairs.map(([file, text]) => `${file}:${lineWith(file, text)}`).sort();
@@ -131,7 +146,7 @@ function linesForRule(rule, name, text) {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), "slop-rule-")));
   try {
     writeFileSync(path.join(dir, name), text);
-    return run(["--json", name], dir).json.findings.filter((a) => a.rule === rule).map((a) => a.line);
+    return scan([name], dir).findings.filter((a) => a.rule === rule).map((a) => a.line);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
