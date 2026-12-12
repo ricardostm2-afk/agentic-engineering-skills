@@ -69,17 +69,20 @@ function newRepo(t, template) {
   return instance;
 }
 
-// Prepare one committed baseline per detector and seed. Each test still gets its own
+// Prepare one committed baseline per detector. Each test still gets its own
 // index, files, hooks and HOME. No test can modify a template or another test's copy.
 const hookTemplates = new Map();
 after(() => {
   for (const template of hookTemplates.values()) removeRepo(template);
 });
 function repoWithHooks(t, { versioned = true, detector = DOUBLE, seed = {} } = {}) {
-  const key = JSON.stringify([versioned, detector, seed]);
-  if (hookTemplates.has(key)) return newRepo(t, hookTemplates.get(key).repo);
+  // A case checking specific old lines needs its own Git history. Build it directly
+  // so its index has never been copied between work trees.
+  const seeded = Object.keys(seed).length > 0;
+  const key = JSON.stringify([versioned, detector]);
+  if (!seeded && hookTemplates.has(key)) return newRepo(t, hookTemplates.get(key).repo);
 
-  const template = makeRepo();
+  const template = seeded ? newRepo(t) : makeRepo();
   const { repo, git, write, sh } = template;
   git("init", "-q", "-b", "main");
   write("src/legacy.css", ".a { x: SLOP; }\n.b { color: var(--x); }\n");
@@ -94,6 +97,7 @@ function repoWithHooks(t, { versioned = true, detector = DOUBLE, seed = {} } = {
     git("add", ".agentic/detect-slop.mjs");
     git("commit", "-qm", "detector");
   }
+  if (seeded) return template;
   hookTemplates.set(key, template);
   return newRepo(t, repo);
 }
@@ -247,7 +251,7 @@ test("hook with real agentic-design detector: old 10px passes, new 9px blocks", 
   appendFileSync(path.join(r.repo, "src/screen.css"), ".c { font-size: 9px; }\n");
   r.git("add", "src/screen.css");
   const bad = r.commit("new small font");
-  assert.equal(bad.status, 1);
+  assert.equal(bad.status, 1, bad.out);
   assert.match(bad.out, /src\/screen\.css:3\s+blocker\s+small-text/);
 });
 

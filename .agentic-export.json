@@ -1674,7 +1674,7 @@
       "mode": 493
     },
     "skills/agentic-project/scripts/prepare-repo.test.mjs": {
-      "sha256": "32e51398ac2a6644da80c510026de2b82d5acb0efe21261128b8c78fb14256d4",
+      "sha256": "8eca8583c8f13e4a2876bc9c3ff0bd525f6faebca2e7f1734009167f9ce8f8b9",
       "mode": 420
     },
     "skills/agentic-project/scripts/release-check.mjs": {
