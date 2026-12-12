@@ -8,7 +8,7 @@ import { availableParallelism, tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(ROOT, "install.ps1");
 const PS = ["pwsh", "powershell"].find((b) => spawnSync(b, ["-NoProfile", "-Command", "exit 0"]).status === 0);
 if (process.env.AGENTIC_REQUIRE_POWERSHELL === "1" && !PS) {

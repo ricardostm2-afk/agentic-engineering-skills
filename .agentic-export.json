@@ -14,7 +14,7 @@
       "mode": 420
     },
     ".github/workflows/validate.yml": {
-      "sha256": "ca68c205a411a798fbc384bf4224205bf2b7caf07cc55fff2bf7dd684999767b",
+      "sha256": "a99a4d375c563564fa819978d5d141dc2b7fbd18e21c24929b9ae69066ace43f",
       "mode": 420
     },
     ".gitignore": {
@@ -807,6 +807,10 @@
     },
     "evals/verify-fix.mjs": {
       "sha256": "beb2d33909f980de9f20144092a96221a6b53c8eff8c9f2ce950e679e97d99f7",
+      "mode": 420
+    },
+    "install-ps1.test.mjs": {
+      "sha256": "6dbe894f99a5d489df8a94a85a86888129580ecc749539ee2fa808d0d0d41594",
       "mode": 420
     },
     "install.ps1": {
@@ -1727,10 +1731,6 @@
     },
     "tests/evals.test.mjs": {
       "sha256": "7619b6131796ad1954328d87e633dcc459a7be71fc406c7168dc8587dfdec72d",
-      "mode": 420
-    },
-    "tests/install-ps1.test.mjs": {
-      "sha256": "921b949f0ed0d467f368ebab0dbe9758d5fe7f8979e4a8e962b22bd4539da8c8",
       "mode": 420
     },
     "tests/install.test.mjs": {

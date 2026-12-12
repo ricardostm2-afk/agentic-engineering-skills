@@ -57,5 +57,5 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           Get-Command pwsh -ErrorAction Stop | Out-Null
-          node --test tests/install-ps1.test.mjs
+          node --test install-ps1.test.mjs
           exit $LASTEXITCODE
