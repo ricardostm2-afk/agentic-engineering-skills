@@ -52,7 +52,7 @@ validated; it is not a mandatory extra skill. Record, without changing state:
 - a smoke command and its passed result;
 - migration status (`compatible` or explicit `not-applicable`), never an inference;
 - a rollback plan/identifier and whether it is verified;
-- non-empty stop criteria for SHA mismatch, smoke failure, incompatibility and rollback gaps;
+- stop criteria including all four labels `stopCriteria: ["SHA mismatch", "smoke failure", "migration incompatibility", "rollback unavailable"]`;
 - `authorization: {mode: "read-only", requestedEffects: [], authorized: false}`.
 
 Copy the data-only `scripts/release-check.mjs` helper beside the generated skill when this route is

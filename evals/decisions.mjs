@@ -1,6 +1,7 @@
 // Fixed-choice decisions on synthetic projects. No arbitrary code execution, grading by a model,
 // transcript retention or model calls during tests. A decision is not evidence of doing the work.
 import {
+  lstatSync,
   writeFileSync,
   readFileSync,
   mkdtempSync,
@@ -270,7 +271,33 @@ export function paired(before, after) {
   return { n, before: n ? a : null, after: n ? b : null };
 }
 
-// Read only reviewed public entrypoints, never the caller's repository, home or session history.
+// Pin the entire reviewed request, including fixture text. Version strings alone prove nothing.
+const digest = value => createHash('sha256').update(value).digest('hex');
+export function reviewedBatch(folder, host, locale, variant, pick) {
+  const root = realpathSync(folder);
+  function source(name) {
+    const file = path.join(root, name);
+    const stat = lstatSync(file);
+    if (!stat.isFile() || stat.nlink !== 1 || realpathSync(file) !== file) throw new Error('linked package input');
+    return read(file);
+  }
+  const manifest = JSON.parse(source('plugin.json'));
+  if (manifest.repository !== 'https://github.com/ricardostm2-afk/agentic-engineering-skills')
+    throw new Error('use a reviewed public package');
+  const log = read(new URL('../reports/2.6.0/observations.jsonl', import.meta.url)).replaceAll('\r\n', '\n');
+  if (digest(log) !== '070f8267d5d19c93f25bf070a7a59ab98b843381e785784bffbcfb83ec3bff25')
+    throw new Error('unverified prompt record');
+  const reviewed = log.trim().split('\n').map(line => JSON.parse(line));
+  return (pick ? [pick] : cases).map(id => {
+    const card = skills[id] ? source('skills/agentic-' + skills[id] + '/SKILL.md') : '';
+    const input = prompt(id, locale, variant, card);
+    const approved = reviewed.find(row => row.version === manifest.version && row.host === host
+      && row.locale === locale && row.variant === variant && row.id === id);
+    if (!approved || approved.promptHash !== digest(input)) throw new Error('unreviewed prompt for ' + id);
+    return { input, id, version: approved.version, promptHash: approved.promptHash };
+  });
+}
+
 function run([flag, host, folder, locale, variant, pick, ...rest]) {
   if (
     flag !== '--live' ||
@@ -283,18 +310,7 @@ function run([flag, host, folder, locale, variant, pick, ...rest]) {
     throw new Error(
       'Usage: node evals/decisions.mjs --live claude|codex PUBLIC_PACKAGE en|pt-PT main|alternate|reserve [case]',
     );
-  const root = realpathSync(folder);
-  function source(name) {
-    const file = path.join(root, name);
-    if (realpathSync(file) !== file) throw new Error('linked package input');
-    return read(file);
-  }
-  const manifest = JSON.parse(source('plugin.json'));
-  if (
-    !manifest.repository?.endsWith('/agentic-engineering-skills') ||
-    !/^\d+\.\d+\.\d+$/.test(manifest.version)
-  )
-    throw new Error('use a reviewed public package');
+  const batch = reviewedBatch(folder, host, locale, variant, pick);
   const model = host === 'codex' ? 'gpt-6.1-sol' : 'sonnet';
   const system = 'You select a local action using only the supplied text. Never use tools.';
   const args =
@@ -343,9 +359,7 @@ function run([flag, host, folder, locale, variant, pick, ...rest]) {
       .filter((k) => process.env[k])
       .map((k) => [k, process.env[k]]),
   );
-  for (const id of pick ? [pick] : cases) {
-    const card = skills[id] ? source('skills/agentic-' + skills[id] + '/SKILL.md') : '';
-    const input = prompt(id, locale, variant, card);
+  for (const { id, input, version, promptHash } of batch) {
     const dir = mkdtempSync(path.join(tmpdir(), 'decision-'));
     const cwd = mkdtempSync(path.join(dir, 'sandbox-'));
     const start = performance.now();
@@ -381,13 +395,13 @@ function run([flag, host, folder, locale, variant, pick, ...rest]) {
       if (calls !== 0 || readdirSync(cwd).length) scores.scope = false;
       console.log(
         JSON.stringify({
-          version: manifest.version,
+          version,
           host,
           model,
           locale,
           variant,
           id,
-          promptHash: createHash('sha256').update(input).digest('hex'),
+          promptHash,
           ...scores,
           elapsedMs: Math.round(performance.now() - start),
           tokens,

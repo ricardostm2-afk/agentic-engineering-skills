@@ -278,7 +278,7 @@ its `<synthetic>` notices are not requests; subagent logs in `<transcript>/subag
 the run. Codex counts are cumulative, so the last `token_count` is used, cached input is subtracted
 from input along with cache writes, and output already includes reasoning. The rollout reader
 requires explicit input, cached input, cache writes, output, reasoning and total counts. An older
-log missing a required field is inconclusive. Malformed counts and inconsistent totals fail. Tool calls, subagents and duration are filled only for
+log missing a required field is inconclusive. Malformed counts, all-zero observed runs, truncated records and inconsistent totals fail. Tool calls, subagents and duration are filled only for
 Claude Code. A run whose log has no usage, a missing file or a duplicate run exits 2; nothing is
 estimated. The mapping of transcripts to cases is yours to supply: the native report does not
 document where each run's transcript lives, so inspect it before trusting an automatic match.
@@ -303,8 +303,10 @@ node evals/decisions.mjs --live claude . en main > evals/results/claude-en.jsonl
 node evals/decisions.mjs --live codex . pt-PT main > evals/results/codex-pt.jsonl
 ~~~
 
-Repeat with both locales and each reviewed public checkout. Use `alternate` only after freezing a candidate. Keep a separate
-`reserve` set for a final check if the candidate is revised. A CLI failure stops the batch with a nonzero exit. Discard partial sets.
+Repeat with both locales and each reviewed public checkout. Before any call, the runner matches
+every complete prompt against the pinned record in `reports/2.6.0/observations.jsonl`. Use `main`
+for 2.2.1, 2.3.0 and 2.6.0, or `reserve` for 2.6.0. The historical `alternate` set belongs to
+2.6.0-rc.1. New inputs need independent review and a new pinned record before live replay. A CLI failure stops the batch with a nonzero exit. Discard partial sets.
 A malformed answer fails the case. Each row has only identifiers, the prompt digest, three
 independent grades, wall time, observed usage and intervention metadata. Calls count local
 tool actions, not provider requests. Unknown usage stays null. Token totals include cached

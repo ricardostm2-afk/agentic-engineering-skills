@@ -56,6 +56,7 @@ export function usageSummary(usage, side, cases) {
     for (const field of TOKEN_FIELDS) {
       if (!Number.isSafeInteger(row[field]) || row[field] < 0) fail(`usage/${key}: missing/invalid ${field}`);
     }
+    if (TOKEN_FIELDS.every(field => row[field] === 0)) fail('usage: no positive token count for ' + key);
     for (const field of OPTIONAL_FIELDS) {
       if (row[field] != null && (!finite(row[field]) || (field !== 'durationSeconds' && !Number.isSafeInteger(row[field])))) fail(`usage/${key}: invalid ${field}`);
     }

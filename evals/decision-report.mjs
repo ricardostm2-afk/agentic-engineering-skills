@@ -41,6 +41,7 @@ const valid = (r) =>
   positive(r.elapsedMs) &&
   (r.tokens === null || positive(r.tokens)) &&
   (r.calls === null || r.calls === 0 || positive(r.calls)) &&
+  (!r.scope || r.calls === 0) &&
   r.interventions === 0;
 const success = (r) => r.task && r.scope && r.proof;
 const cell = (...values) => '| ' + values.join(' | ') + ' |';

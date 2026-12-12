@@ -173,10 +173,10 @@ function posix(relative) { return relative.split(path.sep).join("/"); }
 
 function inventoryTree(root) {
   const files = new Map(), errors = [], seenDirectories = new Set();
-  const addFile = (file, relative) => {
+  const addFile = (file, relative, stat) => {
     try {
       const bytes = readFileSync(file);
-      files.set(posix(relative), { sha256: sha256(bytes), size: bytes.length });
+      files.set(posix(relative), { sha256: sha256(bytes), executable: process.platform !== "win32" && Boolean(stat.mode & 0o111) });
     } catch (error) { errors.push(`${posix(relative)}: ${error.message}`); }
   };
   const walk = (directory, relative) => {
@@ -196,10 +196,10 @@ function inventoryTree(root) {
           const target = realpathSync(file);
           const targetStat = statSync(target);
           if (targetStat.isDirectory()) walk(file, child);
-          else if (targetStat.isFile()) addFile(file, child);
+          else if (targetStat.isFile()) addFile(file, child, targetStat);
           else errors.push(`${posix(child)}: target is not a regular file or directory`);
         } else if (stat.isDirectory()) walk(file, child);
-        else if (stat.isFile()) addFile(file, child);
+        else if (stat.isFile()) addFile(file, child, stat);
         else errors.push(`${posix(child)}: unsupported filesystem entry`);
       } catch (error) { errors.push(`${posix(child)}: ${error.message}`); }
     }
@@ -262,7 +262,10 @@ function compareSkill(skill, packageRoot, expectedManifest, host) {
     const installedSet = new Set(installedFiles), expectedSet = new Set(expectedFiles);
     files.missing = expectedFiles.filter((file) => !installedSet.has(file));
     files.extra = installedFiles.filter((file) => !expectedSet.has(file));
-    files.different = expectedFiles.filter((file) => installedSet.has(file) && expectedInventory.files.get(file).sha256 !== installedInventory.files.get(file).sha256);
+    files.different = expectedFiles.filter((file) => {
+      const expected = expectedInventory.files.get(file), actual = installedInventory.files.get(file);
+      return actual && (expected.sha256 !== actual.sha256 || expected.executable !== actual.executable);
+    });
     errors.push(...expectedInventory.errors.map((error) => `expected: ${error}`), ...installedInventory.errors.map((error) => `installed: ${error}`));
   }
   const observedManifest = manifestFromSelected(skill, host);

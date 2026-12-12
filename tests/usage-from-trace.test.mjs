@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { linkSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { collectUsage, claudeUsage, codexUsage } from "../evals/usage-from-trace.mjs";
@@ -14,7 +14,7 @@ const dir = mkdtempSync(path.join(os.tmpdir(), "usage-trace-"));
 process.on("exit", () => rmSync(dir, { recursive: true, force: true }));
 const jsonl = (file, entries) => {
   mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(file, entries.map((e) => JSON.stringify(e)).join("\n") + "\n{torn");
+  writeFileSync(file, entries.map((e) => JSON.stringify(e)).join("\n") + "\n");
   return file;
 };
 const usage = (input, output, read, write) => ({ input_tokens: input, output_tokens: output, cache_read_input_tokens: read, cache_creation_input_tokens: write });
@@ -94,7 +94,7 @@ test("incomplete or non-numeric Claude usage is rejected instead of zero-filled"
   assert.throws(() => claudeUsage(malformed), /invalid input_tokens/);
 });
 
-test("malformed JSONL is rejected except for an incomplete final line", () => {
+test("malformed JSONL and truncated records are inconclusive", () => {
   const malformed = path.join(dir, "claude-malformed-middle.jsonl");
   mkdirSync(path.dirname(malformed), { recursive: true });
   writeFileSync(malformed, [
@@ -104,7 +104,8 @@ test("malformed JSONL is rejected except for an incomplete final line", () => {
   ].join("\n") + "\n");
   assert.throws(() => claudeUsage(malformed), /line 2: malformed JSON/);
 
-  // `claudeMain` and the Codex fixture both end in a torn, unterminated record and remain valid.
+  writeFileSync(malformed,JSON.stringify({type:"assistant",message:{id:"ok",usage:usage(1,1,1,0)}})+'\n{torn');
+  assert.throws(() => claudeUsage(malformed), /line 2: malformed JSON/);
   assert.equal(claudeUsage(claudeMain).requests, 3);
 });
 
@@ -148,6 +149,9 @@ test("the same transcript cannot be assigned to two runs or comparison sides", (
     before: [{ case: "c", run: 1, transcript: "s1.jsonl" }],
     after: [{ case: "c", run: 1, transcript: "s1.jsonl" }],
   };
+  assert.throws(() => collectUsage(manifest, dir), /transcript already assigned/);
+  linkSync(path.join(dir, "s1.jsonl"), path.join(dir, "other-name.jsonl"));
+  manifest.after[0].transcript = "other-name.jsonl";
   assert.throws(() => collectUsage(manifest, dir), /transcript already assigned/);
 });
 

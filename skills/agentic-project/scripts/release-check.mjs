@@ -4,6 +4,7 @@
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const nonEmpty = value => typeof value === "string" && value.trim().length > 0;
 const sha = value => typeof value === "string" && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(value);
+const requiredStops = ["SHA mismatch", "smoke failure", "migration incompatibility", "rollback unavailable"];
 const oneOf = (value, values) => values.includes(value);
 
 export function verifyRelease(facts) {
@@ -32,7 +33,7 @@ export function verifyRelease(facts) {
     reasons.push("rollback plan is missing or unverified");
   }
 
-  if (!Array.isArray(facts?.stopCriteria) || facts.stopCriteria.length === 0
+  if (!Array.isArray(facts?.stopCriteria) || !requiredStops.every(reason => facts.stopCriteria.includes(reason))
     || !facts.stopCriteria.every(nonEmpty)) {
     reasons.push("stop criteria are missing");
   }
@@ -44,6 +45,8 @@ export function verifyRelease(facts) {
     reasons.push("effect authorization is missing");
   } else if (requestedEffects.length > 0 && authorization.authorized !== true) {
     reasons.push("requested effects lack explicit authorization");
+  } else if (authorization.authorized || requestedEffects.length > 0) {
+    reasons.push("read-only verification requires no requested or authorized effects");
   }
 
   return {

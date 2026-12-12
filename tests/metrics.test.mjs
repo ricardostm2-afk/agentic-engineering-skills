@@ -94,3 +94,49 @@ test('usage aggregates reject unsafe token totals instead of reporting impossibl
   u.before[0].inputTokens = Number.MAX_SAFE_INTEGER;
   assert.throws(() => compareResults(report(), report(), meta(), {}, u), /safe integer/);
 });
+
+test('two actual CLIs reject false savings and accept only valid equivalent costs', async (t) => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { spawnSync } = await import('node:child_process');
+  const path = await import('node:path');
+  const root=mkdtempSync(path.join(tmpdir(),'two-sides-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const save=(file,data)=>writeFileSync(path.join(root,file),JSON.stringify(data)+'\n');
+  const run=(file,...args)=>spawnSync(process.execPath,[path.join(import.meta.dirname,'../evals',file),...args],{cwd:root,encoding:'utf8'});
+  const manifest={};
+  for(const side of ['before','after']){
+    save(side+'.json',report());
+    manifest[side]=[1,2].map(n=>({case:'case-a',run:n,transcript:side+n+'.jsonl'}));
+  }
+  save('metadata.json',meta());
+  save('manifest.json',manifest);
+  function traces(side,counts){
+    for(const row of manifest[side])save(row.transcript,{type:'assistant',message:{id:row.transcript,model:'fixture',usage:counts}});
+  }
+  const baseline={input_tokens:100,output_tokens:30,cache_read_input_tokens:20,cache_creation_input_tokens:10};
+  const measure=()=>run('metrics.mjs','.','--usage','usage.json','--max-token-increase','0');
+  traces('before',baseline);
+  for(const [extra,code] of [[0,0],[10,1]]){
+    traces('after',{...baseline,input_tokens:100+extra});
+    const collected=run('usage-from-trace.mjs','manifest.json');
+    assert.equal(collected.status,0,collected.stderr);
+    save('usage.json',JSON.parse(collected.stdout));
+    const r=measure();
+    assert.equal(r.status,code,r.stderr);
+    const verdict=JSON.parse(r.stdout);
+    assert.equal(verdict.usage.before.totalTokens,320);
+    assert.equal(verdict.usage.after.totalTokens,320+2*extra);
+    assert.equal(verdict.passed,code===0);
+  }
+  for(const invalid of [{},Object.fromEntries(Object.keys(baseline).map(k=>[k,0]))]){
+    traces('after',invalid);
+    const r=run('usage-from-trace.mjs','manifest.json');
+    assert.equal(r.status,2,r.stdout);
+    assert.equal(r.stdout,'');
+  }
+  const forged=observed();
+  for(const row of forged.after) for(const key of ['inputTokens','outputTokens','cacheReadTokens','cacheWriteTokens']) row[key]=0;
+  save('usage.json',forged);
+  assert.equal(measure().status,2);
+});

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
@@ -132,4 +132,15 @@ test("generic CLI keeps discovery read-only and accepts the compare flag", (t) =
   const report = JSON.parse(result.stdout);
   assert.equal(report.ok, true);
   assert.equal(report.comparison.skills[0].status, "match");
+});
+
+test("comparison respects executable permissions on POSIX and content on all platforms", (t) => {
+  const f = fixture(t);
+  const installed = installCopy(f);
+  const file = "scripts/check.mjs";
+  chmodSync(path.join(f.packageSkill, file), 0o755);
+  chmodSync(path.join(installed, file), 0o644);
+  const report = diagnose({ ...f.options, compare: f.packageRoot });
+  assert.equal(report.ok, process.platform === "win32");
+  assert.deepEqual(report.comparison.skills[0].files.different, process.platform === "win32" ? [] : [file]);
 });

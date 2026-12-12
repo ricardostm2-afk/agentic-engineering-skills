@@ -215,7 +215,7 @@ test("generated verify keeps release verification optional and effect-safe", () 
   assert.equal(verifyRelease({
     schemaVersion: 1, expectedSha: sha, observedSha: sha,
     smoke: { status: "passed", command: "npm run smoke" }, migration: { status: "compatible" },
-    rollback: { plan: "restore", verified: true }, stopCriteria: ["mismatch"],
+    rollback: { plan: "restore", verified: true }, stopCriteria: ["SHA mismatch", "smoke failure", "migration incompatibility", "rollback unavailable"],
     authorization: { mode: "read-only", requestedEffects: [], authorized: false },
   }).status, "ready");
 });

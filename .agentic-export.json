@@ -50,7 +50,7 @@
       "mode": 420
     },
     "evals/README.md": {
-      "sha256": "96cd9e4e9904f8758f60e9907e3aee2523534fd3f3600cf514643e229c485582",
+      "sha256": "7b5e1c00d8dd0d460ba11ac3e88d0be73662451071ef10ce7d8b63e1915eec5d",
       "mode": 420
     },
     "evals/architecture-assess-only/case.yaml": {
@@ -214,11 +214,11 @@
       "mode": 420
     },
     "evals/decision-report.mjs": {
-      "sha256": "66637a43bb249dd61b5dfef4b3969bf6598f76ed7e695c2913938baaaddda142",
+      "sha256": "437a0d5200b77b0925e7855dcd1a05aa1830a6e604ba717d271ed7a826755304",
       "mode": 420
     },
     "evals/decisions.mjs": {
-      "sha256": "dc4eb4468942c7d5210b1f4afc87d9bbce562408ad9195288b53a7defa204cec",
+      "sha256": "f191c737f1b4a4160f3471804c09f8890d6c10a00b856a34bfd929fe17cb7ed9",
       "mode": 420
     },
     "evals/design-targeted-spacing/case.yaml": {
@@ -578,7 +578,7 @@
       "mode": 420
     },
     "evals/metrics.mjs": {
-      "sha256": "5e654f91968f43c9e60ebd891d40f80421ccece9ea595331c666b81bba5ad923",
+      "sha256": "951aac2891beb801e8b71c2e90bb0fa470616215a6f74d41a35fba11b7c5eb61",
       "mode": 420
     },
     "evals/prepare-quality-suite.mjs": {
@@ -802,7 +802,7 @@
       "mode": 420
     },
     "evals/usage-from-trace.mjs": {
-      "sha256": "7fa407e4dc83fba5d99dd02b37280c9500c0fede09415d68e62eaa1d0e425c89",
+      "sha256": "a65a27b6d6cd3e892c7ecb6b5d94e61ff357f7256d8a4b0dc3b185beef54150b",
       "mode": 420
     },
     "evals/verify-fix.mjs": {
@@ -1566,7 +1566,7 @@
       "mode": 420
     },
     "skills/agentic-project/assets/verify-skill.template.md": {
-      "sha256": "841cbf1e126fcafe629fbd4ae094f4a8634c6144d40e85774f816f46c11f42f2",
+      "sha256": "90bae9f0f4adf42eee362692ab3ee34abb0d165ccd53a5041fda214b9ce8d076",
       "mode": 420
     },
     "skills/agentic-project/references/agents-md.md": {
@@ -1654,7 +1654,7 @@
       "mode": 420
     },
     "skills/agentic-project/references/verify-skill.md": {
-      "sha256": "2a3a535f7f71c80dd0cfa5fb79d7651b1363942ab3328e54ba73bf7d01bdd176",
+      "sha256": "a9a7253eb135c7d592d7195c31d954ede95ed8b0b77e1b0130a6cc5f726fcf7d",
       "mode": 420
     },
     "skills/agentic-project/scripts/check-environment.sh": {
@@ -1670,11 +1670,11 @@
       "mode": 420
     },
     "skills/agentic-project/scripts/release-check.mjs": {
-      "sha256": "dabdebd8d18451031ced2f2be215d61306a3bee59a2ff7ff0e764bca6cf6c508",
+      "sha256": "c3da692c385e48d1b1fe2d45f4d59b975230e7f09fe7156f3676a56fdf31b24a",
       "mode": 420
     },
     "skills/agentic-project/scripts/release-check.test.mjs": {
-      "sha256": "8607a95f8400f194ef23079a64559b2823c73e9f310b6bbb448650549cb8b174",
+      "sha256": "ae2ec38bcf28681f209ed8075df4cdc10e778a7157a1b2a93f7315ee8b3122d6",
       "mode": 420
     },
     "skills/agentic-tool-design/SKILL.md": {
@@ -1702,11 +1702,11 @@
       "mode": 420
     },
     "tests/decision-report.test.mjs": {
-      "sha256": "2acc811d8eb216250b7fdcd156592890cf31ef999b0fb21e3ae46e938444d791",
+      "sha256": "11407f1f9c52bd134f19f68302d2b9315025143296e6deb2a1583a0e738fa7be",
       "mode": 420
     },
     "tests/decisions.test.mjs": {
-      "sha256": "2c39cbafc20468cafd88c0eb1786256cbd3c5e98a0dea76831a5ba0080311c0a",
+      "sha256": "dc2c167647ced9f59c51112b1907643a629d70df6695026367e9cf07ba1c83e0",
       "mode": 420
     },
     "tests/demo.test.mjs": {
@@ -1738,7 +1738,7 @@
       "mode": 420
     },
     "tests/metrics.test.mjs": {
-      "sha256": "5c0386d56f92f43bd92b341218253c1a05b312a9b25c799ba663689335eaf78e",
+      "sha256": "899d82dae102c719e33a198b1e5336b7b81abcedfcb9f6ca6800b95e40ab621a",
       "mode": 420
     },
     "tests/plugin.test.mjs": {
@@ -1746,7 +1746,7 @@
       "mode": 420
     },
     "tests/skills-doctor.test.mjs": {
-      "sha256": "e9a928de394cdeacce020c4cdddabd8b8bb2a2284cb8d3bf15f9fbc03ce351bb",
+      "sha256": "2f9a8e15fe31105d062a0992fe9f14ba5e5e2256de37d905350e9f48ede0e50d",
       "mode": 420
     },
     "tests/skills.test.mjs": {
@@ -1758,11 +1758,11 @@
       "mode": 420
     },
     "tests/usage-from-trace.test.mjs": {
-      "sha256": "ea0ecca93f79507d4d5806e238c8be2fc7b5817102a83fe6332aed55cdff579f",
+      "sha256": "e013ad42bf43f48c60a1cd9d551b5b6620f8c2ebf7017f81920276b0f9745506",
       "mode": 420
     },
     "tests/workflow-contracts.test.mjs": {
-      "sha256": "bd8521643779a5fd11f0c6d43471008a151cb60cb17d8ef9c2d79ed98a306a7e",
+      "sha256": "e23f005c4fd25b979aaedd698b71526ebcee46cc66797e385859046b5896db63",
       "mode": 420
     },
     "tools/codex-compatibility.mjs": {
@@ -1786,7 +1786,7 @@
       "mode": 420
     },
     "tools/skills-doctor.mjs": {
-      "sha256": "3ed9d7c04094b74d13b1a527d7c1e669ae447607b89fa5aa50defb2112b711ca",
+      "sha256": "3cd5e807452b817f949da0ab9fc362a9f88a0631b0755fe15d78535f31970fed",
       "mode": 420
     }
   }

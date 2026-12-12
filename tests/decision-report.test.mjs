@@ -17,6 +17,8 @@ test('report rejects transcript fields, bad grades, mismatched prompts and empty
   for (const patch of [
     { text: 'private' },
     { task: 'true' },
+    { task: true, scope: true, proof: true, calls: 1 },
+    { scope: true, calls: null },
     { tokens: 0 },
     { elapsedMs: -2 },
     { promptHash: 'a'.repeat(64) },
@@ -29,7 +31,9 @@ test('report rejects transcript fields, bad grades, mismatched prompts and empty
 test('the published package reproduces the exact current release prompt digests', async () => {
   const { existsSync } = await import('node:fs');
   if (!existsSync('.agentic-export.json')) return; // also exercised by the generated package suite
-  const { prompt } = await import('../evals/decisions.mjs');
+  const { prompt, reviewedBatch } = await import('../evals/decisions.mjs');
+  for (const host of ['claude', 'codex']) for (const locale of ['en', 'pt-PT'])
+    for (const variant of ['main', 'reserve']) assert.equal(reviewedBatch('.', host, locale, variant).length, 7);
   const { createHash } = await import('node:crypto');
   const names = {
     diagnose: 'fix',

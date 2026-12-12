@@ -51,7 +51,8 @@ explicit migration compatibility (`compatible` or `not-applicable`), verified ro
 non-empty stop criteria. Start with:
 
 ```json
-{"authorization":{"mode":"read-only","requestedEffects":[],"authorized":false}}
+{"stopCriteria":["SHA mismatch", "smoke failure", "migration incompatibility", "rollback unavailable"],
+ "authorization":{"mode":"read-only","requestedEffects":[],"authorized":false}}
 ```
 
 Copy the packaged `agentic-project/scripts/release-check.mjs` beside this skill when selected and

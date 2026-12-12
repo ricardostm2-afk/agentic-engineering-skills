@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { linkSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { cases, grade, observe, prompt, paired } from '../evals/decisions.mjs';
 
 const diagnosis = {
@@ -96,4 +99,26 @@ test('compare consumption only on like-for-like successes', () => {
   ])
     assert.deepEqual(paired([row], [{ ...row, ...patch }]), { n: 0, before: null, after: null });
   assert.throws(() => paired([row, row], [row]), /duplicate/);
+});
+
+test('live batches reject linked and unreviewed content before resolving a provider', (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), 'public-decisions-'));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  writeFileSync(path.join(root, 'plugin.json'), JSON.stringify({
+    version: '2.6.0', repository: 'https://github.com/ricardostm2-afk/agentic-engineering-skills',
+  }));
+  const file = path.join(root, 'skills/agentic-fix/SKILL.md');
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, 'local fixture');
+  function rejected(reason) {
+    const r = spawnSync(process.execPath, ['evals/decisions.mjs', '--live', 'codex', root, 'en', 'main', 'fix'],
+      { encoding: 'utf8', env: { ...process.env, PATH: root } });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, reason);
+    assert.doesNotMatch(r.stderr, /local fixture|failed on/);
+    assert.equal(r.stdout, '');
+  }
+  rejected(/unreviewed prompt/);
+  linkSync(file, path.join(root, 'alias'));
+  rejected(/linked package input/);
 });

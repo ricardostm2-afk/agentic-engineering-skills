@@ -48,3 +48,16 @@ test("release verification stops on missing compatibility, rollback proof or eff
   assert.ok(result.reasons.includes("rollback plan is missing or unverified"));
   assert.ok(result.reasons.includes("requested effects lack explicit authorization"));
 });
+
+test("read-only release checks reject incomplete stop criteria and contradictory authority", () => {
+  const { stopCriteria, authorization } = facts();
+  for (const criterion of stopCriteria) {
+    const partial = stopCriteria.filter(value => value !== criterion);
+    assert.equal(verifyRelease(facts({ stopCriteria: partial })).status, "stop", criterion);
+  }
+  for (const requestedEffects of [[], ["migrate"]]) {
+    const result = verifyRelease(facts({ authorization: { ...authorization, requestedEffects, authorized: true } }));
+    assert.equal(result.status, "stop");
+    assert.equal(result.canApplyEffects, false);
+  }
+});

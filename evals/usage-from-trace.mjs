@@ -16,7 +16,7 @@
 // Manifest: { "before": [{ "case": "...", "run": 1, "transcript": "path.jsonl",
 //   "format": "claude" | "codex" (optional, detected otherwise) }], "after": [...] }
 // Transcript paths are resolved against the manifest's directory.
-import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { statSync, existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,15 +27,11 @@ function jsonLines(file) {
   const out = [];
   const text = readFileSync(file, 'utf8');
   const lines = text.split('\n');
-  const finalLineIsTorn = !text.endsWith('\n');
   for (const [index, line] of lines.entries()) {
     if (!line.trim()) continue;
     let value;
     try { value = JSON.parse(line); }
     catch {
-      // A live transcript can end while an object is being written. Only that final object-like
-      // fragment is tolerated; malformed complete records and malformed middle lines are errors.
-      if (finalLineIsTorn && index === lines.length - 1 && /^[{[]/.test(line.trim())) continue;
       fail(`${file}:line ${index + 1}: malformed JSON`);
     }
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -113,6 +109,9 @@ export function claudeUsage(transcript) {
     }
   }
   if (!byId.size) fail(`${transcript}: no assistant usage found`);
+  for (const row of byId.values()) {
+    if (Object.values(row).every(n => n === 0)) fail('no positive assistant usage in ' + transcript);
+  }
   const sum = (field) => [...byId.values()].reduce((n, u) => addCounts(n, u[field], `${transcript}: ${field}`), 0);
   return {
     inputTokens: sum('inputTokens'), outputTokens: sum('outputTokens'),
@@ -187,7 +186,8 @@ export function collectUsage(manifest, baseDir, source) {
       if (typeof row.transcript !== 'string' || !row.transcript) fail(`manifest/${side}/${key}: missing transcript`);
       const file = path.resolve(baseDir, row.transcript);
       if (!existsSync(file)) fail(`manifest/${side}/${key}: transcript not found: ${file}`);
-      const canonical = realpathSync(file);
+      const stat = statSync(file, { bigint: true });
+      const canonical = stat.ino === 0n ? realpathSync(file) : `${stat.dev}:${stat.ino}`;
       const prior = assignedFiles.get(canonical);
       if (prior) fail(`manifest/${side}/${key}: transcript already assigned to ${prior}`);
       assignedFiles.set(canonical, `${side}/${key}`);
