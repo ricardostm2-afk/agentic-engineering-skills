@@ -1,13 +1,19 @@
 {
   "name": "agentic-skills",
   "private": true,
-  "description": "Eleven skills for agent-assisted software work: set a project up, deliver features, fix defects, write code with proof, review with fresh context, design UI without the AI look, improve architecture, explain code at the asker's level, audit CI, design tools and optimize analyses. Skills in English; generated text follows the project's AGENTS.md language, defaulting to English.",
+  "description": "Eleven skills for agent-assisted software work: set a project up, deliver features, fix defects, write code with proof, review with fresh context, design UI without the AI look, improve architecture, explain code at the asker's level, audit CI, design tools and optimize analyses. Skills in English; generated text follows current user/project language and established product conventions.",
   "license": "MIT",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "doctor": "node tools/skills-doctor.mjs",
+    "demo": "node tools/demo.mjs",
+    "check:export": "node tools/export-plan.mjs --check",
+    "check:context": "node tools/context-budget.mjs",
+    "eval:compare": "bash evals/compare.sh",
+    "eval:metrics": "node evals/metrics.mjs"
   },
   "keywords": [
     "agents",

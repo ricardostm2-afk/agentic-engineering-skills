@@ -1,219 +1,97 @@
 ---
 name: agentic-project
 description: >-
-  Sets up or resumes a new project, or prepares an existing repository for AI coding agents:
-  prerequisites, architecture, agent instructions and an initial backlog. Use for project bootstrap
-  or agent setup; use agentic-feature for work inside an already prepared project.
+  Sets up or resumes a new project, or prepares an existing repository for coding agents.
+  Starts with minimal bootstrap; adds architecture, parallel work, planning, board or Spec Kit
+  only when needed. Use agentic-feature for work inside an already prepared project.
 ---
 
 # agentic-project
 
-Host differences, installations, tool substitutes and sibling resolution follow
-`<agentic-project>/references/host-compatibility.md`; find that sibling through
-`$AGENTIC_PROJECT_DIR` first and read the reference when the host varies.
+Prepare only what the requested work needs: scope, applicable rules, exact commands and evidence
+that verification works. Default to **minimal bootstrap** for a small or existing repository.
+Unselected modules are out of scope, not unfinished work.
 
-Goal: leave this session with the project ready for agents to work in parallel and safely —
-prerequisites checked, decisions recorded, architecture chosen, a repo with an agent protocol,
-Spec Kit, agent instructions, a published board and the first batch of features in the backlog.
-Each phase leaves an artifact in the repo so another session (or another agent) can resume
-without this conversation.
+`<skill>` is this folder; scripts run from the intended repo or use `--dir <repo>`. Host/lookup:
+`references/host-compatibility.md`; callers use `$AGENTIC_PROJECT_DIR`. Resolve conditional siblings
+`<agentic-feature>` (`$AGENTIC_FEATURE_DIR`), `<agentic-design>` (`$AGENTIC_DESIGN_DIR`),
+`<agentic-code-review>` (`$AGENTIC_CODE_REVIEW_DIR`), `<agentic-implement>` (`$AGENTIC_IMPLEMENT_DIR`) and `<agentic-architecture>`
+(`$AGENTIC_ARCHITECTURE_DIR`) only when needed. Tool presence is not installation/publication approval.
 
-Paths under `scripts/`, `references/` and `assets/` are relative to this skill's folder, called
-`<skill>` here (the folder containing this `SKILL.md`: for example
-`~/.claude/skills/agentic-project/` in Claude Code, `~/.agents/skills/agentic-project/` in Codex,
-or inside a plugin). Run scripts with the project repo as the current directory, so invoke
-them by their full path (`bash <skill>/scripts/…`).
+## 1. Select scope and resume
 
-Resolve `<agentic-feature>` (`$AGENTIC_FEATURE_DIR`), `<agentic-design>` (`$AGENTIC_DESIGN_DIR`),
-`<agentic-code-review>` (`$AGENTIC_CODE_REVIEW_DIR`), `<agentic-implement>` (`$AGENTIC_IMPLEMENT_DIR`)
-and `<agentic-architecture>` (`$AGENTIC_ARCHITECTURE_DIR`) by the common reference's normative order. The reference confirms `SKILL.md`, rejects ambiguity and
-explains invocation prefixes; this skill does not repeat the paths or silently choose an older copy.
+State repo, **new** or **adopt**, and route/modules; act the same turn. Read applicable instructions,
+docs, manifests, CI and git status; project rules win. Resolve directory ambiguity first
+(`references/phase-0.md`); never initialize Git in a home or multi-project directory.
 
-The common reference also supplies the UI, review and architecture siblings and their host-specific
-invocation prefixes; this skill keeps their methods and does not repeat their search order.
-
-## Getting started: show the plan and resume existing work
-
-1. The first message includes the plan on one line (0 context → 1 prerequisites → 2 interview →
-   3 architecture → 4 git → 5 Spec Kit → 6 AGENTS.md → 7 board → 8 methodology → 9 backlog), the
-   mode, and the first action or question **in the same turn**: do not ask permission to start
-   (show the table below to anyone who asks). Repeat “Phase N/9: <name>” at the start of each
-   phase so the human always knows where things stand.
-2. If the repo already has artifacts from this skill (`docs/decisions.md`, `ARCHITECTURE.md`,
-   `.agentic/areas.json`, `docs/radar.md`, `AGENTS.md`, `.specify/`), check each against its
-   phase's **current** “Done when” (an earlier version of this skill may have created them:
-   a stack ADR without the source table or `Review on`, a pre-commit without the UI detector,
-   an `AGENTS.md` without radar or a UI rule). Show what is missing by phase and resume at the
-   first incomplete phase. Do not redo completed work; complete the rest (supplement or
-   supersede an accepted ADR, `references/architecture.md` §6; change an existing hook with
-   a diff and approval).
-
-| Phase | Name | Artifact in the repo |
+| Module | Select when | Read only then |
 |---|---|---|
-| 0 | Context and mode (new/adopt) | Start `docs/decisions.md` (Context section) |
-| 1 | Prerequisites | `docs/prerequisites.md` |
-| 2 | Project interview | `docs/decisions.md` + `GLOSSARY.md` |
-| 3 | Architecture | `ARCHITECTURE.md` + `docs/adr/` + `docs/radar.md` |
-| 4 | Git environment for agents | hooks, `.gitignore`, `.agentic/areas.json` |
-| 5 | Spec Kit + constitution | `.specify/memory/constitution.md` |
-| 6 | Agent instructions | `AGENTS.md` + `CLAUDE.md` + `REVIEW.md` + `.claude/skills/verify/` (runnable surface only) |
-| 7 | Scrum board | `.agentic/board/` + published board (or `docs/backlog.md`) + `AGENTS.md` |
-| 8 | Methodology | `docs/methodology.md` + `docs/lessons.md` |
-| 9 | Initial backlog | 3–8 `backlog` items on the board (or `docs/backlog.md`) |
+| **Minimal bootstrap** | Default for agent setup; scope, commands and rules suffice | `references/minimal-bootstrap.md` |
+| **Architecture** | Unresolved material stack/boundary choices, new product or explicit assessment | Phases 0–3; `references/architecture.md`, `references/architecture-research.md` |
+| **Parallel setup** | Concurrent writers need ownership, worktrees and shared checks | Phase 4; `references/git-environment.md` |
+| **Spec Kit** | Requested, adopted or needed for the full spec workflow | Phase 5; `references/skills-map.md` |
+| **Planning** | Requested initial backlog or team work process | Phases 2, 8–9; `references/methodology.md` |
+| **Board** | Persistent coordination or a visible tracker is useful and wanted | Phase 7; `references/board.md` |
+| **Agent instructions** | Selected modules need a rules/commands entry point | Phase 6; `references/agents-md.md` |
+| **Verification** | Runnable surface (app, CLI, service) with no repeatable way to boot and drive it, or verification requested; release checks stay optional | Phase 6; `references/verify-skill.md` |
 
-## Rules for every phase
+Select modules for actual needs, even for full setup. They are independent unless a specific input
+is required; an existing tracker may satisfy planning. Read only selected phase references.
 
-**Questions for the human.** The human decides product, money and irreversible actions; you
-find the facts. Therefore:
-- Before asking, look for the answer in the supplied context, code and docs. Ask only what
-  is not there.
-- One question at a time when one depends on another. Each question includes concrete options,
-  your **recommendation** and a one-line reason. Group up to 4 independent questions: in one
-  AskUserQuestion call if available; otherwise number them in a single message.
-- “You choose” or “follow the recommendations” is a valid answer to every pending question:
-  apply your recommendations and record each as a **delegated decision** in `docs/decisions.md`
-  (so the human can review them later without rereading the conversation).
+Resume selected modules using current criteria and valid evidence. Preserve unrelated work and
+accepted ADRs (`references/architecture.md` §6). Optional files do not force migration. Do not
+create empty artifacts or future-phase pointers to make every phase look complete.
 
-**Defaults** (the human has already chosen these; apply them unless instructed otherwise,
-and record any exception in `docs/decisions.md`):
-- Trunk-based: `main` always ready for production, short branches (< 24 h), nothing left unpushed.
-- Choose UI from 2–3 **real variants** (mockups or prototypes), never descriptions.
-- UI without an AI aesthetic (pastel pills, cards inside cards, purple gradients, emoji icons,
-  tiny text…): UI work follows `agentic-design`
-  (`<agentic-design>/references/ui-without-slop.md`) and runs its detector,
-  `<agentic-design>/scripts/detect-slop.mjs` (versioned copies in `.agentic/` in a project
-  with UI), including at pre-commit. Block what the change adds or modifies; existing slop
-  gets one report line, without going into the backlog (phases 2, 4 and 6).
-- Current technology, never memory: phase 3 and every feature research current options using
-  dated primary sources, recording what is learned in `docs/radar.md`.
-- Effort scales with risk: changing text needs no spec; data, permissions and payments do.
-- “Done” requires measured evidence (command + output), never a declaration.
-- No irreversible or external action without explicit human approval: production deployment,
-  deleting data, paying, publishing, creating accounts or a remote repository, changing DNS.
-- Secrets never go into code or chat: the human puts them in a local `.env` or secret manager;
-  you refer only to the variable name.
-- Real personal data never goes into agent prompts or fixtures.
-- Project documents follow the language declared in the project's `AGENTS.md`, or English
-  when no language is declared.
+## 2. Rules while preparing
 
-**Third-party skills.** Some phases use skills by other authors. Before phase 2, read
-`references/skills-map.md`: it explains how each is actually invoked (Skill tool, reading its
-SKILL.md, or user-only `/name`) and what to do when it is not installed. Never say “I will
-invoke /grill-me” — only the user can call those; read the method and apply it yourself.
+- **Questions:** infer first; ask only material unknowns, with recommendation, one dependent
+  question at a time. Reuse delegation/approval. Store lasting decisions in the existing location.
+- **Adoption:** preserve working rules/integrations. Show scoped instruction/hook/config diffs;
+  apply authorized changes. Ask only new scope/authorization, not repeated approval.
+- **Commands:** discover runtime/package manager, exact install/run/check commands and directories,
+  protected paths and prerequisites. Record command/result proof; blocked/unrun means unverified.
+  Do not require Node or another optional tool for a module not selected.
+- **Research:** only changed/new components, material unknown support/security/API currentness,
+  or explicit research. Reuse evidence for matching version/target/decision; do not refresh the
+  entire stack. Follow `references/architecture-research.md` only when triggered. Do not state
+  current prices, versions or support from memory.
+- **Risk/UI:** retain project rules and selected design mode; unchanged UI needs no variants.
+  UI checks belong only to a selected protocol.
+- **Capabilities:** use the session's authorization and observed host capability. A host name
+  does not prove `.git` is read-only; attempt an authorized scoped action before escalating.
+  Follow `references/host-compatibility.md` for concrete blocks; never weaken denied controls.
+- **Boundaries:** no secrets in code/chat; synthetic personal data in fixtures. Production,
+  real-data deletion, payments, publishing, accounts, remote creation and DNS need applicable
+  explicit authorization. Setup alone does not grant it. Do not switch providers automatically.
+- **Commits:** one logical authorized unit, explicit `git add <paths>`, existing gates and push
+  policy. Preserve unrelated staged work; no artificial commit per phase.
 
-**Adopt mode** (an existing repo with code): destroy or rewrite nothing. Phases 1, 3 and 4
-become an audit (what exists, what is missing, proposal); show changes to existing `AGENTS.md`,
-`CLAUDE.md`, hooks or configuration as a diff and apply them only with approval. Existing repo
-rules (`AGENTS.md`, `CLAUDE.md`, CONTRIBUTING) apply from phase 0, including to your commits;
-if one conflicts with a default, the repo rule prevails until the human decides in phase 2.
-On a large unfamiliar codebase a code graph (`<agentic-implement>/references/code-graph.md`) speeds
-the audit. Graphify's assistant integration and git hooks are a setup choice: offer, never default.
+## 3. Close the selected route
 
-**Scale.** Effort scales with the project, as it does with features. For a small project (one
-user type, no sensitive data or payments, or a repo of a few hundred lines), combine phases 1
-and 2 in one interview (phase 1 questions go into the first round), cover only dimensions that
-change something, and write ADRs only for decisions meeting all three conditions in
-`references/architecture.md` §6 (there may be none). Phase 3 research also shrinks: 2 options,
-the “short route” limits in `references/architecture-research.md`, no subagents, and a skeleton
-only if the recommendation is new to the project or human. Keep every phase and artifact,
-but shorter; tell the human in one line that you chose the short route.
+Minimal bootstrap ends at its checklist. Otherwise check only selected “Done when” clauses and
+links. Paths must exist; unrun commands remain labelled. Sync an adopted board only. Do not
+create optional process artifacts merely to close a smaller route.
 
-**Commits.** At the end of each phase, commit only its files (`git add <paths>`, never blind
-`git add -A`), explaining why in the message. Push when a remote exists; create a remote
-(`gh repo create`, private by default) only with human approval.
+Deliver readiness, changed files, proof and blockers/owners. Setup is complete without asking to
+start another feature. Continue via `agentic-feature` only if implementation was already requested.
 
-## In other agents
+## Optional phase references
 
-This skill began in Claude Code; in another agent (Codex, Cursor, Gemini CLI, Copilot,
-OpenCode…), the method stays the same and only the tool changes. When a tool below is missing,
-use the replacement and tell the human in one line:
-- **AskUserQuestion** → chat questions: up to 4 independent numbered questions in one message,
-  each with 2–4 concrete options and your recommendation first (one-line reason); dependent
-  questions one at a time.
-- **Skill tool and plugins** (`mattpocock-skills:*`) → resolve any skill through the common
-  compatibility reference; if the host has no such tool, read the found `SKILL.md` and apply its
-  method or use the method summarized in `references/` (`skills-map.md`).
-- **Agent, Workflow and subagents** → the agent's own subagents; without them, work sequentially
-  yourself.
-- **Artifact and ArtifactData** → follow “Without a board” in `references/board.md`: the board
-  lives in `docs/backlog.md`, generated with `scrum.sh markdown > docs/backlog.md` and read as
-  a page in the editor or git hosting (outside Artifact, `board.html` opens without data);
-  regenerate at every transition and commit it at the end of each session. If the repo already
-  has a published board, write only through the CLI: the next orchestrator with the artifact
-  data tool sends it.
-- **WebSearch/WebFetch** → the agent's web tool; without one, write “not confirmed (no web)”
-  and leave the item pending in `docs/prerequisites.md`.
-- **Spec Kit** (phase 5): always initialize with `--integration claude` (this skill's paths
-  rely on `.claude/skills/speckit-*`); for agents reading `.agents/skills/` (Codex, Cursor,
-  Gemini, Copilot, OpenCode), add `specify integration install codex`, as in phase 5.
-- **Sandbox and git** (Codex with the default `workspace-write` sandbox): `.git` is read-only
-  and `../` is outside the writable area, so `git commit`, `git worktree add ../…` and
-  `git config` (phase 4's `core.hooksPath`) require approval and fail without it (`codex exec`,
-  approvals disabled). In phase 1's authorization question, ask the human to approve git
-  commands for the session or open it with full permissions (`codex --sandbox
-  danger-full-access`, only with their approval). Otherwise every commit needs approval and
-  lanes run sequentially on one branch (`<agentic-feature>/references/implementation.md` §4).
-- **Permissions** (`.claude/settings.local.json`, `update-config`) → the agent's own approval
-  mechanism; record the answer in `docs/decisions.md` as above.
+Stable phase numbers are not a required sequence. Read only selected procedures:
 
-## Operational phases
-
-Each phase lives in its own reference so the core keeps startup, state, routing and resume short. Read the phase reference before executing it; it retains the artifact, rules, completion criteria, limits and proof command.
-
-- [Phase 0 — Context and mode](references/phase-0.md)
-- [Phase 1 — Prerequisites](references/phase-1.md)
-- [Phase 2 — Project interview](references/phase-2.md)
-- [Phase 3 — Architecture](references/phase-3.md)
-- [Phase 4 — Git environment for agents](references/phase-4.md)
-- [Phase 5 — Spec Kit + constitution](references/phase-5.md)
-- [Phase 6 — Agent instructions](references/phase-6.md)
-- [Phase 7 — Scrum board](references/phase-7.md)
-- [Phase 8 — Methodology](references/phase-8.md)
-- [Phase 9 — Initial backlog](references/phase-9.md)
-
-The lesson-line format is `- <yyyy-mm-dd> · <area> · type: <escaped|repeated> · base <base-sha> · <defect-sha>→<fix-sha> · expected: <file:line> · class: <class> · layer: <should have caught it (escaped) or caught it (repeated)> · <what happened> → <defense>`.
-
-## Phase 7 — Scrum board
-
-The full procedure lives in [references/phase-7.md](references/phase-7.md). Only the orchestrator
-sends to the artifact; subagents and jobs use CLI only, with a signal at least every 30 minutes.
-
-## Closing
-
-1. Check `AGENTS.md`: no unresolved `(phase N)` markers and every referenced path exists
-   (`ls`). Sync the board one last time.
-2. Commit the final artifacts; push if there is a remote (according to project policy).
-3. Final human message, at most 10 lines: what is ready, board link, and the “Left for you”
-   list (accounts, secrets, DNS, billing, delegated decisions to review; the same items marked
-   “waiting for human” on the board).
-4. End with ONE question, recommendation “yes”: “Shall I start `f01-<slug>` now?” If yes, invoke
-   `agentic-feature` with the Skill tool (without it, read `<agentic-feature>/SKILL.md` and
-   follow it), passing the item id (`f01-<slug>`) so it resumes that board item instead of
-   creating another. If no, leave “Next step: invoke agentic-feature with `f01-<slug>`”, using
-   the installed invocation: `/agentic-skills:agentic-feature f01-<slug>` in the Claude Code
-   plugin, `/agentic-feature f01-<slug>` in a copy, `$agentic-feature f01-<slug>` in Codex.
-
-## References: when to read each
-
-| File | Read when |
+| Procedure | Scope/support |
 |---|---|
-| `references/prerequisites.md` | phase 1 |
-| `references/project-grill.md` | phase 2 |
-| `references/architecture.md` | phase 3 |
-| `references/architecture-research.md` | phase 3 before proposing stack options; when reviewing a stack choice |
-| `references/git-environment.md` | phase 4, or when an agent asks how to use branches/worktrees |
-| `references/agents-md.md` | phase 6, or when reviewing an existing `AGENTS.md` |
-| `references/board.md` | phase 7, when board sync fails, or when writing an agent brief (who syncs) |
-| `assets/board/README.md` | phase 7 (CLI commands, configuration and selecting the Artifact branch) |
-| `assets/board/artifact-sync.md` | Artifact/ArtifactData: before authorized publishing, seeding or syncing of the board |
-| `references/methodology.md` | phase 8; also covers pitfalls of agent-written code |
-| `references/skills-map.md` | before phase 2 and whenever invoking a third-party skill |
-| `assets/decisions.template.md` | phase 0 |
-| `assets/radar.template.md` | end of phase 3 to create `docs/radar.md` |
-| `<agentic-design>/references/ui-without-slop.md` §1 and §6 only (another skill; §2's blockers are 19 KB the setup never needs) | phase 2 (UI dimension) and phase 6 (`AGENTS.md` UI rule) |
-| `<agentic-architecture>/references/vocabulary.md` (another skill) | phase 3 (§4 of `references/architecture.md`: modules, interfaces and seams) |
-| `<agentic-feature>/references/current-research.md` (another skill) | phase 3 (sources, rules, “modern, not fashion” filter) and phase 8 |
-| `assets/AGENTS.template.md`, `assets/CLAUDE.template.md`, `<agentic-code-review>/assets/REVIEW.template.md` and `<agentic-code-review>/references/review-md.md` (another skill) | phase 6 |
-| `scripts/check-environment.sh` | phase 1 (exit 0 = essentials OK; 1 = essential missing) |
-| `scripts/prepare-repo.sh` | phase 4 (dry run by default; `--apply` to write; `--with-ui`; `--show <file>`) |
-| `scripts/prepare-repo.test.mjs` | when changing `prepare-repo.sh` or its generated hook: `node --test <skill>/scripts/*.test.mjs` (unquoted: quoted globs require Node ≥ 21) |
+| `references/phase-0.md` | Context/directory; decisions template only for lasting content |
+| `references/phase-1.md` | `references/prerequisites.md`; optional environment checker |
+| `references/phase-2.md` | `references/project-grill.md`; invoked methods via `references/skills-map.md` |
+| `references/phase-3.md` | Architecture/research references; radar only if useful |
+| `references/phase-4.md` | `scripts/prepare-repo.sh`: dry run, `--show <file>`, authorized `--apply`; `--with-ui` when needed |
+| `references/phase-5.md` | Project-local Spec Kit |
+| `references/phase-6.md` | Agent instructions and optional CLAUDE/REVIEW bridge |
+| `references/phase-7.md` | `assets/board/README.md`; `assets/board/artifact-sync.md` before authorized sync |
+| `references/phase-8.md` | Selected ongoing methodology |
+| `references/phase-9.md` | Existing tracker or `docs/backlog.md` |
+
+Missing delegation permits sequential work; missing web means “not confirmed (no web)”. A selected
+board can use CLI/Markdown; only the orchestrator publishes/syncs. Missing Spec Kit permits light
+spec. Fallbacks do not select modules. `assets/AGENTS.template.md` is a menu, not a checklist.

@@ -36,6 +36,12 @@
 //   {"brand_gradients": ["--brand-gradient"]}. Allows that token's definition
 //   (CSS, Sass or config key) and declarations using it with var(); a
 //   handwritten gradient or Tailwind gradient classes still block.
+// - PHRASES in the UI's own language. The built-in empty-state and wait words
+//   are English; `.agentic/ui.json` adds the project's:
+//   {"empty_state_phrases": ["<whole text of an empty state>"], "loading_phrases": ["<word marking a wait>"]}
+//   Compared without case or accents. An empty-state phrase must be the whole
+//   UI text (as «No data» is); a loading phrase anywhere on the line or in the
+//   selector exempts an infinite animation there from `continuous-motion`.
 // =============================================================================
 
 import { execFileSync } from "node:child_process";
@@ -53,6 +59,8 @@ const IS_TRANSLATION_FOLDER = /(^|[\\/])(locales?|i18n|l10n|lang|langs|languages
 const IS_TRANSLATION_NAME = /^[a-z]{2,3}([-_][A-Za-z]{2,4})?\.(json|ya?ml|properties)$/;
 // Not UI: type declarations and minified code.
 const IS_EXCLUDED = /\.d\.[mc]?ts$|\.min\.(js|css)$/;
+// The project's own declaration: its phrases are configuration, not UI text (and `ui.json` looks like a language file).
+const IS_DECLARATION = /(^|[\\/])\.agentic[\\/]ui\.json$/;
 // Documentation and data not searched for markup with --diff.
 const EXT_WITHOUT_UI = new Set([".md", ".mdx", ".txt", ".rst", ".adoc", ".svg", ".lock", ".map", ".csv", ".sql", ".snap"]);
 const IS_MARKUP = /<(html|body|div|span|p|a|button|section|header|footer|main|nav|aside|h[1-6]|ul|ol|li|table|tr|td|th|form|input|label|select|textarea|img|style)\b[^>]*>/i;
@@ -417,10 +425,22 @@ function emojiInTranslation(line) {
 
 const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+const NO_DECLARATION = { source: null, brandGradients: [], emptyStatePhrases: [], loadingPhrases: [] };
+
+// A list of phrases from the declaration, normalised like the text it is compared with (no case, accents or
+// trailing punctuation). A blank phrase would match everything, so it is invalid.
+function phrases(json, key, source) {
+  const list = json?.[key] ?? [];
+  const plain = (p) => (typeof p === "string" ? withoutAccents(p).replace(/[.!…:]+$/, "").trim() : "");
+  if (!Array.isArray(list) || !list.every((p) => plain(p))) {
+    throw new UsageError(`${source}: "${key}" must be a list of non-blank phrases (strings)`);
+  }
+  return list.map(plain);
+}
+
 function readDeclaration(root) {
   const f = path.join(root, ".agentic", "ui.json");
-  const empty = { source: null, brandGradients: [] };
-  if (!existsSync(f)) return empty;
+  if (!existsSync(f)) return NO_DECLARATION;
   const source = path.relative(process.cwd(), f) || f;
   let json;
   try {
@@ -432,7 +452,7 @@ function readDeclaration(root) {
   if (!Array.isArray(list) || !list.every((n) => typeof n === "string" && /^(--|\$)?[A-Za-z_][\w-]*$/.test(n))) {
     throw new UsageError(`${source}: "brand_gradients" must be a list of token names (e.g. ["--brand-gradient"])`);
   }
-  return { source, brandGradients: list.map((n) => n.replace(/^(--|\$)/, "")) };
+  return { source, brandGradients: list.map((n) => n.replace(/^(--|\$)/, "")), emptyStatePhrases: phrases(json, "empty_state_phrases", source), loadingPhrases: phrases(json, "loading_phrases", source) };
 }
 
 // Brand name this declaration/line defines or uses, or null.
@@ -459,12 +479,15 @@ function withoutTranslationComments(text, ext) {
     .join("\n");
 }
 
-function analyse(filePath, text, translation = false, decl = { source: null, brandGradients: [] }) {
+function analyse(filePath, text, translation = false, decl = NO_DECLARATION) {
   const ext = path.extname(filePath).toLowerCase();
   const isCss = ext === ".css" || ext === ".scss";
   const type = translation ? "text" : ext === ".css" ? "css" : ext === ".scss" ? "scss" : EXT_MARKUP.includes(ext) ? "markup" : "js";
   const clean = type === "text" ? withoutTranslationComments(text, ext) : withoutComments(text, type);
   const lines = clean.split("\n");
+  const noData = new Set([...NO_DATA, ...decl.emptyStatePhrases]);
+  // A real wait: the built-in English words, or one the project declared.
+  const isWait = (s) => IS_WAIT.test(s) || (decl.loadingPhrases.length > 0 && decl.loadingPhrases.some((p) => withoutAccents(s).includes(p)));
   const rawLines = text.split("\n");
   const lineStarts = [0];
   for (let i = 0; i < text.length; i++) if (text[i] === "\n") lineStarts.push(i + 1);
@@ -551,7 +574,7 @@ function analyse(filePath, text, translation = false, decl = { source: null, bra
       if (/^(transform|translate|scale)$/.test(d.prop) && !/^none$/i.test(withoutImportant) && targetOnHover && !inMedia(/\(\s*hover\s*:\s*hover\s*\)/)) {
         find(d.line, "hover-moves-target", `${d.prop}: ${v.slice(0, 40)} in «${selectors.slice(0, 60)}», outside @media (hover: hover)`);
       }
-      if ((d.prop === "animation" || d.prop === "animation-iteration-count") && /\binfinite\b/.test(v) && !IS_WAIT.test(selectors)) {
+      if ((d.prop === "animation" || d.prop === "animation-iteration-count") && /\binfinite\b/.test(v) && !isWait(selectors)) {
         find(d.line, "continuous-motion", `${d.prop}: ${v.slice(0, 50)} in «${selectors.slice(0, 60)}»`);
       }
       if (/^border-(left|inline-start)$/.test(d.prop) && !/\b(none|hidden)\b/.test(v) && !IS_SIDE_OK.test(selectors) && !inMedia(/forced-colors/)) {
@@ -582,7 +605,7 @@ function analyse(filePath, text, translation = false, decl = { source: null, bra
       const t = withoutAccents(seg);
       const mk = MARKETING.map((re) => re.exec(t)).find(Boolean);
       if (mk) find(n, "marketing-microcopy", `«${seg.trim().slice(0, 60)}»`);
-      if (NO_DATA.has(t.trim().replace(/[.!…:]+$/, "").trim())) find(n, "no-data", `«${seg.trim()}» alone`);
+      if (noData.has(t.trim().replace(/[.!…:]+$/, "").trim())) find(n, "no-data", `«${seg.trim()}» alone`);
       if (RE_NUMBERING.test(seg)) find(n, "decorative-numbering", `«${seg.trim().slice(0, 40)}»`);
     }
   };
@@ -626,7 +649,7 @@ function analyse(filePath, text, translation = false, decl = { source: null, bra
       const hoverMove = /(?<![\w-])hover:-?(?:translate|scale)-[\w[\].-]+/.exec(line);
       if (hoverMove) find(n, "hover-moves-target", `${hoverMove[0]} moves the target on hover`);
       const continuous = /(?<![\w-])animate-(?:ping|bounce)\b|\banimation(?:IterationCount)?\s*:\s*["'`][^"'`]*\binfinite\b/.exec(line);
-      if (continuous && !IS_WAIT.test(line)) find(n, "continuous-motion", `${continuous[0].slice(0, 50)} outside a wait`);
+      if (continuous && !isWait(line)) find(n, "continuous-motion", `${continuous[0].slice(0, 50)} outside a wait`);
       const glass = /(?<![\w-])backdrop-blur(?:-[\w[\].]+)?(?![\w-])|\bbackdrop-?[Ff]ilter\s*:\s*["'`]?\s*(?!none)\w/.exec(line);
       if (glass) {
         const rest = line.replace(/(?<![\w-])backdrop-[\w[\].-]+|\bbackdrop-?[Ff]ilter/g, " ");
@@ -746,7 +769,7 @@ function isTranslation(rel) {
 // `rel` is relative to the analysis root (the given folder or repository root
 // for --diff), never absolute: a repository inside a `test/` folder is not a test.
 function classify(rel) {
-  if (IS_TEST.test(rel) || IS_EXCLUDED.test(rel)) return "excluded";
+  if (IS_TEST.test(rel) || IS_EXCLUDED.test(rel) || IS_DECLARATION.test(rel)) return "excluded";
   if (EXTENSIONS.includes(path.extname(rel).toLowerCase())) return "interface";
   if (isTranslation(rel)) return "translation";
   return "other";
@@ -782,7 +805,7 @@ function walk(filePath, sel, root) {
   const explicit = filePath === root;
   const c = classify(explicit ? path.basename(filePath) : path.relative(root, filePath));
   if (c === "interface" || c === "translation") sel.files.push({ f: filePath, translation: c === "translation", changed: null });
-  else if (explicit) sel.notAnalysed.push({ f: filePath, reason: c === "excluded" ? "test, type declaration or minified file" : "extension the detector does not read" });
+  else if (explicit) sel.notAnalysed.push({ f: filePath, reason: c === "excluded" ? "test, type declaration, minified file or the .agentic/ui.json declaration" : "extension the detector does not read" });
 }
 
 function git(args, cwd) {
@@ -869,7 +892,10 @@ Exits 0 without blockers, 1 with blockers, 2 if unable to analyse or nothing was
 Escape: "slop-ok: <reason>" in a comment on the finding's line (or alone on the previous one);
 for a block, "slop-ok-block: <reason>" … "slop-ok-end".
 Emoji as data (emoji-only value in a list/object, content key) and brand gradients declared
-in .agentic/ui.json ({"brand_gradients": ["--brand-gradient"]}) do not block and are listed.`;
+in .agentic/ui.json ({"brand_gradients": ["--brand-gradient"]}) do not block and are listed.
+.agentic/ui.json can also add the project's own phrases to the built-in English ones:
+"empty_state_phrases" (a whole UI text that is an empty state, for no-data) and
+"loading_phrases" (a word marking a wait, which exempts an infinite animation from continuous-motion).`;
 
 const findingLine = (a) => `${a.file}:${a.line}  ${a.severity}  ${a.rule}  ${a.message}\n    → ${a.suggestion}`;
 

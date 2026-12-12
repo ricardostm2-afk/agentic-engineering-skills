@@ -47,7 +47,8 @@ of confidentiality or denial-of-service protection. Never weaken the static pack
 
 1. Check the explanation, diagrams, examples and any answers against sources. Mark synthetic or
    unexecuted demonstrations. For a lesson, check its teaching map separately.
-2. Use the applicable checklist in `<agentic-design>/references/ui-without-slop.md` §5. Read a specific blocker only when needed,
+2. Use `<agentic-design>/references/review-mode.md` and the applicable checklist in
+   `<agentic-design>/references/ui-without-slop.md` §5. Read a specific blocker only when needed,
    and §6 for a justified exception; do not load the full UI reference by default. Run its
    detector on the theme and page; it must exit 0.
 3. Open at 375 and 1366 px in light/dark. Read labels, measure overflow and contrast, use the

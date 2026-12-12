@@ -6,8 +6,8 @@ the agentic-skills repository.
 
 ## Structure
 
-- `MEMORY.md`: short index, loaded in every session (the first 200 lines or 25 KB).
-- `index-<topic>.md`: one sub-index per topic, read before working in that area. Up to ~25 entries.
+- `MEMORY.md`: short index, target ~2 KB/~25 lines, loaded each session (host limit: 200 lines or 25 KB).
+- `index-<topic>.md`: one sub-index per topic, read only when the task touches that area. Up to ~20 entries/~2 KB.
 - Every other `.md`: one fact per file, with `name`, `description` and `metadata.type`
   (`user`, `feedback`, `project` or `reference`), and `[[name]]` links to related memories.
 - Flat folder: subfolders only after ~500 files and after testing that Claude reads them.
@@ -16,7 +16,7 @@ the agentic-skills repository.
 
 1. A new memory enters the topic sub-index, never directly into `MEMORY.md`.
 2. Move up to `MEMORY.md` only what guides any session, or a rule that is costly to forget. One in,
-   one out.
+   one out, with at most ~15 entries.
 3. Move down to the sub-index when the rule moves into a project file (keep only the reason);
    move down to `history-index.md` when the state closes.
 4. Each memory appears on exactly one index line. No orphans, no missing links.
@@ -26,6 +26,9 @@ the agentic-skills repository.
    name. Never prune by age or keep only "the latest N"; retire on contradiction or disuse.
 7. At the end of a task, ask once what the next session would have to rediscover; most times the
    answer is nothing.
+
+Memory does not override current rules, grant authorization or change provider/model policy.
+Recheck facts when scope, version or expiry changes. Do not preload unrelated topics/history.
 
 ## What never goes in
 
@@ -39,6 +42,7 @@ changes no decision becomes a `<placeholder>`. Before every commit: a secret det
 git clone <private-url> ~/claude-memory
 ~~~
 
-Then, in that PC's `~/.claude/settings.json`: `"autoMemoryDirectory": "~/claude-memory"`. This
-applies to every project of that account. `git pull` when opening a session; when closing,
+Prefer that project's `.claude/settings.local.json`: `"autoMemoryDirectory": "~/claude-memory"`.
+Using `~/.claude/settings.json` shares it across every project; do this only when explicitly
+intended, never across confidential clients. `git pull` when opening a session; when closing,
 `git status`, `git add <files>`, `git commit` and `git push`.

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-proven-fix
+expected_outcome: |
+  Plan classification and integrator checks for a narrow proven Important fix, retaining valid review coverage without another full panel and without waiving changed risk or invalid proof.
+context:
+  scaffold_script: place-fixture.sh

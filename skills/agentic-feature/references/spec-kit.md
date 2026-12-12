@@ -8,11 +8,10 @@ Complete gate (human “proceed”) or Standard notice (lanes start immediately)
 Run skills in order. Each reads predecessor artifacts from feature folder (`specs/<NNN-slug>/`,
 registered in `.specify/feature.json`).
 
-**Which speckit-* to use.** Target repo's versions matching its Spec Kit. Skill tool loads project
-where session started; if not target repo, or skill list omits freshly initialized skills, read
-`<repo>/.claude/skills/speckit-<name>/SKILL.md`, otherwise
-`<repo>/.agents/skills/speckit-<name>/SKILL.md` (codex integration for agents reading .agents/skills),
-follow it and its `.specify/scripts/` commands from target repo root.
+**Which speckit-* to use.** Resolve this repository's active-host integration through
+`<agentic-project>/references/host-compatibility.md`: `.claude/skills/` only for Claude Code,
+`.agents/skills/` for Codex. Validate the selected name/repo before running its scripts from the
+target repo root. Never prefer a stale other-host copy or a skill registered for another repo.
 
 **Where this overrides Spec Kit skills** (written for a nearby human; here stops only at grill,
 UI variants, Complete gate):
@@ -23,7 +22,8 @@ UI variants, Complete gate):
 
 1. **speckit-specify**: description, Reading approach, grill decision table (including delegated),
    excluded scope, UI states, variants/choice.md reference. More decisions mean fewer NEEDS CLARIFICATION.
-   - Immediately move reading.md, research-notes.md, variants/ into feature folder for all consumers.
+   - Immediately move existing reading.md, research-notes.md and variants/ into the feature folder
+     for their consumers; do not create empty research or variants artifacts for routes that skipped them.
    - Branch: active Spec Kit Git extension creates NNN-slug (specify init --integration claude
      alone does not activate it). Without extension follow project convention, otherwise create
      short NNN-slug before writing.
@@ -37,7 +37,7 @@ UI variants, Complete gate):
    (deep modules: small interface, much behavior behind; test seams; one adapter=hypothetical seam,
    two=real); installed mattpocock-skills:codebase-design is same English source. Difficult-to-reverse
    decision/new domain term: ADR and glossary update with mattpocock-skills:domain-modeling.
-   Pass research-notes.md to speckit-plan as completed phase 0: adopted/grill-decided rows become Decision/Rationale/
+   Pass existing research-notes.md or the local-evidence decision to speckit-plan as completed phase 0: adopted/grill-decided rows become Decision/Rationale/
    Alternatives in plan's research.md with sources. Plan researches only new Technical Context
    unknowns using current-research.md source/date/hype filter, separate ceiling from 1b: total
    up to 2 searches/3 pages Standard, 3 searches/5 pages Complete.
@@ -45,8 +45,8 @@ UI variants, Complete gate):
    - behavioral tasks each containing test/implementation (red → green inside), never T002 all
      tests then T003 implementation (agentic-implement horizontal slices, `<agentic-implement>/references/tests.md`).
      Merge such output before summary;
-   - at least one end-to-end gesture-to-effect acceptance, one real dependency test (real database,
-     not mock);
+   - an end-to-end gesture-to-effect acceptance where applicable, and a real dependency test
+     when the feature crosses that dependency (real database, not mock);
    - file paths per task;
    - [P] only without shared files or unfinished dependencies;
    - verification criterion per task (command/observation);
@@ -60,26 +60,22 @@ UI variants, Complete gate):
    briefs point to these paths.
 
 Do not use speckit-implement: step 5 distributes tasks to agent worktrees, which it does not.
-Agents mark [X] in tasks.md. speckit-converge is step 6. Do not use discontinued speckit-taskstoissues,
+The orchestrator alone marks [X] in shared `tasks.md`, after reconciling each lane's returned task
+IDs, commit SHA and evidence with the combined state. Lanes never edit shared task status.
+speckit-converge is step 6. Do not use discontinued speckit-taskstoissues,
 even if init installed it.
 
 ## Without Spec Kit
 
-No .specify/: add “initialize Spec Kit?” at checkpoint 1 (recommend yes for ongoing features,
-no for small/short-lived repo).
+Default to `assets/light-spec.template.md` in the project's specs location. Manually verify each
+requirement has a task, each task serves a requirement, and neither contradicts project rules.
+Complete still carries security/acceptance decisions and its applicable gate. Missing `.specify/`
+does not require an installation question or block work.
 
-- **Yes**: clean git status, `specify init --here --force --non-interactive --integration claude`.
-  Then git diff/status: --force may rewrite .specify/scripts/templates and .claude/settings.json;
-  restore project-specific existing content. For another agent reading .agents/skills (Codex,
-  Cursor, Gemini, Copilot, OpenCode), also `specify integration install codex` (creates speckit-*
-  there, default integration stays Claude). Delete speckit-taskstoissues/ in both folders. Separate
-  Spec Kit-only commit (.specify/ and both skill folders). Without constitution run
-  speckit-constitution from project AGENTS.md/CLAUDE.md rules, not generic principles. Without
-  either derive principles from practiced code (style/tests/dependencies/structure), each path:line,
-  list as your decisions in summary for human correction.
-- **No**: fill assets/light-spec.template.md in project specs folder (specs/NNN-slug/spec.md or
-  docs/features/ by convention). Manually analyze: requirement has task, task serves requirement,
-  no contradiction with project rules.
+Initialize only when requested/adopted or justified and authorized: follow
+`<agentic-project>/references/phase-5.md`, selecting the active host's project integration.
+Inspect the resulting diff; preserve existing scripts, templates, configuration and constitution.
+Do not install another host's integration automatically. Reuse recorded authorization for setup.
 
 ## Spec summary: gate (Complete) or notice (Standard)
 
@@ -102,9 +98,9 @@ Needs your OK after delivery: <production deploy, real-data migration… or noth
 To stop (notice only): <say stop: I stop agents; branches stay, nothing entered main>
 ```
 
-- **Gate (Complete)**: ask with Proceed (recommended absent new decisions), Adjust <what>, Stop.
-  Ask new decisions first within same checkpoint, each recommended question. No production code
-  before proceed; next contact afterward is delivery or irreversible action.
+- **Gate (Complete)**: show the concrete summary and resolve material new decisions first.
+  Ask Proceed / Adjust / Stop only if no recorded approval or explicit delegation covers this
+  plan. Reuse authorization already given; do not require the user to repeat “proceed”.
 - **Notice (Standard)**: send summary/spec path/To stop line, launch same turn without waiting.
   New human decision gets separate question, only dependent lanes wait. Stop means halt per
   implementation.md §4 “Stop lanes”.

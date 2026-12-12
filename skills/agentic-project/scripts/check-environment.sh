@@ -79,9 +79,6 @@ skill_valid() { # skill_valid <folder> <name> [file]
 # Find a named skill in agent skill folders; return its folder or nothing.
 find_in_folders() { # find_in_folders <name>
   local d base name="$1" found="" total=0 variable
-  variable="${name#agentic-}"
-  variable="${variable//-/_}"
-  variable="$(printf '%s' "$variable" | tr '[:lower:]' '[:upper:]')"
   base="$PWD"
   while [ "$base" != "/" ]; do
     if [ "$AGENTIC_HOST" = "claude" ]; then d="$base/.claude/skills"; else d="$base/.agents/skills"; fi
@@ -89,9 +86,13 @@ find_in_folders() { # find_in_folders <name>
       found="${found}${found:+$'\n'}$d/$name"
       total=$((total + 1))
     fi
-    base="$(dirname "$base")"
+    base="${base%/*}"
+    base="${base:-/}"
   done
   if [ "$total" -gt 1 ]; then
+    variable="${name#agentic-}"
+    variable="${variable//-/_}"
+    variable="$(printf '%s' "$variable" | tr '[:lower:]' '[:upper:]')"
     printf 'check-environment: sibling skill %s is ambiguous in project folders; set $AGENTIC_%s_DIR.\n%s\n' "$name" "$variable" "$found" >&2
     return 2
   elif [ "$total" -eq 1 ]; then
@@ -207,10 +208,10 @@ fi
 SIBLINGS="$(cd "$(dirname "$0")/../.." && pwd)"
 sibling() { # sibling <name> <variable> <required-file>: print the folder or nothing
   local c explicit="$2" variable="${1#agentic-}"
-  variable="${variable//-/_}"
-  variable="$(printf '%s' "$variable" | tr '[:lower:]' '[:upper:]')"
   if [ -n "$explicit" ]; then
     if skill_valid "$explicit" "$1" "$3"; then printf '%s' "$explicit"; return 0; fi
+    variable="${variable//-/_}"
+    variable="$(printf '%s' "$variable" | tr '[:lower:]' '[:upper:]')"
     printf 'check-environment: $AGENTIC_%s_DIR points to an invalid skill for %s (%s).\n' "$variable" "$1" "$explicit" >&2
     return 2
   fi

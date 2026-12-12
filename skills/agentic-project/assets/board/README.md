@@ -13,13 +13,14 @@ commands, names and formats. If in doubt, `scrum.sh help` takes precedence.
 | `hook.sh` | Connects any agent runner to the board: job start, heartbeat and end. Silent, always exits 0. |
 | `board.html` | Read-only page (plus the owner's new-request form), published as an artifact with `db`. |
 | `scrum.test.mjs` | Tests: `node --test scrum.test.mjs` (offline, synthetic git, fixed clock); keep `board.html` beside it for the CLI-to-page contract checks. |
+| `scrum-test-adapter.mjs` | Test worker for repeated commands. Processes still exercise CLI errors, locks, wrappers and streams. |
 
 **Source and copies.** CLI code has one source: this skill's `scrum.mjs`. Project copies
 (`<repo>/.agentic/board/`, or another folder named by `AGENTS.md` or `CLAUDE.md`, with state located
 by `SCRUM_DIR`) are installations: change the CLI here with tests, then copy it. Report a
 divergent copy to the human rather than fixing only that copy. A project may also copy nothing:
 its own wrapper runs this file with defaults (`SCRUM_DIR`, `SCRUM_REPO`, `SCRUM_CONFIG`,
-`SCRUM_CLI`) and its own `config.json`, for example in `tools/scrum/`. **Which to run**: whatever
+`SCRUM_CLI`) and its own `config.json`. **Which to run**: whatever
 the project's or user's `AGENTS.md` or `CLAUDE.md` names; otherwise
 `<repo>/.agentic/board/scrum.sh`; without a project copy, this folder's script from the repo.
 The published board URL comes from the same place (default: the “Board:” line under “Where to
@@ -219,9 +220,27 @@ without network or a key it fails quickly, and export still completes.
 
 ## Lock
 
-Every command holds `state/.lock` (owner recorded inside). A lock older than 10 s belongs to a
-dead/frozen process and is broken. A process whose lock was broken while it waited exits 75
-without saving: retry. A lock busy for over 15 s (`SCRUM_WAIT_MS`) also exits 75.
+Every command holds `state/.lock` through its final atomic rename. The owner record contains a
+PID, host and unique token. After 10 s (`SCRUM_TRINCO_VELHO_MS`), recovery is allowed only when
+the recorded local PID is absent (`ESRCH`). Age does not prove death: a slow or `SIGSTOP`-paused
+writer keeps its lock, so resuming it cannot overwrite another writer's committed state.
+An existing/reused PID, zombie, permission error, other host or missing/invalid owner metadata
+also keeps the lock. Writers must share the same local host and process namespace.
+
+Acquisition and recovery both hold the short `state/.lock-break` guard. It never expires by
+age; if a process dies while holding it, recovery is manual. A busy lock or guard waits at
+most 15 s (`SCRUM_WAIT_MS`), then exits 75. Retry after the owner finishes; for a paused job,
+resume it or terminate it before trying to recover its lock.
+
+**Manual recovery** (including an abandoned guard or owner metadata from an older CLI):
+
+1. Stop the job runners/hooks and all board writers. Confirm the recorded process has exited
+   and cannot resume; a suspended process still counts as a writer. When ownership is unknown,
+   establish that no board writer is running before proceeding.
+2. Move `state/.lock` and `state/.lock-break`, if present, into a separate backup directory.
+   Keep the state JSON files in place.
+3. Run one board command, then restart the runners. Upgrade all installed CLI copies while
+   writers are stopped: an older copy still has the unsafe time-only recovery rule.
 
 ## Hook for agent runners
 
@@ -239,6 +258,8 @@ $G end "$JOB" --code "$?"                                          # 0 → finis
 - With `--prompt`, name comes from the first heading (`## Task N — …` or `# …`), item from
   `item: <id>` (put it in the prompt header).
 - Default type: `HOOK_TYPE` or `other-agent`. Events: `start`, then `end` or `error`.
+- A missing option value, or another `--option` in its place, exits silently with 0 before
+  changing board state. This applies to every option and every phase.
 
 ## Artifact / ArtifactData
 
@@ -266,13 +287,15 @@ the oldest heartbeat first).
 Besides configuration variables: `SCRUM_DIR` (parent of `state/`), `SCRUM_CONFIG`, `SCRUM_CLI`
 (wrapper written into confirm, for projects running this file with their own defaults),
 `SCRUM_OFFLINE=1` (no fetch, production command or readyz), `SCRUM_BY` (exporter), `SCRUM_NOW`
-(fixed clock), `SCRUM_WAIT_MS` (lock wait, default 15 s).
+(fixed clock), `SCRUM_WAIT_MS` (lock wait, default 15 s), `SCRUM_TRINCO_VELHO_MS` (minimum age
+before recovering a confirmed dead owner, default 10 s).
 
 ```bash
 node --test .agentic/board/scrum.test.mjs
 ```
 
-Tests cover concurrency (negative control without lock), breaking a frozen process's lock,
+Tests cover concurrency (negative control without lock), a live writer paused after ownership
+validation and before rename, recovery guards, dead/uncertain owners, malformed hook arguments,
 throughput without duplicates, limits/fast trimming of months of state, import/export with
 and without config, production command and readyz against a local server, secrets, hook,
 Markdown, state shared from a worktree and sync-plan (both --versions formats, only changes,

@@ -1,6 +1,7 @@
 # Batch <id>
 
 Base: `<full SHA after preparation>`
+Review record: <existing coverage/budget pointer; carry forward pilot/lane/UI review, or none yet>
 
 ## Groups and owners
 

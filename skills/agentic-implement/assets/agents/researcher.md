@@ -17,4 +17,5 @@ commands with writing effects.
 
 Return the requested format and ceiling; without a ceiling, up to 40 lines, with sources and open questions.
 
-Finish with `status: done`, `status: blocked: <reason>` or `status: spec-conflict: <what>`.
+Use the current project's required completion format; otherwise finish with
+`status: done`, `status: blocked: <reason>` or `status: spec-conflict: <what>`.

@@ -23,11 +23,29 @@ According to Claude Code's memory documentation (read in 2026-10, version 2.1):
 
 | Layer | What | Target size | When read |
 |---|---|---|---|
-| 0 | Rules to follow: `CLAUDE.md`, `AGENTS.md`, project docs. This is not memory | unlimited | always |
-| 1 | `MEMORY.md`: what guides any session, plus one pointer per sub-index | ~6 KB, ~45 lines | at startup |
-| 2 | `index-<topic>.md`: one sub-index per topic | up to ~25 entries, ~3 KB | before working in that area |
-| 3 | One fact per file | 1 to 4 KB | on demand |
+| 0 | Applicable rules: `CLAUDE.md`, `AGENTS.md`, scoped project docs; not memory | concise entry point; detail by pointer | root rules, then only applicable scopes |
+| 1 | `MEMORY.md`: what guides any session, plus one pointer per sub-index | ~2 KB, ~25 lines | at startup |
+| 2 | `index-<topic>.md`: one sub-index per topic | up to ~20 entries, ~2 KB | before working in that area |
+| 3 | One fact per file | ~0.5 to 2 KB | on demand |
 | 4 | `history-index.md`: states that have closed | unlimited | on demand |
+
+## Admit only relevant context
+
+Read a topic sub-index only when the task touches that topic, then only the fact files needed
+for an unresolved decision. Do not preload all indexes, history or linked memories. Reuse a
+verified fact already in the conversation; another role or session is not a reason to reread it.
+
+Memory is evidence, not authority: current project rules, explicit user instructions and actual
+code win. A memory never grants permission, changes provider/model policy or revives revoked
+scope. Keep those policies at their authoritative source; memory may retain only the reason and
+pointer. Recheck facts when their scope, version, owner or expiry changes; mark uncertain/stale
+facts instead of presenting them as current. Never reuse a past test pass as current proof without
+matching state, command and relevant inputs.
+
+For a delegated handoff, pass a small task capsule: scope, allowed paths, closed decisions, next
+step, proof pointers and any exact blocker. Do not copy the whole memory index or conversation.
+Separate project/client memory by default; shared facts may cross that boundary only when they
+are useful, non-sensitive and explicitly intended to apply to both.
 
 ## Shape it by the questions the work repeats
 
@@ -100,7 +118,9 @@ The fact or rule, in one or two sentences.
 
 **Why:** the reason, or the case that showed it.
 
-**How to apply:** when and where this changes what you do.
+**How to apply:** the project/client scope and decision this changes.
+
+**Recheck:** the version, event or expiry that invalidates this fact.
 
 Related: [[another-memory]]
 ~~~
@@ -126,14 +146,14 @@ Related: [[another-memory]]
 - **A new memory** enters the topic sub-index, never directly into `MEMORY.md`.
 - **Move up to `MEMORY.md`** only if it guides any session (who you are, what the product is,
   where the work lives), or if forgetting your rule is costly (lost data, money, repeated
-  rejection) and it is not already in a rules file. One entry in, one out: a cap of ~30 lines.
+  rejection) and it is not already in a rules file. One entry in, one out: a cap of ~15 entries.
 - **Move down to the sub-index** when the rule moves into a project file (keep only the reason),
   or when nobody needs it without opening the topic.
 - **A `feedback` memory a machine can check** (an import, a banned API, a format) belongs in a
   lint, type or test in the repo, not in memory or `AGENTS.md` prose: see `agentic-code-review`'s
   `references/encode-corrections.md`. Once the check exists, keep only the reason, or delete it.
 - **Move down to `history-index.md`** when the state closes.
-- **Split a sub-index in two** at ~25 entries or ~3 KB.
+- **Split a sub-index in two** at ~20 entries or ~2 KB.
 - **Topic subfolders** only after ~500 files, and after testing that Claude reads them: the
   documentation shows a flat folder.
 
@@ -183,7 +203,9 @@ For the same memory on any PC:
 2. Copy `template/` (above), then in the new folder: `git init -b main`, `git add MEMORY.md README.md
    history-index.md .gitignore`, `git commit -m "memory: initial folder"`, `git remote add
    origin <private-url>` and `git push -u origin main`.
-3. In `~/.claude/settings.json` (or `%USERPROFILE%\.claude\settings.json`):
+3. Prefer the project's `.claude/settings.local.json` after trusting that project. Use
+   `~/.claude/settings.json` (or `%USERPROFILE%\.claude\settings.json`) only for explicitly shared
+   non-sensitive memory across projects:
 
    ~~~json
    { "autoMemoryDirectory": "~/claude-memory" }
@@ -209,5 +231,5 @@ A session on a PC without the setting keeps using the default folder and does no
 ## Maintenance
 
 Occasionally ask Claude to check the structure: `.md` files no index links, memories linked from
-two indexes, `[[…]]` links without files, and the size of `MEMORY.md`. If `MEMORY.md` exceeds ~6 KB,
+two indexes, `[[…]]` links without files, and the size of `MEMORY.md`. If `MEMORY.md` exceeds ~2 KB or ~25 lines,
 some memories should move down to a sub-index.

@@ -7,8 +7,7 @@ the system, and most wrong ones measured something else. Correctness proof still
 
 Domain detail stays where it lives and adds to these rules: test suites and CI in the
 `agentic-ci-audit` skill's measurement reference, agent analysis pipelines in
-`agentic-analysis-optimization`, saved proof with the rest of the task's proof (step 5 of
-`agentic-implement`).
+`agentic-analysis-optimization`, saved proof in `evidence.md`.
 
 ## Before running
 
@@ -89,8 +88,8 @@ the stop rule to meet it; report where it stands.
   side, range 32–35 ms after, bound by JSON parsing on one core”.
 - The verdict is **inconclusive** when a difference is claimed without a named limiter, when a side
   ran untuned, or when checks 4 or 7 could not be answered. Name the gap.
-- A commit or PR body carries one primary number; runs, range and limiter evidence go with the
-  saved proof.
+- A commit or PR body carries one primary number; runs, range and limiter evidence go where
+  `evidence.md` keeps proof.
 
 A reviewer treats a performance or score claim without run count, spread and a check that the work
 happened as unproven, not as false: `<agentic-code-review>/references/panel-and-rounds.md` §7.

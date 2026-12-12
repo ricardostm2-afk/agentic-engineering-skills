@@ -13,7 +13,9 @@ The fact or rule, in one or two sentences. One fact per file.
 
 **Why:** the reason, or the case that showed it. Without it, nobody knows when the rule stops applying.
 
-**How to apply:** when and where this changes what you do.
+**How to apply:** the project/client scope and decision this changes.
+
+**Recheck:** the version, event or expiry that invalidates this fact.
 
 **Seen:** optional; full dates of the sessions where this fact changed a decision (keep the last three).
 

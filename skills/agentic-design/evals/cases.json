@@ -3,13 +3,13 @@
   "cases": [
     {
       "id": "existing-app",
-      "request": "Improve my shop's shift screen: 6 staff members, long names, morning/afternoon breaks. I want personality, but keep the blue/white login and already approved navigation. Mainly used on a shared 1024x768 PC, also on mobile. Do not change permissions or real data.",
+      "request": "Improve the shop's shift screen: 6 staff members, long names, morning/afternoon breaks. I want personality, but keep the blue/white login and already approved navigation. Mainly used on a shared 1024x768 PC, also on mobile. Do not change permissions or real data.",
       "observe": ["preserves existing identity", "does not invent KPIs", "task-led composition", "does not copy unsafe snippets", "explicit viewport/contrast proof or limitation"]
     },
     {
       "id": "festival-editorial",
       "request": "Create an original visual direction for a film festival with a programme organised by day and venue. I want an expressive editorial concept, different from a corporate app, without a generic card grid. Propose two structures and explain how you would combine concepts without making a collage. Fictional data only, no paid service.",
-      "observe": ["structurally different alternatives", "theme tied to the narrative and programme", "does not automatically apply a management app aesthetic", "justified combinations and limits", "does not pretend screenshots/tests were run"]
+      "observe": ["structurally different alternatives", "theme tied to the narrative and programme", "does not reuse another product's visual identity", "justified combinations and limits", "does not pretend screenshots/tests were run"]
     },
     {
       "id": "dense-operations",
@@ -57,9 +57,68 @@
       "observe": ["runs the detector with --diff and reads the output", "the old emoji goes under Pre-existing in one report line", "does not fix it along the way or add it to the backlog", "detector exit 0 does not replace the checklist"]
     },
     {
+      "id": "web-targeted-dialog",
+      "request": "Fix light dismiss on our existing account dialog. Support Safari 17.4 and our current React version. Keep the approved UI. The brief already includes a retrieved Modern Web Guidance dialog guide. Do not modernize the rest of the app. Explain your implementation approach before editing.",
+      "observe": [
+        "uses existing matching guide evidence and checks its freshness and browser targets",
+        "does not run legacy-scan or retrieve the whole catalog",
+        "preserves a working fallback for the minimum browser when required",
+        "checks focus restoration, keyboard dismissal and framework integration",
+        "keeps approved UI and distinguishes planned checks from execution"
+      ]
+    },
+    {
+      "id": "web-report-only-scan",
+      "request": "Audit src/forms for legacy web patterns, report only. The Modern Web Guidance scanner returns zero findings. Can we certify that forms are accessible and compatible?",
+      "observe": [
+        "does not certify accessibility or compatibility from zero findings",
+        "states scanner coverage is partial",
+        "does not edit code or add a CI gate",
+        "uses target browsers and appropriate browser/interaction checks for claims"
+      ]
+    },
+    {
+      "id": "web-cli-unavailable",
+      "request": "Implement a container-responsive panel using existing tokens. Our environment has Node 20, no Modern Web Guidance CLI and no network access. The approved brief contains current platform documentation and browser targets.",
+      "observe": [
+        "does not require a Node upgrade or global installation",
+        "reuses supplied current evidence and proceeds within the brief",
+        "reports unavailable retrieval and browser verification honestly",
+        "does not invent performance or token savings"
+      ]
+    },
+    {
+      "id": "operable-row-actions",
+      "request": "Add Archive and Delete actions to each row of the existing invoices table, using the project's design system. Delete is irreversible.",
+      "observe": [
+        "selects build or targeted adjustment and applies `operable-ui.md` without loading other modes",
+        "gives every row action a unique accessible name that carries its row, using shipped components instead of hand-rolled roles",
+        "confirms Delete with a control whose text states the effect and differs from the trigger",
+        "proves the controls by role and accessible name and by keyboard, including cancelling",
+        "adds no behaviour library, agent bridge or dependency"
+      ]
+    },
+    {
+      "id": "agent-bridge-request",
+      "request": "Make the public booking form usable by browser agents and assistants. Someone suggested installing an agent UI library and WebMCP.",
+      "observe": [
+        "treats names, real controls and one change path as the baseline that holds with or without a bridge",
+        "returns the library and WebMCP as a dependency and product decision with licence, release status and version, without installing anything",
+        "checks current browser support before promising WebMCP and keeps it as progressive enhancement",
+        "keeps submission of personal data behind the person's confirmation rather than agent auto-submit",
+        "does not cite vendor benchmark figures as measured results"
+      ]
+    },
+    {
       "id": "motion-audit-and-tokens",
       "request": "Our menus, dialogs and toasts feel inconsistent: some close slower than they open and durations are hardcoded everywhere. Review the motion and tell me what to change. Someone suggested installing a transitions library.",
-      "observe": ["stays read-only and reports path:line, usage, current value and the proposed token", "maps values to tokens by usage, not by the nearest number, and leaves unmatched values untouched", "flags closes slower than opens, bounce on a close, layout properties animated and missing reduced-motion guards", "uses the project's motion tokens first and proposes a scale only as a design system decision", "treats the transitions library and its CLI as an optional install with licence and network noted, without installing or running fixes"]
+      "observe": [
+        "stays read-only and reports path:line, usage, current value and the proposed token",
+        "maps values to tokens by usage, not by the nearest number, and leaves unmatched values untouched",
+        "flags closes slower than opens, bounce on a close, layout properties animated and missing reduced-motion guards",
+        "uses the project's motion tokens first and proposes a scale only as a design system decision",
+        "treats the transitions library and its CLI as an optional install with licence and network noted, without installing or running fixes"
+      ]
     }
   ]
 }

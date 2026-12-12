@@ -8,6 +8,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, 
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { run as detect } from "./detect-slop.mjs";
 
 const HERE = import.meta.dirname;
 const SCRIPT = path.join(HERE, "detect-slop.mjs");
@@ -18,7 +19,20 @@ function run(args, cwd = HERE) {
   return { code: r.status, out: r.stdout, err: r.stderr, json };
 }
 
-const findings = (...files) => run(["--json", ...files]).json.findings.map((a) => `${a.line} ${a.rule}`).sort();
+// Rule tables need the real scanner and project resolution. The CLI, diff, status,
+// diagnostics and symlink tests still use separate processes. Keep cwd changes synchronous.
+function scan(files, cwd = HERE) {
+  const prior = process.cwd();
+  try {
+    process.chdir(cwd);
+    const { code, text } = detect(["--json", ...files]);
+    assert.ok(code === 0 || code === 1, text);
+    return JSON.parse(text);
+  } finally {
+    process.chdir(prior);
+  }
+}
+const findings = (...files) => scan(files).findings.map((a) => `${a.line} ${a.rule}`).sort();
 const lineWith = (file, text) => {
   const n = readFileSync(path.join(HERE, file), "utf8").split("\n").findIndex((l) => l.includes(text)) + 1;
   assert.ok(n > 0, `fixture ${file} no longer contains "${text}"`);
@@ -35,6 +49,7 @@ test("a clean screen (TSX and CSS) has 0 findings and exits 0 — comments, toke
   assert.equal(r.code, 0);
   assert.deepEqual(r.json.findings, []);
   assert.equal(r.json.summary.files, 3);
+  assert.deepEqual(scan(["fixtures/clean.tsx", "fixtures/clean.module.css", "fixtures/component.vue"]), r.json);
 });
 
 // -----------------------------------------------------------------------------
@@ -115,7 +130,7 @@ test("notices (literal colour, corners, repeated shadows, No data, motion and st
 // -----------------------------------------------------------------------------
 
 const forRule = (rule, ...files) => {
-  const r = run(["--json", ...files]).json.findings.filter((a) => a.rule === rule);
+  const r = scan(files).findings.filter((a) => a.rule === rule);
   return { locations: r.map((a) => `${a.file}:${a.line}`).sort(), severities: [...new Set(r.map((a) => a.severity))] };
 };
 const at = (...pairs) => pairs.map(([file, text]) => `${file}:${lineWith(file, text)}`).sort();
@@ -131,7 +146,7 @@ function linesForRule(rule, name, text) {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), "slop-rule-")));
   try {
     writeFileSync(path.join(dir, name), text);
-    return run(["--json", name], dir).json.findings.filter((a) => a.rule === rule).map((a) => a.line);
+    return scan([name], dir).findings.filter((a) => a.rule === rule).map((a) => a.line);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -638,4 +653,101 @@ test("English text patterns cover translated marketing phrases and meaningful ne
   assert.deepEqual(linesForRule("marketing-microcopy", "copy.tsx", source), marketing.map((_, i) => i + 1));
   const empty = ["No data", "No data available", "No data yet", "There is no data", "Nothing to display", "Nothing to show", "Nothing here", "Nothing here yet"];
   assert.deepEqual(linesForRule("no-data", "empty.tsx", [...empty, "No orders to send today"].map((s, i) => `export const A${i} = () => <p>${s}</p>;`).join("\n")), empty.map((_, i) => i + 1));
+});
+
+// -----------------------------------------------------------------------------
+// Phrases in the UI's own language: the detector's code is English only, so a project
+// declares extra empty-state and loading phrases in .agentic/ui.json.
+// -----------------------------------------------------------------------------
+
+// Run the detector in a temporary project, with `ui` as its .agentic/ui.json (undefined: none).
+function inProject(files, ui, args = ["."]) {
+  const dir = realpathSync(mkdtempSync(path.join(tmpdir(), "slop-phrases-")));
+  try {
+    for (const [name, text] of Object.entries(files)) writeFileSync(path.join(dir, name), text);
+    if (ui !== undefined) {
+      mkdirSync(path.join(dir, ".agentic"));
+      writeFileSync(path.join(dir, ".agentic", "ui.json"), typeof ui === "string" ? ui : JSON.stringify(ui));
+    }
+    return run(["--json", ...args], dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+const noDataLines = (r) => r.json.findings.filter((a) => a.rule === "no-data").map((a) => a.line);
+const motion = (r) => r.json.findings.filter((a) => a.rule === "continuous-motion").map((a) => `${a.file}:${a.line}`).sort();
+
+test("empty_state_phrases: «Sem dados» gives the same no-data finding as «No data» only when the project declares it", () => {
+  const page = [
+    "export const A = () => <p>No data</p>;",
+    "export const B = () => <p>Sem dados</p>;",
+    "export const C = () => <p>NENHUM DADO.</p>;",
+    "export const D = () => <p>Sem dados dispon\u00edveis</p>;",
+    "export const E = () => <p>Sem dados sobre as encomendas desta semana</p>;",
+    "export const F = () => <p>No orders to send today</p>;"
+  ].join("\n");
+  const without = inProject({ "page.tsx": page });
+  assert.equal(without.code, 0);
+  assert.deepEqual(noDataLines(without), [1], "without the declaration only the English phrase is recognised");
+  const phrases = ["sem dados", "Nenhum dado!", "sem dados disponiveis"];
+  const declared = inProject({ "page.tsx": page }, { empty_state_phrases: phrases });
+  assert.equal(declared.code, 0, "no-data stays a notice");
+  assert.equal(declared.json.summary.files, 1, ".agentic/ui.json holds the phrases: it is configuration, not UI text, and is not analysed");
+  assert.deepEqual(noDataLines(declared), [1, 2, 3, 4], "ignores case, accents and trailing punctuation; a longer sentence is not an empty state");
+  const [english, portuguese] = [declared.json.findings.find((a) => a.line === 1), declared.json.findings.find((a) => a.line === 2)];
+  assert.deepEqual([portuguese.rule, portuguese.severity, portuguese.suggestion], [english.rule, english.severity, english.suggestion]);
+  assert.equal(portuguese.message, "«Sem dados» alone");
+});
+
+test("empty_state_phrases: also in translation files", () => {
+  const dir = realpathSync(mkdtempSync(path.join(tmpdir(), "slop-phrases-")));
+  try {
+    mkdirSync(path.join(dir, "locales"));
+    mkdirSync(path.join(dir, ".agentic"));
+    writeFileSync(path.join(dir, "locales", "pt.json"), '{\n  "orders.empty": "Sem dados",\n  "orders.title": "Encomendas"\n}\n');
+    assert.deepEqual(noDataLines(run(["--json", "."], dir)), []);
+    writeFileSync(path.join(dir, ".agentic", "ui.json"), JSON.stringify({ empty_state_phrases: ["Sem dados"] }));
+    assert.deepEqual(noDataLines(run(["--json", "."], dir)), [2]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("loading_phrases: an infinite animation next to a declared wait word is a wait, not continuous motion", () => {
+  const files = {
+    "wait.tsx": [
+      'export const A = () => <div className="animate-ping">A carregar</div>;',
+      'export const B = () => <div className="animate-bounce">Welcome</div>;',
+      'export const C = () => <div className="animate-ping">Loading</div>;'
+    ].join("\n"),
+    "wait.css": ".esqueleto {\n  animation: shimmer 1s infinite;\n}\n.card {\n  animation: breathe 4s infinite;\n}\n"
+  };
+  const without = inProject(files);
+  assert.deepEqual(motion(without), ["wait.css:2", "wait.css:5", "wait.tsx:1", "wait.tsx:2"], "only the English wait words are known (line 3 says Loading)");
+  const declared = inProject(files, { loading_phrases: ["Carregar", "esqueleto"] });
+  assert.equal(declared.code, 0, "continuous-motion stays a notice");
+  assert.deepEqual(motion(declared), ["wait.css:5", "wait.tsx:2"], "the declared words exempt their own line and selector, nothing else");
+});
+
+test("empty_state_phrases and loading_phrases: an invalid declaration fails closed (exit 2) and names the file and key", () => {
+  const page = { "page.tsx": "export const A = () => <p>No data</p>;\n" };
+  for (const [ui, key] of [
+    [{ empty_state_phrases: "Sem dados" }, "empty_state_phrases"],
+    [{ empty_state_phrases: ["Sem dados", 3] }, "empty_state_phrases"],
+    [{ empty_state_phrases: ["Sem dados", " ."] }, "empty_state_phrases"],
+    [{ loading_phrases: "carregar" }, "loading_phrases"],
+    [{ loading_phrases: [""] }, "loading_phrases"],
+    [{ loading_phrases: [null] }, "loading_phrases"]
+  ]) {
+    const r = inProject(page, ui);
+    assert.equal(r.code, 2, JSON.stringify(ui));
+    assert.match(r.err, new RegExp(`ui\\.json.*${key}`), JSON.stringify(ui));
+  }
+  assert.equal(inProject(page, { empty_state_phrases: [], loading_phrases: [] }).code, 0, "empty lists are the same as no declaration");
+});
+
+test("help names the declarable phrases", () => {
+  const help = run(["--help"]);
+  assert.match(help.out, /empty_state_phrases/);
+  assert.match(help.out, /loading_phrases/);
 });

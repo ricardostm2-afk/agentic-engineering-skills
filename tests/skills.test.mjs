@@ -2,9 +2,8 @@
 // Plugin manifest validation alone cannot catch broken skill frontmatter.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -132,7 +131,7 @@ test("lesson writers share one docs/lessons.md line format, including type", () 
   assert.match(step7, /lesson in[^]*<agentic-code-review>\/references\/learning\.md/);
   for (const file of markdownIn("agentic-feature")) assert.deepEqual(readFileSync(file, "utf8").match(LESSON_LINE), null, path.relative(SKILLS, file) + " copies the format");
   const sites = {
-    project: format("agentic-project", "SKILL.md"),
+    project: format("agentic-project", "references", "phase-8.md"),
     learning: format("agentic-code-review", "references", "learning.md"),
     evaluation: format("agentic-code-review", "assets", "eval-case.template.md"),
   };
@@ -159,26 +158,31 @@ test("agentic-feature calls agentic-code-review in step 6; project points to it"
   assert.match(step6, /read\/follow its \x60SKILL\.md\x60/);
   assert.match(read("agentic-feature", "references", "review-and-delivery.md"), /<agentic-code-review>\/references\/panel-and-rounds\.md/);
   assert.match(read("agentic-project", "references", "skills-map.md"), /^\| Code review.*\x60agentic-code-review\x60/m);
-  assert.match(read("agentic-project", "assets", "AGENTS.template.md"), /\x60agentic-code-review\x60 \(read \x60REVIEW\.md\x60\)/);
+  assert.match(read("agentic-project", "assets", "AGENTS.template.md"), /review uses \x60agentic-code-review\x60/);
+  assert.match(read("agentic-project", "assets", "AGENTS.template.md"), /Add REVIEW\.md only if it exists/);
 });
 
 const DESIGN_ONLY = /Recognizable by|slop-ok-block|\bB1–B2\d\b/;
 export function designCopies(files) {
   return files.flatMap((file) => readFileSync(file, "utf8").split("\n").flatMap((line, i) => DESIGN_ONLY.test(line) ? [path.relative(SKILLS, file) + ":" + (i + 1)] : []));
 }
-test("agentic-feature calls agentic-design in steps 2, 3, 5 and 6 without copying UI rules", () => {
+test("agentic-feature routes UI decisions and sends only selected writer/review capsules", () => {
   assert.match(featureStep(2), /<agentic-design>\/references\/ui-questions\.md/);
-  assert.match(featureStep(3), /sibling \x60agentic-design\x60, “variants” mode/);
+  assert.match(featureStep(3), /sibling \x60agentic-design\x60/);
+  assert.match(featureStep(3), /settled correction → targeted adjustment; approved direction/);
+  assert.match(featureStep(0), /references\/targeted-adjustment\.md/);
   assert.match(featureStep(3), /<agentic-design>\/SKILL\.md/);
-  assert.match(featureStep(5), /\x60agentic-design\x60, “build” mode/);
-  assert.match(featureStep(6), /“review” mode/);
-  assert.match(read("agentic-feature", "assets", "agent-brief.template.md"), /node <agentic-design>\/scripts\/detect-slop\.mjs --diff/);
-  assert.ok(!existsSync(path.join(SKILLS, "agentic-feature", "scripts")), "detector belongs only to agentic-design");
+  assert.match(featureStep(5), /exact build\/targeted capsule/);
+  assert.match(featureStep(6), /references\/review-mode\.md/);
+  const brief = read("agentic-feature", "assets", "agent-brief.template.md");
+  assert.match(brief, /references\/build-mode\.md/);
+  assert.match(brief, /node <agentic-design>\/scripts\/detect-slop\.mjs --diff/);
+  assert.ok(!existsSync(path.join(SKILLS, "agentic-feature", "scripts")), "detector belongs only to design");
   assert.deepEqual(designCopies(markdownIn("agentic-feature")), []);
-  assert.ok(designCopies(markdownIn("agentic-design")).length > 0, "control: design markers absent from source");
+  assert.ok(designCopies(markdownIn("agentic-design")).length > 0);
 });
 
-// Public cards have fixed declarations; the private generator is not shipped.
+// Resume cards have fixed declarations; their generator validates source integrity.
 const WITH_CARD = ["agentic-feature/SKILL.md", "agentic-fix/SKILL.md"];
 const hasCard = (file) => WITH_CARD.includes(path.relative(SKILLS, file).split(path.sep).join("/"));
 export function linesOutsideCard(text, withCard = false) {
@@ -199,31 +203,30 @@ function featureStep(n) {
   const feature = read("agentic-feature", "SKILL.md");
   return feature.slice(feature.indexOf("## Step " + n), feature.indexOf(n === 7 ? "\n## " : "## Step " + (n + 1), feature.indexOf("## Step " + n) + 1));
 }
-test("agentic-feature: at most 300 lines outside the generated card", () => {
-  const outside = (text) => linesOutsideCard(text, true).length - (text.endsWith("\n") ? 1 : 0);
-  const count = outside(read("agentic-feature", "SKILL.md"));
-  assert.ok(count <= 300, count + " lines outside card");
-  assert.equal(outside("a\n\n<!-- card:start -->\nx\n<!-- card:end -->\n\nb\n"), 3, "card and following blank line do not count");
-  assert.throws(() => linesOutsideCard("a\n<!-- card:start -->\nx\n", true), /card lacks/);
+test("agentic-feature: entrypoint has at most 300 lines, counting all instructions", () => {
+  const text = read("agentic-feature", "SKILL.md");
+  const count = text.trimEnd().split("\n").length;
+  assert.ok(count <= 300, count + " lines");
 });
-test("agentic-feature: grill and variants stop; only Complete waits for proceed, Standard gets a notice", () => {
-  const table = read("agentic-feature", "SKILL.md").split("\n").filter((line) => /^\| [0-7] \|/.test(line));
-  assert.equal(table.length, 8, "steps 0 to 7");
-  assert.match(table[2], /checkpoint 1/);
-  assert.match(table[3], /checkpoint 2/);
-  assert.match(table[4], /Complete.*“proceed”.*Standard.*notice/);
-  for (const i of [0, 1, 5, 6]) assert.doesNotMatch(table[i], /checkpoint|“proceed”/, "no stop at step " + i);
-  assert.match(featureStep(4), /\*\*Complete: gate\.\*\*/);
-  assert.match(featureStep(4), /\*\*Standard: notice\.\*\*[^]*spec path[^]*stop/);
+test("agentic-feature checkpoints resolve only outstanding material decisions or authorization", () => {
+  assert.match(featureStep(2), /Checkpoint 1[^]*unresolved answer[^]*empty\s+frontier continues without an interview/);
+  assert.match(featureStep(3), /Checkpoint 2[^]*human\/delegated choice/);
+  assert.match(featureStep(4), /Complete gate[^]*authorization covering it is missing/);
+  assert.match(featureStep(4), /Standard notice[^]*then proceed/);
+  assert.match(featureStep(4), /Plan only[^]*deliver and stop/);
+  assert.match(featureStep(4), /Existing approval\/delegation counts/);
+  const spec = read("agentic-feature", "references", "spec-kit.md");
+  assert.match(spec, /Reuse authorization already given/);
+  assert.match(spec, /does not require an installation question or block work/);
 });
 
 const MODEL_TABLE = /Sonnet|Opus|Haiku|gpt-\d|model_reasoning_effort|effort (xhigh|max|medium)/i;
 export function modelsOutside(files) {
-  return files.flatMap((file) => linesOutsideCard(readFileSync(file, "utf8"), hasCard(file)).filter(([line]) => MODEL_TABLE.test(line)).map(([, n]) => path.relative(SKILLS, file) + ":" + n));
+  return files.flatMap((file) => readFileSync(file, "utf8").split("\n").map((line, i) => [line, i + 1]).filter(([line]) => MODEL_TABLE.test(line)).map(([, n]) => path.relative(SKILLS, file) + ":" + n));
 }
 test("agentic-feature points to choosing-the-agent.md §1–§4 without its own model table", () => {
-  assert.match(featureStep(5), /<agentic-implement>\/references\/choosing-the-agent\.md\x60 §1–§3/);
-  assert.match(featureStep(5), /§4[^]*Claude subagent[^]*Codex job[^]*launcher[^]*\x60codex exec\x60/);
+  assert.match(featureStep(5), /<agentic-implement>\/references\/choosing-the-agent\.md\x60 §1–§4/);
+  assert.match(read("agentic-feature", "references", "implementation.md"), /Claude subagent[^]*Codex job[^]*launcher[^]*codex exec/);
   assert.deepEqual(modelsOutside(markdownIn("agentic-feature")), []);
   assert.ok(modelsOutside([path.join(SKILLS, "agentic-implement", "references", "choosing-the-agent.md")]).length > 0, "control: source lacks model table");
 });
@@ -239,8 +242,8 @@ test("agentic-implement step 7 requires a human order for push, deploy and produ
   const step7 = section(read("agentic-implement", "SKILL.md"), "## 7. ");
   assert.doesNotMatch(step7, /[Nn]ever push\b/);
   assert.match(step7, /Push, deploy or production access only when the brief's \x60human order:\x60 line requests it, and only for that task/);
-  assert.match(step7, /same rule for a Claude subagent and a Codex job/);
-  assert.match(step7, /job launcher records the order[^]*only that block's order counts/);
+  assert.match(step7, /Same rule for Claude and Codex/);
+  assert.match(step7, /launcher supplies the order in a dedicated block[^]*only that block's order counts/);
   const brief = read("agentic-feature", "assets", "agent-brief.template.md");
   assert.match(brief, /^human order: </m);
   assert.match(brief, /Its process, limits and delivery apply/);
@@ -248,13 +251,14 @@ test("agentic-implement step 7 requires a human order for push, deploy and produ
   const fix = read("agentic-fix", "assets", "fix-brief.template.md");
   assert.match(fix, /^human order: \{\{/m);
   assert.match(fix, /Without an order, commits stay on the branch[^]*push, deploy and production belong to the orchestrator/);
-  assert.match(read("agentic-fix", "SKILL.md"), /sensitive zone \(yes or no\), human order/);
+  assert.match(read("agentic-fix", "SKILL.md"), /sensitive zone, actual\s+human order/);
   assert.match(step7, /[Nn]ever \x60--no-verify\x60/);
   assert.match(step7, /never rewrite history \([^)]*rebase[^)]*amend[^)]*force-push[^)]*\)/);
   assert.match(step7, /orchestrator[^.]*integrates|integrates[^.]*orchestrator/);
-  const push = read("agentic-project", "assets", "AGENTS.template.md").split("\n").filter((line) => /\bpush/.test(line) && /at the end/.test(line));
-  assert.equal(push.length, 1);
-  assert.match(push[0], /orchestrator/);
+  const rules = read("agentic-project", "assets", "AGENTS.template.md");
+  assert.match(rules, /authorization for production deployment/);
+  assert.match(rules, /carry existing authorization forward/);
+  assert.match(rules, /preserve checks and\s+other people's work/);
 });
 test("agentic-implement owns timeout and child-process rules; feature delivery points there", () => {
   const tests = read("agentic-implement", "references", "tests.md").replace(/\s+/g, " ");
@@ -314,11 +318,13 @@ test("agentic-implement: preferences.md contains Code and Product text only, wit
   assert.deepEqual(text.split("\n").filter((line) => line.startsWith("## ")), ["## Code", "## Product text"]);
   assert.match(text, /\x60<agentic-design>\x60 is the sibling skill/);
 });
-test("agentic-feature: trivial-change research is a 1–2-minute check", () => {
+test("agentic-feature: research needs a material gap and reuses valid local evidence", () => {
   const when = section(read("agentic-feature", "references", "current-research.md"), "## When, limits and location");
-  assert.match(when, /Trivial Standard change[^]*1–2-minute check/);
-  assert.match(featureStep(1), /trivial changes get one Reading line, no \x60research-notes\.md\x60/);
-  assert.match(read("agentic-feature", "references", "review-and-delivery.md"), /trivial\s+Reading line/);
+  assert.match(when, /Before searching, name the unresolved question/);
+  assert.match(when, /local evidence settles it/);
+  assert.match(when, /Do not create empty research files/);
+  assert.match(when, /relevant dependencies\/configuration\/environment/);
+  assert.match(when, /Research only the gap/);
 });
 test("agentic-implement step 6 points to preferences, project design system and AGENTS.md", () => {
   const step6 = read("agentic-implement", "SKILL.md").split("## 6. ")[1].split("\n## ")[0];
@@ -334,17 +340,18 @@ test("agentic-code-review standards lens uses agentic-implement preferences.md",
   assert.match(brief.split("-->")[0], /<agentic-implement>/);
 });
 
-test("agentic-architecture: six steps with completion criteria, measured proof, one-question grill and feature execution", () => {
-  const steps = read("agentic-architecture", "SKILL.md").split(/^## (?=\d\. )/m).slice(1).map((p) => p.split("\n## ")[0]);
-  assert.deepEqual(steps.map((p) => p.slice(0, 2)), ["1.", "2.", "3.", "4.", "5.", "6."]);
-  for (const step of steps) assert.match(step, /\nDone when /);
-  const [, proof, report, , grill, execution] = steps;
-  for (const marker of [/git log/, /\x60file:line\x60/, /\*\*deletion test\*\*/, /never estimated/]) assert.match(proof, marker);
-  assert.match(report, /\x60references\/report\.md\x60[^]*Artifact tool/);
-  assert.match(grill, /\x60references\/grill\.md\x60: one question at a time/);
-  assert.match(grill, /\x60references\/design-it-twice\.md\x60/);
-  assert.match(execution, /<agentic-feature>\/SKILL\.md/);
-  assert.match(read("agentic-architecture", "references", "grill.md"), /^## One question at a time$/m);
+test("agentic-architecture: assessment stops with evidence; design and execution remain scoped", () => {
+  const text = read("agentic-architecture", "SKILL.md");
+  assert.match(text, /Evidence, priorities and limits are delivered after step 3/);
+  assert.match(text, /\*\*Assess stops here\*\*/);
+  const proof = section(text, "## 2. ");
+  for (const marker of [/references\/assessment\.md/, /\x60file:line\x60/, /deletion test/, /counterfactual reasoning/, /\*\*unmeasured\*\*, never zero/]) assert.match(proof, marker);
+  const design = section(text, "## 5. ");
+  assert.match(design, /only for material unresolved questions/);
+  assert.match(design, /references\/design-it-twice\.md/);
+  assert.match(design, /do not re-approve an agreed design/);
+  assert.match(section(text, "## 6. "), /Route\/spec\/lanes\/review belong to \x60agentic-feature\x60/);
+  assert.match(read("agentic-architecture", "references", "grill.md"), /one dependent question at a time/i);
 });
 test("agentic-architecture: vocabulary defines the method's terms and principles", () => {
   const vocabulary = read("agentic-architecture", "references", "vocabulary.md");
@@ -379,26 +386,24 @@ test("codebaseDesignWithoutPointer catches a missing adjacent pointer (control)"
   assert.deepEqual(codebaseDesignWithoutPointer("Use " + VOCABULARY + "; codebase-design is an alternative."), []);
   assert.equal(codebaseDesignWithoutPointer("| a | codebase-design |\n| b | " + VOCABULARY + " |").length, 1);
 });
-test("agentic-architecture: frequency and co-change have commands; history window is always declared", () => {
-  const step2 = read("agentic-architecture", "SKILL.md").split("## 2. ")[1].split("\n## ")[0];
-  assert.ok(step2.includes("git log --since=<date> --format=%H -- <candidate files> | wc -l"));
-  assert.ok(step2.includes("git log --since=<date> --full-diff --name-only --format= -- <candidate files> | grep . | sort | uniq -c | sort -rn"));
-  assert.match(step2, /history window[^]*declare it[^]*even when the human gave a direction/);
+test("agentic-architecture: conditional history evidence has exact commands and declared bounds", () => {
+  const measurements = read("agentic-architecture", "references", "assessment.md");
+  assert.ok(measurements.includes("git log --since=<date> --format=%H -- <candidate files> | wc -l"));
+  assert.ok(measurements.includes("git log --since=<date> --full-diff --name-only --format= -- <candidate files> | rg . | sort | uniq -c | sort -rn"));
+  assert.match(measurements, /Use one declared window/);
+  assert.match(measurements, /same window for comparisons/);
+  assert.match(measurements, /Without history[^]*Never invent change frequency/);
+  assert.match(measurements, /not the sum of per-file counts/);
+  assert.match(section(read("agentic-architecture", "SKILL.md"), "## 2. "), /For history-based discovery[^]*references\/assessment\.md/);
 });
-test("agentic-architecture: report follows design rules and its HTML blocks pass the detector", (t) => {
+test("agentic-architecture: actual HTML retains visual QA while text needs no UI tooling", () => {
   const report = read("agentic-architecture", "references", "report.md");
-  const style = report.split("## Style")[1].split("\n## ")[0];
-  assert.match(style, /<agentic-design>\/references\/ui-without-slop\.md/);
-  assert.match(style, /node <agentic-design>\/scripts\/detect-slop\.mjs <report file>/);
-  assert.doesNotMatch(report, /\buppercase\b|tracking-wid|linear-gradient|bg-gradient|border-l-\d/);
-  const blocks = [...report.matchAll(/```html\n([^]*?)```/g)].map((m) => m[1]);
-  assert.ok(blocks.length >= 2, "skeleton and Mermaid example");
-  const folder = mkdtempSync(path.join(tmpdir(), "report-"));
-  t.after(() => rmSync(folder, { recursive: true, force: true }));
-  blocks.forEach((block, i) => writeFileSync(path.join(folder, "block-" + i + ".html"), block));
-  const result = spawnSync(process.execPath, [path.join(SKILLS, "agentic-design", "scripts", "detect-slop.mjs"), folder], { encoding: "utf8" });
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, new RegExp(blocks.length + " file\\(s\\) analysed: 0 blocker\\(s\\), 0 notice\\(s\\)"));
+  assert.match(report, /## Optional HTML page/);
+  assert.match(report, /<agentic-design>\/references\/review-mode\.md/);
+  assert.match(report, /node <agentic-design>\/scripts\/detect-slop\.mjs <report file>/);
+  assert.match(report, /375 and 1366 px/);
+  assert.match(report, /detector success alone is not visual evidence/);
+  assert.match(report, /None of these page-specific tools is required for a text\/diagram assessment/);
 });
 
 // Rule guards pin each rule's home and search for literal copies elsewhere.
@@ -421,8 +426,8 @@ test("markersOutside ignores only the first declared generated card", () => {
   assert.deepEqual(markersInText(pattern, text, false), [1, 4, 7]);
   const twoCards = [text, "<!-- card:start — another -->", "Steps not enumerable? (second card)", "<!-- card:end -->"].join("\n");
   assert.deepEqual(markersInText(pattern, twoCards, true), [1, 7, 9]);
-  const source = "agentic-implement/references/choosing-the-agent.md";
-  for (const skill of ["agentic-fix", "agentic-feature"]) assert.match(read(skill, "SKILL.md"), pattern);
+  const source = "agentic-implement/references/task-routing.md";
+  for (const skill of ["agentic-fix", "agentic-feature"]) assert.doesNotMatch(read(skill, "SKILL.md"), pattern, "the policy decision tree is not duplicated in a resume card");
   assert.deepEqual(markersOutside(pattern, source), []);
   assert.ok(markersOutside(pattern, "").length > 0, "control: marker absent from source");
 });
@@ -447,34 +452,29 @@ test("only declared SKILL.md files contain a card, exactly one each", () => {
 });
 
 const section = (text, heading) => text.split(heading)[1].split("\n## ")[0].replace(/\s+/g, " ");
-test("agentic-implement: level measures open brief decisions; four ordered questions; decided work is not complex", () => {
-  const source = "agentic-implement/references/choosing-the-agent.md";
-  const level = section(read("agentic-implement", "references", "choosing-the-agent.md"), "## 1. ");
-  assert.match(level, /Level measures what the agent still needs to decide or discover that the brief does not say/);
-  assert.match(level, /Before calling a task complex, close what you can/);
-  const positions = ["Unknown cause?", "Design that only shows in the code?", "Steps not enumerable?", "Already failed?"].map((question) => level.indexOf("**" + question + "**"));
-  assert.ok(positions.every((i, k) => i >= 0 && (k === 0 || i > positions[k - 1])));
-  assert.match(level, /stop at the first that leads to \*\*complex\*\*/);
-  assert.match(level, /Passed all four: \*\*well-defined\*\*\. New design, delicate logic[^.]*do not make the task complex when the brief has already decided them/);
-  assert.match(level, /fixing an Important the orchestrator reproduced and wrote a rule for/);
-  assert.match(level, /The human may force the level/);
-  assert.match(level, /sensitive zone \(tenant, session, billing, personal data\) does not raise the level[^.]*affects the review level/);
-  assert.doesNotMatch(level, /Always-high paths|risk-levels/);
-  assert.doesNotMatch(level, /\*\*New design\?\*\*|\*\*Delicate logic\?\*\*|\*\*Multiple areas\?\*\*/);
-  const labels = ["unknown cause", "design that only shows in the code", "steps not enumerable", "already failed"];
-  assert.ok(level.includes("level: well-defined — decisions closed: <which>"));
-  assert.match(level, /level: complex — <label>: <detail>[^]*using one of the four questions as the label, lowercase without “\?”/);
-  for (const label of labels) assert.ok(level.includes("\x60" + label + "\x60"));
-  assert.ok(level.includes("level: <level> — forced by the human: <their words>"));
-  assert.match(level, /launch guard reads it/);
-  assert.match(level, /level: complex — unknown cause: [^\x60]+/);
+test("agentic-implement: route capsule owns short criteria and the four ordered complexity questions", () => {
+  const source = "agentic-implement/references/task-routing.md";
+  const routing = read("agentic-implement", "references", "task-routing.md").replace(/\s+/g, " ");
+  assert.match(routing, /Level measures what remains to decide\/discover, not review risk/);
+  assert.match(routing, /Before calling a task complex, close what you can/);
+  const questions = ["Unknown cause?", "Design that only shows in the code?", "Steps not enumerable?", "Already failed?"];
+  const positions = questions.map((q) => routing.indexOf("**" + q + "**"));
+  assert.ok(positions.every((n, i) => n >= 0 && (i === 0 || n > positions[i - 1])));
+  assert.match(routing, /stop at the first that leads to \*\*complex\*\*/);
+  assert.match(routing, /Passed all four: \*\*well-defined\*\*/);
+  assert.match(routing, /New design, delicate logic and multiple areas are not complex when the brief already decides them/);
+  assert.match(routing, /sensitive zone affects \*\*review risk\*\*, not this level/);
+  assert.match(routing, /The human may force the level/);
+  const labels = questions.map((q) => q.slice(0, -1).toLowerCase());
   for (const template of [["agentic-fix", "assets", "fix-brief.template.md"], ["agentic-feature", "assets", "agent-brief.template.md"]]) {
     const line = read(...template).split("\n").find((l) => l.startsWith("level: "));
-    assert.ok(line, template.join("/") + ": missing level line");
-    for (const form of ["well-defined — decisions closed: <which>", "complex — <" + labels.join("|") + ">: <detail>", "<level> — forced by the human: <their words>"]) assert.ok(line.includes(form), "missing level form: " + form);
+    assert.ok(line, template.join("/"));
+    for (const form of ["well-defined — decisions closed: <which>", "complex — <" + labels.join("|") + ">: <detail>", "<level> — forced by the human: <their words>"]) {
+      assert.ok(line.includes(form), form);
+      assert.ok(routing.includes(form), "routing lacks " + form);
+    }
   }
   assert.deepEqual(markersOutside(/Unknown cause\?|Design that only shows in the code\?|Steps not enumerable\?/, source), []);
-  assert.ok(markersOutside(/Steps not enumerable\?/, "").length > 0);
 });
 test("agentic-implement: agent stays with orchestrator's provider; headroom does not switch it", () => {
   const source = "agentic-implement/references/choosing-the-agent.md";
@@ -485,17 +485,20 @@ test("agentic-implement: agent stays with orchestrator's provider; headroom does
   assert.match(section(read("agentic-code-review", "references", "panel-and-rounds.md"), "## §3 "), /Provider is the orchestrator's; use the other only on explicit human request \(\x60<agentic-implement>\/references\/choosing-the-agent\.md\x60 §3\)/);
   assert.deepEqual(markersOutside(/The other is involved only on an explicit human request/, source), []);
 });
-test("agentic-implement: orchestrator handles short tasks without brief; fix and feature point to §1", () => {
-  const source = "agentic-implement/references/choosing-the-agent.md";
-  const level = section(read("agentic-implement", "references", "choosing-the-agent.md"), "## 1. ");
-  assert.match(level, /\*\*short\*\* when it fits one lane, with 1 code file and its test, up to ~50 changed lines/);
-  assert.match(level, /outside sensitive zones[^]*and outside hooks, CI and installers/);
-  assert.match(level, /orchestrator handles short tasks with \x60agentic-implement\x60, without a brief or agent/);
-  assert.match(level, /writer does not review/);
-  assert.ok(level.includes("level: short — <why>"));
-  assert.match(section(read("agentic-fix", "SKILL.md"), "## Step 2"), /§1[^]*<agentic-implement>\/references\/choosing-the-agent\.md[^]*\*\*short\*\*[^]*no brief or agent/);
-  assert.match(featureStep(5), /choosing-the-agent\.md\x60 §1–§3[^]*short lanes \(§1\)[^]*without brief/);
-  assert.deepEqual(markersOutside(/1 code file and its test/, source), []);
+test("short execution reads routing criteria without preloading launch/model policy", () => {
+  const source = "agentic-implement/references/task-routing.md";
+  const route = read("agentic-implement", "references", "task-routing.md").replace(/\s+/g, " ");
+  assert.match(route, /one coherent line of work[^]*~6 files and ~300 changed lines/);
+  assert.match(route, /sensitive zones, hooks, CI and installers keep their lenses/);
+  assert.match(route, /orchestrator handles short tasks with \x60agentic-implement\x60, without a brief or agent/);
+  assert.match(route, /do not load model\/launch policy/);
+  assert.match(route, /writer does not review when an independent lens is required/);
+  assert.match(route, /before dependent work/);
+  assert.match(section(read("agentic-fix", "SKILL.md"), "## Step 2"), /task-routing\.md[^]*no brief or agent/);
+  assert.match(featureStep(0), /task-routing\.md/);
+  assert.match(featureStep(5), /Execute short tasks directly/);
+  assert.deepEqual(markersOutside(/~6 files and ~300 changed lines/, source), []);
+  assert.ok(Buffer.byteLength(read("agentic-implement", "references", "task-routing.md")) <= 3000);
 });
 test("agentic-design: corrections capture before/after; full matrix only for new screens or redesigns", () => {
   const source = "agentic-design/references/proof.md";
@@ -505,7 +508,7 @@ test("agentic-design: corrections capture before/after; full matrix only for new
   assert.match(capture, /full matrix \(states, resolutions, themes, keyboard\) is only for a new screen or a redesign/);
   assert.match(capture, /\*\*The full matrix\.\*\* Capture populated/);
   assert.match(capture, /rest of §2 also applies to screenshots for a correction/);
-  const step3 = section(read("agentic-fix", "SKILL.md"), "## Step 3");
+  const step3 = section(read("agentic-fix", "references", "writer-steps.md"), "## Step 3");
   assert.match(step3, /visual defect[^]*<agentic-design>\/references\/proof\.md\x60 §2/);
   assert.doesNotMatch(step3, /resolu|\btheme|matrix|empty/i);
   assert.deepEqual(markersOutside(/full matrix/i, source), []);
@@ -513,8 +516,12 @@ test("agentic-design: corrections capture before/after; full matrix only for new
 });
 test("agentic-code-review: reviewer acceptance-test rule lives in panel §3; other sites point there", () => {
   const lenses = section(read("agentic-code-review", "references", "panel-and-rounds.md"), "## §3 ");
-  assert.match(lenses, /Complete[^.]*reviewer writes and runs an acceptance test outside the repo from intent/);
-  assert.match(lenses, /Standard[^.]*describes it/);
+  assert.match(lenses, /derive the criterion from intent before reading author tests/);
+  assert.match(lenses, /Complete[^.]*independent acceptance evidence/);
+  assert.match(lenses, /same reviewer writes and runs it in authorized/);
+  assert.match(lenses, /outside the review worktree, against the exact reviewed code/);
+  assert.match(lenses, /Production remains read-only/);
+  assert.match(lenses, /Standard[^.]*describes the check/);
   assert.match(lenses, /Quick[^.]*has none/);
   const pointer = /panel-and-rounds\.md\x60? §3/;
   const old = /describes or delivers|[Dd]escribe at least one acceptance test|add at least one acceptance test|confirms or adds|delivered outside the repo/;
@@ -544,12 +551,14 @@ test("agentic-code-review: reviewer acceptance-test rule lives in panel §3; oth
 test("agentic-code-review: Standard lenses share one reviewer; risk table and SKILL.md point to panel §3", () => {
   const source = "agentic-code-review/references/panel-and-rounds.md";
   const lenses = section(read("agentic-code-review", "references", "panel-and-rounds.md"), "## §3 ");
-  assert.match(lenses, /\*\*Standard\*\* groups its lenses \(correctness, spec, standards, or \x60REVIEW\.md\x60's choices\) in one fresh-context reviewer with one brief/);
-  assert.match(lenses, /\*\*Complete\*\* splits its four lenses between two reviewers, correctness with security and spec with standards, and adds a separate verifier only when the consolidated report has an Important/);
+  assert.match(lenses, /\*\*Standard\*\* groups its required lenses in one fresh-context reviewer/);
+  assert.match(lenses, /\*\*Complete\*\* uses two: correctness with security, and spec with standards/);
+  assert.match(lenses, /Assign each question to one owner/);
+  assert.match(lenses, /Confirmation uses §6; an Important does not by itself justify a third reviewer/);
   const standard = read("agentic-code-review", "references", "risk-levels.md").split("\n").find((line) => line.startsWith("| Standard |"));
   assert.match(standard, /one reviewer \(\x60panel-and-rounds\.md\x60 §3\)/);
-  assert.match(read("agentic-code-review", "SKILL.md").replace(/\s+/g, " "), /lenses[^]*\x60references\/panel-and-rounds\.md\x60 §3[^]*level/);
-  assert.deepEqual(markersOutside(/groups its lenses \(correctness, spec, standards/, source), []);
+  assert.match(read("agentic-code-review", "SKILL.md").replace(/\s+/g, " "), /\x60references\/panel-and-rounds\.md\x60 §2–§4[^]*lens allocation/);
+  assert.deepEqual(markersOutside(/groups its required lenses in one fresh-context reviewer/, source), []);
 });
 test("agentic-code-review: coverage numbers are neither a gate nor findings, only in panel §3", () => {
   const source = "agentic-code-review/references/panel-and-rounds.md";
@@ -589,7 +598,7 @@ test("one How to undo field, in the integration commit; agentic-fix points to pa
   const base = allMarkdown().filter((file) => /^agentic-(feature|fix|implement|code-review|design|project|architecture)\//.test(path.relative(SKILLS, file)));
   assert.deepEqual(base.filter((file) => /How to revert|\bRevert:/.test(readFileSync(file, "utf8"))).map((file) => path.relative(SKILLS, file)), []);
   const fix = read("agentic-fix", "SKILL.md");
-  assert.doesNotMatch(section(fix, "## Step 5"), /\x60Risk:\x60/);
+  assert.doesNotMatch(section(read("agentic-fix", "references", "writer-steps.md"), "## Step 5"), /\x60Risk:\x60/);
   assert.match(section(fix, "## Step 7"), /\x60How to undo:\x60[^]*panel-and-rounds\.md\x60 §10/);
   assert.match(section(read("agentic-code-review", "references", "panel-and-rounds.md"), "## §10 "), /other names\/locations, those apply/);
 });
@@ -628,7 +637,7 @@ test("agentic-project: board README owns CLI source and selection; feature point
 });
 test("agentic-feature: first Board command runs with both scrum.sh and scrum.mjs", () => {
   const board = section(read("agentic-feature", "SKILL.md"), "## Board");
-  const match = /(?:session:|run) \x60([^\x60]*<cli>[^\x60]*)\x60/.exec(board);
+  const match = /(?:session:|run|[Ff]irst use:) \x60([^\x60]*<cli>[^\x60]*)\x60/.exec(board);
   assert.ok(match, "Board lacks a command with <cli>");
   for (const name of ["scrum.sh", "scrum.mjs"]) {
     const cli = path.join(SKILLS, "agentic-project", "assets", "board", name);
@@ -638,15 +647,16 @@ test("agentic-feature: first Board command runs with both scrum.sh and scrum.mjs
     assert.match(result.stdout, /development board/);
   }
 });
-test("agentic-design takes precedence (§1); description separates visuals from behavior and correctness", () => {
-  const precedence = section(read("agentic-design", "SKILL.md"), "## 1. Precedence");
-  assert.match(precedence, /\*\*Other UI skills\.\*\*[^]*do not replace this/);
-  assert.match(precedence, /only for a technique this skill does not cover/);
+test("agentic-design shared rules preserve precedence; description separates visuals from behavior and correctness", () => {
+  const precedence = section(read("agentic-design", "references", "mode-rules.md"), "## Precedence and scope");
+  assert.match(precedence, /owner's explicit request/);
+  assert.match(precedence, /scoped exceptions/);
+  assert.match(precedence, /Other installed UI skills may supply a missing technique, not replace this method/);
   const description = readFrontmatter(read("agentic-design", "SKILL.md")).fields.description;
   assert.match(description, /project design system/);
   assert.match(description, /agentic-feature/);
   assert.match(description, /agentic-code-review/);
-  assert.deepEqual(markersOutside(/\*\*Other UI skills\.\*\*/, "agentic-design/SKILL.md"), []);
+  assert.deepEqual(markersOutside(/Other installed UI skills may supply a missing technique/, "agentic-design/references/mode-rules.md"), []);
 });
 test("suite audits and slow CI enter through agentic-ci-audit without activating maintenance", () => {
   const modes = section(read("agentic-code-review", "SKILL.md"), "## Two modes");
@@ -654,7 +664,7 @@ test("suite audits and slow CI enter through agentic-ci-audit without activating
   assert.doesNotMatch(modes, /finished flags, flaky tests, slow CI/);
   assert.doesNotMatch(when, /“see why CI is slow”/);
   for (const text of [modes, when]) assert.match(text, /agentic-ci-audit/);
-  assert.match(modes, /Only on an explicit human request in this conversation/);
+  assert.match(modes, /[Oo]nly on an explicit human request in this conversation/);
   const criteria = section(read("agentic-code-review", "references", "maintenance.md"), "## Flaky tests and slow CI");
   assert.match(criteria, /passes N consecutive times/);
   assert.match(criteria, /daily minutes saved/);
@@ -676,29 +686,29 @@ for (const [id, refusal] of [
   });
 }
 
-test("board: only the orchestrator sends; phase, reference and template keep jobs on CLI", () => {
+test("board: optional module preserves single publisher and CLI-only worker writes", () => {
   assert.doesNotMatch(read("agentic-project", "assets", "board", "board.html"), /each Claude agent sends/);
   for (const text of [
-    section(read("agentic-project", "SKILL.md"), "## Phase 7"),
+    read("agentic-project", "references", "phase-7.md"),
     read("agentic-project", "references", "board.md"),
-    read("agentic-project", "assets", "AGENTS.template.md"),
   ]) {
     assert.match(text, /[Oo]nly the orchestrator/);
     assert.match(text, /[Ss]ubagents[^.]*jobs[^.]*only through the CLI|subagents[^.]*jobs use CLI only/);
     assert.match(text, /30 min/);
   }
+  assert.match(read("agentic-project", "assets", "AGENTS.template.md"), /Optional board:[^]*only the orchestrator publishes/);
 });
-test("agentic-design reads anti-slop by mode; reviewer reads brief and references, not review SKILL.md", () => {
-  const source = "agentic-design/SKILL.md";
-  const antiSlop = section(read("agentic-design", "SKILL.md"), "## 5. Anti-slop");
-  assert.match(antiSlop, /Read \x60references\/ui-without-slop\.md\x60 by mode, not in full/);
-  assert.match(antiSlop, /\*\*variants\*\*[^;]*§1, §2, §3 and §5/);
-  assert.match(antiSlop, /\*\*review\*\*[^;]*detector and §5/);
-  assert.doesNotMatch(read("agentic-design", "SKILL.md"), /ui-without-slop\.md\x60 in full/);
-  assert.match(read("agentic-implement", "SKILL.md").replace(/\s+/g, " "), /“build” mode sections \(\x60<agentic-design>\/SKILL\.md\x60 §5\)/);
+test("agentic-design reads anti-slop by mode; reviewer receives only its brief and lens context", () => {
+  const router = read("agentic-design", "SKILL.md");
+  assert.match(router, /Do not load every\s+reference or other modes/);
+  const build = read("agentic-design", "references", "build-mode.md");
+  assert.match(build, /ui-without-slop\.md\x60 §3 and §5/);
+  const review = read("agentic-design", "references", "review-mode.md");
+  assert.match(review, /ui-without-slop\.md\x60 §5/);
+  assert.match(review, /Do not load build or variants workflows/);
+  assert.match(read("agentic-implement", "SKILL.md"), /<agentic-design>\/references\/build-mode\.md/);
   assert.match(section(read("agentic-code-review", "references", "panel-and-rounds.md"), "## §4 "), /\x60SKILL\.md\x60 is the orchestrator process/);
-  assert.match(read("agentic-code-review", "assets", "reviewer-brief.template.md").replace(/\s+/g, " "), /review \x60SKILL\.md\x60 is for orchestrator \(\x60panel-and-rounds\.md\x60 §4\)/);
-  assert.deepEqual(markersOutside(/by mode, not in full on every call/, source), []);
+  assert.match(read("agentic-code-review", "assets", "reviewer-brief.template.md").replace(/\s+/g, " "), /review \x60SKILL\.md\x60 is for orchestrator \(/);
   assert.deepEqual(markersOutside(/\x60SKILL\.md\x60 is the orchestrator process/, "agentic-code-review/references/panel-and-rounds.md"), []);
 });
 test("agentic-implement owns the refactor recipe; deepening removes old tests only after equivalent behavior is proved", () => {
@@ -719,9 +729,9 @@ test("agentic-implement: second failure at the same gate stops a third identical
   const step5 = section(read("agentic-implement", "SKILL.md"), "## 5. ");
   assert.match(step5, /\*\*Two failures at the same gate\.\*\*/);
   assert.match(step5, /do not try a third with the same idea/);
-  assert.match(step5, /proceed and say so in the handoff\. Only one: if\s+it fails the same way/);
+  assert.match(step5, /A new fitting approach may\s+proceed; if none or it also fails, return/);
   assert.match(step5, /\x60blocked: premise <the sentence> — <what you saw>\x60/);
-  assert.match(section(read("agentic-implement", "references", "choosing-the-agent.md"), "## 1. "), /\*\*Already failed\?\*\*[^]*premise the agent returned/);
+  assert.match(read("agentic-implement", "references", "task-routing.md").replace(/\s+/g, " "), /\*\*Already failed\?\*\*[^]*premise the agent returned/);
   assert.deepEqual(markersOutside(/Two failures at the same gate|do not try a third with/, "agentic-implement/SKILL.md"), []);
 });
 test("agentic-implement: spec-conflict requires evidence for code, spec and test hypotheses; fix points there", () => {
@@ -748,7 +758,7 @@ test("agentic-code-review: correctness searches added diff lines for silenced ch
   assert.deepEqual(result.stdout.trim().split("\n").map((line) => line.split(":")[0]), ["1", "3", "5", "6"]);
 });
 test("agentic-feature: mechanical batch uses a script and approved playbook; maintenance owns class review", () => {
-  const launch = section(read("agentic-feature", "references", "implementation.md"), "## 4. Launch");
+  const launch = section(read("agentic-feature", "references", "implementation.md"), "## 4. Execute or launch");
   assert.match(launch, /\*\*Mechanical batch\*\*[^]*one script, not N lanes/);
   assert.match(launch, /human approves playbook before batch/);
   assert.match(launch, /reproduces manual unit byte-for-byte/);
@@ -762,26 +772,169 @@ test("agentic-feature: mechanical batch uses a script and approved playbook; mai
   assert.deepEqual(markersOutside(/one script, not N lanes|reproduces manual unit byte-for-byte/, "agentic-feature/references/implementation.md"), []);
   assert.deepEqual(markersOutside(/reviewed by class rather than file by file/, "agentic-code-review/references/maintenance.md"), []);
 });
-test("agentic-feature: human-stops table includes playbook approval in step 5 and points to implementation.md", () => {
-  const circuit = read("agentic-feature", "SKILL.md").split("## The circuit and human stops")[1].split("\n## ")[0];
-  const step5 = /^\| 5 \|.*$/m.exec(circuit)?.[0] ?? "";
-  assert.match(step5, /mechanical batch only: \*\*stop at playbook\*\*/);
-  assert.match(step5, /\x60references\/implementation\.md\x60 §4/);
+test("agentic-feature: batch approval remains explicit without a mandatory duplicate circuit table", () => {
+  assert.match(featureStep(5), /Mechanical batches need an approved playbook/);
+  assert.match(featureStep(5), /\x60references\/implementation\.md\x60 §4/);
+  assert.match(featureStep(5), /existing approval counts/);
   assert.deepEqual(markersOutside(/human approves playbook/, "agentic-feature/references/implementation.md"), []);
 });
 
-test("agentic-explain answers short questions in text and builds interactive pages on the spot, without a fixed template", () => {
+
+// Entry budgets include resume cards and conditional reference pointers.
+for (const [skill, bytes] of [["feature", 9500], ["code-review", 8500], ["project", 7000], ["explain", 6000], ["design", 5500], ["fix", 6500], ["architecture", 7300], ["implement", 7000]]) {
+  test(`agentic-${skill}: bounded entrypoint, with conditional deeper references`, () => {
+    const text = read(`agentic-${skill}`, "SKILL.md");
+    assert.ok(Buffer.byteLength(text) <= bytes, `${Buffer.byteLength(text)} > ${bytes} bytes`);
+    assert.doesNotMatch(text, /read (?:all|every) references? (?:in full|before starting)/i);
+  });
+}
+
+test("feature short route is selected before heavier artifacts and retains risk escalation", () => {
+  const text = read("agentic-feature", "SKILL.md");
+  const triage = text.indexOf("## Step 0:");
+  const short = text.indexOf("### Short route:");
+  const reading = text.indexOf("## Step 1:");
+  assert.ok(triage > 0 && triage < short && short < reading);
+  assert.match(featureStep(0).replace(/\s+/g, " "), /before Reading, external research, grill or Spec Kit/);
+  assert.match(featureStep(0), /no Complete criterion/);
+  for (const criterion of ["schema/data migration", "auth/session/isolation", "money", "personal", "external integration", "public contract", "risk: high"]) {
+    assert.ok(featureStep(0).includes(criterion), criterion);
+  }
+  assert.match(featureStep(0), /sensitive-zone\s+lenses or hook\/CI\/installer/);
+  assert.match(featureStep(0), /before dependent code/);
+  assert.match(featureStep(1), /0–3 evidence-based suggestions/);
+  assert.doesNotMatch(featureStep(1), /at least [1-9] suggestions|minimum of [1-9] suggestions/);
+});
+
+test("project minimal bootstrap does not demand unrelated modules or universal runtime", () => {
+  const skill = read("agentic-project", "SKILL.md");
+  const minimal = read("agentic-project", "references", "minimal-bootstrap.md");
+  assert.match(skill, /Default to \*\*minimal bootstrap\*\*/);
+  assert.match(skill, /Unselected modules are out of scope/);
+  assert.match(skill, /Read only selected phase references/);
+  assert.match(minimal, /does not\s+need Node merely because optional board\/prepare scripts use it/);
+  assert.match(minimal, /Do not add \x60REVIEW\.md\x60, a glossary, ADRs/);
+  assert.match(skill, /only if implementation was already requested/);
+});
+
+test("explain answers short questions in text and builds interactive pages on the spot, without a fixed template", () => {
   const skill = read("agentic-explain", "SKILL.md");
-  assert.match(skill, /Build an \*\*interactive page\*\* \(`references\/interactive-pages\.md`\)/);
+  assert.match(skill, /Short answers use\s+\*\*text plus diagrams\*\*/);
+  assert.match(skill, /Build an \*\*interactive page\*\* \(`references\/interactive-pages\.md`\) when state\s+changes over steps/);
   assert.match(skill, /designs and writes it for this question, with no fixed template/);
-  assert.match(skill, /Run it and record the trace when the code can run/);
+  assert.match(skill, /Run it and record the trace when the code can run\*\*; otherwise mark it\s+reasoned/);
   const pages = read("agentic-explain", "references", "interactive-pages.md");
   assert.match(pages, /there is\s+no template, schema or generator to fill/);
+  assert.match(pages, /label the page \*\*reasoned trace, not executed\*\*/);
   assert.match(pages, /No network at runtime/);
   assert.match(pages, /`textContent`, never `innerHTML`/);
   assert.match(pages, /Without a browser, say the page was \*\*not seen\*\*/);
+  assert.match(skill, /text explanation is a complete/);
+  assert.match(skill, /Explain\/walkthrough need no quiz/);
+  assert.match(skill, /no packager, Node install, browser run or UI\s+detector when no page was generated/);
+  assert.match(skill, /Actual page[^]*page-production\.md[^]*interaction-security\.md/);
+  const page = read("agentic-explain", "references", "page-production.md");
+  assert.match(page, /sandbox="allow-scripts".*without.*allow-same-origin/);
+  assert.match(page, /opaque origin/);
+  assert.match(page, /Without a browser[^]*not seen/);
+  assert.match(skill, /learning not measured/);
+  assert.match(skill, /suggesting that next step does not authorize starting it/);
 });
 
+test("every post-review exception is preceded by risk classification, within bounded rounds", () => {
+  const panel = section(read("agentic-code-review", "references", "panel-and-rounds.md"), "## §9 ");
+  assert.ok(panel.indexOf("Classify every post-review diff first") < panel.indexOf("Commits after reviewed SHA"));
+  assert.match(panel, /Before considering any exception[^]*metadata[^]*unchanged acceptance-test file[^]*rebase\/conflict change/);
+  assert.match(panel, /only newly required lenses/);
+  assert.match(panel, /exception cannot waive this review/);
+  assert.match(panel, /exceed either[^]*go to the human/);
+  assert.match(panel, /1 requested Quick, 1 Standard, 2 Complete/);
+  assert.match(panel, /every.*range-diff line is an equal pair/);
+  assert.match(panel, /every branch merge has empty remerge-diff/);
+  assert.match(panel, /empty range[^]*does not[^]*count as review/);
+});
+
+test("reuse requires exact state, command and relevant inputs; integration still has proof", () => {
+  const proof = read("agentic-implement", "references", "evidence.md").replace(/\s+/g, " ");
+  for (const value of ["full commit SHA and tree", "command", "dependencies", "configuration", "environment", "external state", "test counts/skips"]) assert.ok(proof.includes(value), value);
+  assert.match(proof, /Rerun affected checks when any relevant input changes/);
+  assert.match(proof, /exact input tree is demonstrably identical/);
+  assert.match(proof, /Integration and rebase are validation boundaries/);
+  assert.match(proof, /Project-required integration\/CI gates still apply/);
+  assert.match(proof, /unsupported.*all green.*does not qualify/);
+  for (const [skill, file] of [["agentic-feature", "SKILL.md"], ["agentic-fix", "SKILL.md"], ["agentic-code-review", "SKILL.md"]]) assert.match(read(skill, file), /references\/evidence\.md/);
+});
+
+test("proof selection keeps behavioral red, refactor equivalence and relevant non-behavior checks distinct", () => {
+  const step3 = section(read("agentic-implement", "SKILL.md"), "## 3. ");
+  assert.match(step3, /New behavior or a bug fix needs a red test at the public seam/);
+  assert.match(step3, /behavior-preserving refactor uses “Refactor”/);
+  assert.match(step3, /configuration with no new runtime behavior uses the relevant existing lint\/schema\/render/);
+  assert.match(step3, /do not invent a mirror test/);
+  assert.match(step3, /Project gates still apply; hooks, CI and installers keep their risk classification/);
+  assert.match(section(read("agentic-implement", "SKILL.md"), "## 5. "), /Run the selected proof and relevant area\/type checks/);
+});
+
+test("active host resolver governs project skills and rejects stale cross-host fallbacks", () => {
+  const host = read("agentic-project", "references", "host-compatibility.md").replace(/\s+/g, " ");
+  assert.match(host, /invalid explicit selection is an error/);
+  assert.match(host, /Do not mix a copy from another host/);
+  assert.match(host, /Never pick a cache entry with/);
+  assert.match(host, /Try an authorized action in its intended directory/);
+  const spec = read("agentic-feature", "references", "spec-kit.md").replace(/\s+/g, " ");
+  assert.match(spec, /active-host integration through/);
+  assert.match(spec, /Never prefer a stale other-host copy/);
+  assert.match(spec, /Do not install another host's integration automatically/);
+});
+
+
+test("review attribution remains discoverable without loading method history by default", () => {
+  assert.match(read("agentic-code-review", "SKILL.md"), /references\/origin\.md/);
+  const origin = read("agentic-code-review", "references", "origin.md");
+  for (const source of ["claude.dev/blog/solving-code-review", "developers.openai.com/blog/maintaining-software", "commandline.microsoft.com/agentic-software-engineering", "57a8bdd28"]) assert.ok(origin.includes(source), source);
+});
+test("agentic-code-review: corrections climb the ladder to structure before prose", () => {
+  const text = read("agentic-code-review", "references", "encode-corrections.md").replace(/\s+/g, " ");
+  assert.match(text, /Remove it with architecture[^]*with types[^]*error names the fix[^]*behavior test[^]*Write prose last/);
+  assert.match(text, /Prove it fails on a real past mistake/);
+  assert.match(text, /fail only on new occurrences/);
+  assert.match(text, /\| Rule \| Enforced by \|/);
+  assert.match(read("agentic-code-review", "references", "learning.md"), /encode-corrections\.md/);
+  assert.match(read("agentic-project", "references", "agents-md.md"), /<agentic-code-review>\/references\/encode-corrections\.md/);
+  assert.match(read("agentic-implement", "references", "preferences.md"), /<agentic-code-review>\/references\/encode-corrections\.md/);
+});
+test("agentic-implement: workaround comments are replaced by fixes or checks", () => {
+  const code = section(read("agentic-implement", "references", "preferences.md"), "## Code").replace(/\s+/g, " ");
+  assert.match(code, /Do not add a comment that explains, justifies or apologizes for a workaround/);
+  assert.match(code, /constraint comment[^]*becomes the cheapest check in scope/);
+  assert.match(code, /Respect the project's existing comment and documentation conventions/);
+});
+test("agentic-architecture: a designed boundary names the check that rejects the wrong import", () => {
+  const deep = section(read("agentic-architecture", "references", "deepening.md"), "## Enforce the boundary");
+  assert.match(deep, /name the check that rejects the wrong import/);
+  assert.match(deep, /Prove it red on one wrong import/);
+  assert.match(deep, /Migrate callers, then delete the legacy interface/);
+  assert.match(read("agentic-architecture", "SKILL.md").replace(/\s+/g, " "), /seam\/adapters, boundary check and test strategy/);
+  assert.match(read("agentic-project", "references", "architecture.md"), /Enforced boundaries/);
+});
+test("verify skill has a doctor, reusable helpers and evidence that survives teardown", () => {
+  const ref = read("agentic-project", "references", "verify-skill.md").replace(/\s+/g, " ");
+  assert.match(ref, /\*\*Doctor\.\*\* One read-only check/);
+  assert.match(ref, /small executable helpers in the skill's folder/);
+  assert.match(ref, /Teardown keeps the evidence/);
+  const tpl = read("agentic-project", "assets", "verify-skill.template.md");
+  assert.match(tpl, /## Doctor/);
+  assert.match(tpl, /The evidence folder survives teardown/);
+});
+test("agentic-code-review: revert rate is counted and an unattended loop needs foundations first", () => {
+  const learning = read("agentic-code-review", "references", "learning.md").replace(/\s+/g, " ");
+  assert.match(learning, /\*\*Revert rate\.\*\* Integrated changes reverted within 30 days/);
+  assert.match(learning, /under ~50 integrated changes report the counts without a rate/);
+  const loop = section(read("agentic-code-review", "references", "learning.md"), "## Before an unattended loop");
+  assert.match(loop, /green 3 times in a row/);
+  assert.match(loop, /the loop has a stop/);
+  assert.match(loop, /remains the user's decision/);
+});
 test("measured claims: one reference owns the checks and the siblings point to it", () => {
   const text = read("agentic-implement", "references", "measurement.md").replace(/\s+/g, " ");
   assert.match(text, /What limits it\?[^]*run the way it ships[^]*physically possible[^]*Did it fail\?[^]*Does it repeat\?[^]*Does it matter\?[^]*Did the work happen\?/);
@@ -821,9 +974,8 @@ test("pruning tests needs a request and proof per deletion, and has one home", (
   assert.match(read("agentic-code-review", "references", "maintenance.md").replace(/\s+/g, " "), /pruning tests that guard no behavior, enter through \x60agentic-ci-audit\x60/);
 });
 test("agentic-architecture: special cases inside a candidate count as one finding", () => {
-  const measure = read("agentic-architecture", "SKILL.md").replace(/\s+/g, " ");
-  assert.match(measure, /\*\*special cases\*\*: code inside the candidate[^]*a requirement the design never accounted for[^]*not a patch per case/);
-  assert.match(read("agentic-architecture", "references", "origin.md"), /untangle-codebase/);
+  const text = read("agentic-architecture", "references", "assessment.md").replace(/\s+/g, " ");
+  assert.match(text, /\*\*Special cases:\*\*[^]*a requirement the design never accounted for[^]*not a patch per case/);
 });
 test("long work keeps one append-only decision trail; short work keeps none", () => {
   const ref = read("agentic-feature", "references", "decision-trail.md").replace(/\s+/g, " ");
@@ -870,34 +1022,20 @@ test("superpowers additions keep their limits: one boundary check, no pre-graded
   assert.match(diagnosis, /a working twin[^]*List every difference/);
   assert.match(diagnosis, /\*\*Trace the bad value back\.\*\*/);
   assert.match(diagnosis, /never its value/);
-  assert.match(diagnosis, /the cause is structural \(step 4 of \x60agentic-fix\x60\)/);
+  assert.match(diagnosis, /the cause is structural \(step 4 in \x60references\/writer-steps\.md\x60\)/);
   const panel = read("agentic-code-review", "references", "panel-and-rounds.md");
   assert.match(section(panel, "## §4 "), /never grades or excuses a specific issue in advance[^]*only closed findings with their §8 response, the approved direction/);
   assert.match(section(panel, "## §7 "), /neither the spec's silence about the input nor the author's stated reason lowers it/);
   const outside = section(panel, "## §8 ");
   assert.match(outside, /\*\*Feedback from outside the panel\*\*[^]*not findings yet[^]*the fixes are a new diff under §9/);
   assert.match(outside, /Posting outside the repository needs the human's authorization/);
-  assert.match(flat("agentic-code-review", "SKILL.md"), /PR and bot comments get the same responses after the checks in panel §8/);
+  assert.match(flat("agentic-code-review", "SKILL.md"), /per panel §8, which also covers PR and bot comments/);
   assert.match(flat("agentic-code-review", "references", "encode-corrections.md"), /## When the rung is prose[^]*Write a real exception as its own condition/);
   assert.match(flat("agentic-feature", "assets", "light-spec.template.md"), /Silence is no permission to fail/);
   assert.match(flat("agentic-feature", "references", "decision-trail.md"), /also what it costs if wrong[^]*trust the trail and \x60git log\x60 over your recollection/);
-  for (const skill of ["agentic-implement", "agentic-fix"]) {
+  for (const skill of ["agentic-implement", "agentic-fix", "agentic-code-review"]) {
     const origin = read(skill, "references", "origin.md");
     for (const source of ["22f0b463e7a5e579904dd6211a520321035526f7", "Jesse Vincent"]) assert.ok(origin.includes(source), `${skill}: ${source}`);
-  }
-});
-test("CREDITS.md names the revision, holder and skills of each idea source reused in references", () => {
-  const rows = readFileSync(path.join(ROOT, "CREDITS.md"), "utf8").split("\n## Ideas from other sources")[1].split("\n## ")[0].split("\n");
-  const sources = [
-    ["cursor/plugins", "93b916d4a1e806507e22f4716b352fa91f2b227e", "Lauren Tan", ["agentic-implement", "agentic-code-review", "agentic-feature"]],
-    ["caldoai/skills", "d5b68dace378219890d821adb3685538e2c69b04", "Maze", ["agentic-implement", "agentic-architecture"]],
-    ["obra/superpowers", "22f0b463e7a5e579904dd6211a520321035526f7", "Jesse Vincent", ["agentic-implement", "agentic-fix", "agentic-code-review", "agentic-feature"]],
-  ];
-  for (const [repo, sha, holder, skills] of sources) {
-    const row = rows.find((line) => line.includes(repo) && line.includes(sha));
-    assert.ok(row, `${repo} ${sha}`);
-    assert.ok(row.includes(holder), `${repo}: ${holder}`);
-    for (const skill of skills) assert.ok(row.includes("\x60" + skill + "\x60"), `${repo}: ${skill}`);
   }
 });
 test("code graph stays optional, offline by default and verified at the source; skills point to it", () => {
@@ -912,8 +1050,8 @@ test("code graph stays optional, offline by default and verified at the source; 
   assert.match(graph, /Read the cited range before any claim/);
   assert.match(graph, /Absence proves nothing/);
   for (const [skill, ...file] of [
-    ["agentic-architecture", "SKILL.md"],
+    ["agentic-architecture", "references", "assessment.md"],
     ["agentic-code-review", "references", "blast-radius.md"],
-    ["agentic-project", "SKILL.md"],
+    ["agentic-project", "references", "minimal-bootstrap.md"],
   ]) assert.match(read(skill, ...file), /<agentic-implement>\/references\/code-graph\.md/, skill);
 });

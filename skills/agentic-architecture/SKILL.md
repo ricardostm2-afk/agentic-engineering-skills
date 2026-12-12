@@ -1,182 +1,113 @@
 ---
 name: agentic-architecture
 description: >-
-  Assesses an existing codebase for architectural friction and module deepening, compares
-  interfaces and hands an agreed refactor to agentic-feature. Use for architecture assessment or
-  design; use agentic-fix for a specific bug and agentic-project for a new project.
-  Not for a feature (agentic-feature) or a fix (agentic-fix).
+  Assesses architectural friction in existing code, designs boundaries/interfaces, or hands
+  an authorized refactor to agentic-feature. Assessment ends with evidence and priorities.
+  Use agentic-project for a new project, agentic-fix for a bug and agentic-feature for a feature.
 ---
 
 # agentic-architecture
 
-Host differences, installations, tool substitutes and sibling resolution follow
-`<agentic-project>/references/host-compatibility.md`; find that sibling through
-`$AGENTIC_PROJECT_DIR` first and read the reference when the host varies.
+Identify where architecture makes real changes harder. Recommend simpler interfaces hiding
+meaningful complexity, with code evidence. Preserve repo rules, accepted ADRs and domain terms.
 
-Find where architecture holds back people changing the code and propose **deepenings**: refactors
-that replace shallow modules with a deep module, making the code easier for agents to test and
-navigate. You explore, measure and propose; the human chooses the candidate and decides the design
-in the grill; `agentic-feature` executes it.
+Host/lookup: `<agentic-project>/references/host-compatibility.md` (`$AGENTIC_PROJECT_DIR`). Resolve
+`<agentic-feature>` (`$AGENTIC_FEATURE_DIR`) for execution, `<agentic-implement>`
+(`$AGENTIC_IMPLEMENT_DIR`) for refactor tests, and `<agentic-design>` (`$AGENTIC_DESIGN_DIR`) only
+for an actual page. Without a Skill tool read the resolved file; never invent commands/providers.
 
-The terms (module, interface, implementation, deep and shallow, seam, adapter, leverage,
-locality, deletion test) have the meanings in `references/vocabulary.md`: read it before step 2
-and use them exactly in candidates, the report, the grill and the final request. The domain
-glossary names the modules; the vocabulary names the architecture.
+## 0. Select the stopping point
 
-Repo rules override this skill: `AGENTS.md`/`CLAUDE.md`, ADRs and the glossary.
+Infer and state scope; preserve the user's selected candidate, decisions and authorization.
 
-The siblings `<agentic-feature>` (`$AGENTIC_FEATURE_DIR`), `<agentic-design>` (`$AGENTIC_DESIGN_DIR`)
-and `<agentic-implement>` (`$AGENTIC_IMPLEMENT_DIR`) follow the common reference; paths, prefixes
-and order are not repeated here. Without a Skill tool, read the found `SKILL.md`.
+| Mode | Complete when |
+|---|---|
+| **Assess** (default) | Evidence, priorities and limits are delivered after step 3 |
+| **Design** | Necessary interface/seam/test decisions are documented after step 5 |
+| **Refactor** | The agreed scope enters agentic-feature's authorized execution path |
 
-## 1. The domain model
+An assessment needs no candidate-choice gate, grill, alternatives, ADR, HTML or implementation.
+Text with evidence and a useful diagram is the default; a small module needs no page or agents.
+Choose HTML only when requested or substantial navigation/comparison helps. Delegate independent
+areas only when useful; do not widen a named module into a repository audit.
 
-In the project repo, read whatever exists: the glossary (`GLOSSARY.md` or whatever
-`AGENTS.md` names), ADRs (`docs/adr/` or equivalent), `AGENTS.md`/`CLAUDE.md`,
-`ARCHITECTURE.md` and the area map (`.agentic/areas.json`). ADRs record decisions this
-skill does not reopen (step 3, “Conflict with an ADR”).
+## 1. Domain and constraints
 
-Done when you have the list of domain terms you will use and ADRs affecting the areas to
-explore, or have written “no glossary” and “no ADRs”.
+Read applicable `AGENTS.md`/`CLAUDE.md`, relevant glossary, accepted ADRs, architecture docs and
+area map if present. Do not create missing artifacts; state relevant absences. Read
+`references/vocabulary.md` for this method's meanings of module/interface, deep/shallow,
+seam/adapter, locality and deletion test; project vocabulary supplies domain names.
+
+Identify constraints affecting the selected area. Accepted ADRs are not silently reopened: a
+conflicting candidate must show real friction, the exact ADR and why revisiting it is warranted.
+Exclude theoretical refactors forbidden by established decisions.
 
 ## 2. Candidates with evidence
 
-**Where to look.** Deepening a module pays off in subsequent changes to it, so give weight
-to where code changes most (YAGNI). Decide where to look before looking:
+Start at the named pain point. Without one, select a bounded discovery area/window. Inspect actual
+callers, imports, internal access, interfaces and tests. Look for scattered concepts, thin wrappers
+that expose as much complexity as they hide, coupled internals, and behaviour difficult to test
+through a public interface. A pure function or small file is not itself an architectural defect.
 
-- choose a history window (`--since=<date>`) and declare it: the counts under “Measure”,
-  the order in step 3 and the report header use it, even when the human gave a direction;
-- if the human gave a direction (a module, an area, a pain point), use it and skip the next point;
-- otherwise, count changes per file in that window and start with the most frequent:
-  `git log --since=<date> --name-only --format= -- <folders> | grep . | sort | uniq -c | sort -rn`.
-  If changes are spread out with no hotspots, widen the window or folders.
+Measure relevant callers/internal uses and interface burden with `file:line` and the checkout SHA.
+For history-based discovery, change frequency or co-change comparisons, read
+`references/assessment.md`: declared window, exact commands, per-commit counts and no invented
+frequency when history is absent. A narrow assessment can use local callers/tests and the actual
+change requirement; mark omitted measures **unmeasured**, never zero.
 
-**Explore.** Launch a subagent to walk those areas (without subagents, do it yourself). No
-rigid heuristics: note where there is friction.
+Use the deletion test as explicit counterfactual reasoning: where would complexity go? Count/show
+callers when claiming it would reappear in N places. Classify dependencies with
+`references/deepening.md`. Each candidate needs scope/files, a specific problem, category, evidence
+and a reason deepening would reduce future work. Separate observed defect, hypothesis and speculation.
 
-- Does understanding a concept require jumping between many small modules?
-- Where are modules shallow, with an interface almost as complex as the implementation?
-- Where were pure functions extracted just to test them, while defects live in how they
-  are called (no locality)?
-- Where do coupled modules leak through the seam?
-- Which parts lack tests, or are hard to test through their interface?
+## 3. Findings and priorities
 
-**Measure.** Each candidate carries evidence, measured and never estimated, with the command that produced it:
+Deliver in chat or requested document using `references/report.md`'s evidence fields, not a fixed
+page template. Lead with recommendation/implication; rank **strong**, **worth exploring**,
+**speculative**, then measured change frequency within that strength. Explain unmeasured values.
+Cite sources, checkout/window and limitations, including any ADR conflict.
 
-- **change frequency**: commits touching its files within the declared window,
-  counted per commit (summing file counts counts a commit touching several files twice):
-  `git log --since=<date> --format=%H -- <candidate files> | wc -l`;
-- **coupling**: callers (`grep` of imports: the total and each `file:line`), places
-  where a caller uses its internals (`file:line`) and co-change, meaning how many of
-  those commits changed each file outside the candidate:
-  `git log --since=<date> --full-diff --name-only --format= -- <candidate files> | grep . | sort | uniq -c | sort -rn`.
-  In a large codebase a code graph (`<agentic-implement>/references/code-graph.md`) lists importers,
-  paths and hubs fast; verify each edge;
-- **deletion test**: imagine deleting it and say where the complexity goes, with N counted: if
-  it disappears, it was pass-through; if it reappears in N callers, it earns its place. A candidate's
-  signal is complexity concentrating in one place when shallow modules merge, rather than
-  moving elsewhere;
-- **interface**: what a caller must know to use it (inputs, ordering, errors,
-  configuration), with `file:line`;
-- **special cases**: code inside the candidate that exists for one situation (a branch on one
-  value, a parameter one caller understands, a swallowed exception, a retry or sleep, a disabled
-  test), with `file:line`. Each is a requirement the design never accounted for. Several that share
-  a missing concept are one finding: propose the change that removes them together, not a patch
-  per case.
+A current-state diagram may clarify coupling. A proposed deepening is a hypothesis until designed;
+assessment does not require before/after diagrams for every candidate. **Assess stops here**.
+Do not ask “Which candidate?” as a completion gate or start a refactor. For actual HTML, the
+report reference's browser/detector checks still apply; text needs no UI tooling.
 
-A number you have not measured does not go in: state what remains unmeasured in the candidate.
-Classify each one's dependencies using the four categories in `references/deepening.md`.
+## 4. Resolve a candidate only when needed
 
-Done when each candidate has its files, a one-sentence problem, dependency category
-and the evidence above, with commands, numbers and `file:line` references.
+For design/refactor reuse the supplied candidate or explicit delegation. Ask only when choosing
+among material directions changes scope, product commitments or a hard-to-reverse decision;
+give a recommendation. “You choose” counts; record delegated origin and proceed without another
+confirmation. If declined, deliver findings; lasting rejection may justify an ADR under
+`references/grill.md`, temporary preference alone does not.
 
-## 3. Visual report
+## 5. Design to the uncertainty
 
-Write the report following `references/report.md`: a standalone HTML page, one section per
-candidate with before/after diagrams, the evidence from step 2 and recommendation strength,
-then the top recommendation at the end. This is a screen for the human to read: follow `agentic-design` UI rules.
-Order candidates by strength (strong, worth exploring, speculative), then within each strength
-by change frequency, highest first.
+Use `references/grill.md` only for material unresolved questions. Investigate facts yourself;
+ask one dependent question with recommendation. Do not interview to fill a table.
+Use `references/design-it-twice.md` only for materially different interface/seam trade-offs or
+requested alternatives. Compare two real options then; a local refactor with an established
+interface can keep it. A third alternative needs an unresolved question. Subagents are optional.
 
-- **With the Artifact tool**: publish it as a page using the tool's procedure
-  for a new page (through the `artifact-design` skill); where that contract and
-  `report.md` differ, the contract wins. Give the human the link.
-- **Without it**: save the file outside the repo, in the session's temporary folder (the scratchpad,
-  if the agent has one; otherwise `$TMPDIR`, or `/tmp`), as `architecture-review-<date-time>.html`, open it
-  (`open` on macOS, `xdg-open` on Linux, `start` on Windows) and give its absolute path.
+Keep `references/deepening.md`'s seam/test rules: dependency category informs tests, one adapter
+is hypothetical and two are real, and equivalent replacement tests displace redundant tests.
+Before removing tests, pin behaviour and prove it unchanged with
+`<agentic-implement>/references/tests.md`, “Refactor”.
 
-**Conflict with an ADR.** Include a candidate contradicting an ADR only if the friction justifies
-reopening it, and say so in its section (“contradicts ADR-0007, but worth reopening because…”).
-Leave out theoretical refactors forbidden by an ADR.
+Design ends when necessary interface (inputs, invariants, ordering, errors/config), seam/adapters,
+boundary check and test strategy are clear, with origins: existing ADR, human, delegated or agent within scope.
+Confirm only a still-unresolved commitment; do not re-approve an agreed design. Design-only ends here.
 
-Do not propose interfaces yet: they belong in step 5.
+## 6. Authorized refactor through agentic-feature
 
-Done when the `agentic-design` detector exits 0 on the page (`references/report.md`,
-“Style”), the report is published or saved, the human has the link or path, and each
-candidate has the evidence from step 2.
+Pass candidate/scope/evidence, agreed interface/seam/adapters, dependency category, hidden
+complexity, required/obsolete tests, decision origins, glossary/ADR changes and proof limits.
+Do not reopen settled choices. Route/spec/lanes/review belong to `agentic-feature`; carry the
+original implementation authorization forward. If execution is deferred, deliver the handoff.
+A recommendation alone is not implementation authorization.
 
-## 4. The human's choice
+## Optional sources
 
-Ask “Which of these do you want to explore?”, with the top recommendation first and a one-line reason.
-The human chooses; “you choose” is valid and selects the top recommendation, recorded as
-delegated. A rejection with a substantive reason leads to the ADR offer in `references/grill.md`
-(“Along the way”).
-
-Done when the human has named a candidate, delegated the choice, or said none: in that case
-stop here, having written any ADRs they accepted.
-
-## 5. Grill the candidate
-
-Follow `references/grill.md`: one question at a time, each with your recommendation, through
-the candidate's decision tree: constraints, dependencies and their categories, the shape of the deepened
-module, what stays behind the seam and which tests survive. You look up facts;
-the human makes decisions.
-
-Design the interface twice, following `references/design-it-twice.md`: show the problem space
-to the human, produce 2 radically different designs (a third only on request), compare depth,
-locality and seam placement, and give your recommendation. The choice returns to the grill as a decision.
-
-The seam and tests follow `references/deepening.md`: dependency category determines how to
-test through the seam, one adapter is a hypothetical seam and two are a real seam, and new
-tests replace old ones instead of piling up.
-
-Done when the following are decided, each with its origin (human or delegated): **interface**
-(inputs, invariants, ordering, errors, configuration), **seam** (placement, adapters and
-dependency category), **boundary check** (what rejects the wrong import, `references/deepening.md`)
-and **tests** (new ones at the interface and old ones to delete); and
-when the human has confirmed the shared understanding.
-
-## 6. Execution through agentic-feature
-
-Run the refactor through `agentic-feature`: invoke it with the Skill tool (in the plugin,
-`agentic-skills:agentic-feature`; in Codex, `$agentic-feature`) or, without it, read
-`<agentic-feature>/SKILL.md` and follow it. The request carries the agreed design so its grill
-does not reopen it:
-
-- the candidate and evidence (report link or path);
-- the interface, seam, adapters and dependency category;
-- what the implementation hides behind the seam;
-- new tests at the interface and old ones to delete;
-- the decision table from step 5, each decision's origin, and glossary and ADR
-  changes.
-
-The route, spec, lanes and review belong to `agentic-feature`. If the human asked only for
-planning, say so in the request: it has a “Plan only” mode.
-
-Done when `agentic-feature` has started with the request or, if the human deferred it,
-when you have given them the full request and the line “Next step: invoke agentic-feature with this
-request”.
-
-## In other agents
-
-The steps stay the same; the tool changes, and you state the substitution in one line:
-
-- **Without subagents**: exploration in step 2 and designs in step 5 run sequentially.
-- **Without AskUserQuestion**: questions go in chat, one at a time, in the format of
-  `references/grill.md`.
-- **Without Artifact**: the report stays in the HTML file from step 3.
-- **With the `mattpocock-skills` plugin**: `codebase-design` and `grilling` are this method's
-  English sources and can accompany it; where they differ (one question at a time, measured evidence,
-  execution through `agentic-feature`), this skill wins.
-
-Method origin, changes and license: `references/origin.md`.
+`references/report.md` owns output, `references/assessment.md` owns history commands,
+`references/grill.md` and `references/design-it-twice.md` support conditional design work.
+Origins/license: `references/origin.md`. Installed codebase-design/grilling methods may supply
+background through the common resolver; these stopping points and boundaries take precedence.

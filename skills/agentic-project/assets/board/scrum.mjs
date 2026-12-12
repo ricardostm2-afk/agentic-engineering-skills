@@ -22,6 +22,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import os from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
@@ -261,27 +262,39 @@ function readJson(f, empty) {
   try { t = fs.readFileSync(f, 'utf8') } catch (e) { if (e.code === 'ENOENT') return empty(); throw e }
   try { return JSON.parse(t) } catch { return fail(`corrupt state: ${f} is not valid JSON (restore it manually)`) }
 }
-// Mutual exclusion using mkdir, with the owner recorded inside (state/.lock/owner). A lock older than 10 s
-// belongs to a dead or frozen process (job runners may SIGSTOP under memory pressure; commands hold it
-// for milliseconds): break it. Two rules prevent data loss when breaking a lock:
-// - hold the breaker lock (state/.lock-break) and recheck age before breaking, so two waiting processes
-//   cannot break a lock the other just created;
-// - check ownership (ownLock) before each write. A frozen process resuming after its lock was broken exits
-//   75 without saving, rather than overwriting data written in the meantime.
-// Wait at most SCRUM_WAIT_MS (15 s), then exit 75.
+// A live owner keeps its lock through the final rename, even after the stale threshold or SIGSTOP.
+// Time alone cannot fence a writer paused after ownLock(). Recover only an old lock whose recorded
+// local PID is absent (ESRCH). A live/reused PID, zombie, other host or uncertain owner stays locked.
+// All acquisitions and recovery hold .lock-break, so a delayed recovery cannot delete a replacement
+// lock. This short guard never expires: if its process dies, stop all writers before manual recovery
+// (README). Both a busy lock and an abandoned guard wait at most SCRUM_WAIT_MS (15 s), then exit 75.
 let ownerLock = null
 const filePathLock = () => path.join(STATE_DIR, '.lock')
-function breakIfStale(lock) {
+function staleOwnerIsGone(lock) {
+  try {
+    if (Date.now() - fs.statSync(lock).mtimeMs <= STALE_LOCK_MS) return false
+    const owner = JSON.parse(fs.readFileSync(path.join(lock, 'owner'), 'utf8'))
+    if (!owner || owner.host !== os.hostname() || !Number.isSafeInteger(owner.pid) || owner.pid <= 0 ||
+      typeof owner.token !== 'string' || !/^[a-f0-9]{24}$/.test(owner.token)) return false
+    try { process.kill(owner.pid, 0) } catch (e) { return e.code === 'ESRCH' }
+  } catch { /* missing, legacy or incomplete metadata: require manual recovery */ }
+  return false
+}
+function acquireLock(lock, owner) {
   const breaker = `${lock}-break`
   try { fs.mkdirSync(breaker) } catch (e) {
     if (e.code !== 'EEXIST') throw e
-    // The breaker may itself have died at that instant: its lock also expires.
-    try { if (Date.now() - fs.statSync(breaker).mtimeMs > STALE_LOCK_MS) fs.rmSync(breaker, { recursive: true, force: true }) } catch { /* handled elsewhere */ }
-    return
+    return false
   }
   try {
-    const s = fs.statSync(lock, { throwIfNoEntry: false })
-    if (s && Date.now() - s.mtimeMs > STALE_LOCK_MS) fs.rmSync(lock, { recursive: true, force: true })
+    if (staleOwnerIsGone(lock)) fs.rmSync(lock, { recursive: true, force: true })
+    try { fs.mkdirSync(lock) } catch (e) { if (e.code === 'EEXIST') return false; throw e }
+    try { fs.writeFileSync(path.join(lock, 'owner'), owner, { flag: 'wx' }) } catch (e) {
+      // The guard still excludes other acquisitions; do not leave a half-created lock on write error.
+      try { fs.rmSync(lock, { recursive: true, force: true }) } catch { /* manual recovery if cleanup fails */ }
+      throw e
+    }
+    return true
   } finally { try { fs.rmdirSync(breaker) } catch { /* already gone */ } }
 }
 function ownLock() {
@@ -293,17 +306,10 @@ function withLock(fn) {
   if (process.env.SCRUM_TESTE_SEM_TRINCO === '1') return fn() // negative test control only
   const lock = filePathLock()
   const limit = Date.now() + LOCK_WAIT_MS
-  const owner = `${process.pid}-${crypto.randomBytes(6).toString('hex')}`
-  for (;;) {
-    try { fs.mkdirSync(lock) } catch (e) {
-      if (e.code !== 'EEXIST') throw e
-      breakIfStale(lock)
-      if (Date.now() > limit) fail('board busy: state/.lock was not released in time; retry', 75)
-      sleep(5 + Math.floor(Math.random() * 25))
-      continue
-    }
-    try { fs.writeFileSync(path.join(lock, 'owner'), owner) } catch { continue } // broken between mkdir and owner
-    break
+  const owner = JSON.stringify({ pid: process.pid, host: os.hostname(), token: crypto.randomBytes(12).toString('hex') })
+  while (!acquireLock(lock, owner)) {
+    if (Date.now() > limit) fail('board busy: state/.lock or state/.lock-break was not released in time; retry (see README for abandoned locks)', 75)
+    sleep(5 + Math.floor(Math.random() * 25))
   }
   ownerLock = owner
   try { return fn() } finally {
@@ -836,7 +842,7 @@ function show(pos, op) {
 
 // ------------------------------------------------------------------ export and metrics
 function git(args, timeout = 30000) {
-  if (!REPO) return null
+  if (!REPO || !fs.existsSync(REPO)) return null
   const r = spawnSync('git', ['-C', REPO, ...args], {
     encoding: 'utf8', timeout, maxBuffer: 128 << 20,
     // No GIT_SSH_COMMAND: it would hide a repository's core.sshCommand (its own key).

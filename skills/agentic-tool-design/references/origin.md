@@ -27,3 +27,13 @@ Installing this folder provides instructions and references; it does not install
 6. Commit/push targets **this repository**, within the authorized scope. Updating this skill does not authorize pushing to https://github.com/morluto/rea, installing dependencies, changing configuration or publishing/deploying.
 
 The set's catalog and procedure are in this repository's `CREDITS.md` and `UPSTREAMS.json`. This origin stays inside the folder to remain accessible when installed alone in Codex or Claude.
+
+## Ideas
+
+- **Shell before a specialized tool; caller-set timeouts.** From "Freehand: The Bitter Lesson Comes
+  to Agent Harnesses" ([arXiv 2612.02442](https://arxiv.org/abs/2612.02442), read on 2026-12-06).
+  With frontier models, a harness with only `bash(command, timeout_s?)` beat first-party harnesses
+  with many wrapped tools; restoring a prescriptive prompt and specialized tools lowered scores and
+  raised cost. A fixed 30 s timeout produced 334 polling calls in one task. The paper measures
+  harnesses, not tool contracts, and the effect reverses on smaller models, so these are checks to
+  run, not a ban on specialized tools.

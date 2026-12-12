@@ -54,4 +54,5 @@ before review.
 - Inline comments → consolidated report, one finding per line with `file:line`.
 - PR description → integration commit body (`Risk:`, `How to undo:`, `Review:`).
 - Merge queue → rebase checked with `git range-diff` before integration.
-- Two approvers → with one human there is no second: more lenses and verifier, human reads proof.
+- Two approvers → follow actual project policy; required lenses and confirmation provide evidence,
+  without inventing another human approver or an automatic verifier.

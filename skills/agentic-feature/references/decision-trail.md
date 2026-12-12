@@ -46,8 +46,8 @@ iteration, including rejected ones. Skip the self-evident.
   orchestrator appends them with the lane's SHA, the same way it alone reconciles `tasks.md`.
 - **A new session starts with a `start` row** naming who continues and the last row it inherited.
   The trail is input, not proof: a resumed session verifies inherited claims against the real state
-  (the commits, the saved outputs, a rerun where an input changed) before building on them, and
-  does not redo work whose evidence still matches. After a compaction, trust the trail and `git log` over your
+  under `<agentic-implement>/references/evidence.md` before building on them, and does not redo
+  work whose evidence still matches. After a compaction, trust the trail and `git log` over your
   recollection of what was done.
 - **Where it lives.** Outside the tree by default (`decisions.tsv` beside the plan or in the
   feature's scratch folder), uncommitted. Commit it only when the project asks or a reviewer needs
@@ -66,6 +66,10 @@ decisions with weak evidence, verification claimed without saved output, choices
 scope or covered a symptom, and calls made on the human's behalf that cost most if wrong.
 “Nothing to flag” is a valid answer. This is the author's own audit; it does not count as review
 and does not replace the level `agentic-code-review` requires.
+
+For a cross-session or Claude↔Codex handoff, pair the trail with
+`<agentic-implement>/references/resumption.md`. The trail carries decisions; its packet checker
+invalidates proof when the tree/input fingerprints change and carries the review budget forward.
 
 Ideas from the `show-me-your-work` skill and the pause and pickup playbooks of `cursor/plugins`
 pstack (MIT, revision `93b916d4a`), in our own words. The cost of a wrong call in `why`, and the

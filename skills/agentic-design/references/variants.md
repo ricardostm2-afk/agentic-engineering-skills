@@ -7,14 +7,16 @@ procedure (prepare, build, filter, capture, show and record) and does not repeat
 
 ## 1. Prepare
 
-1. Capture the 2 neighbouring screens at the main resolution: the variant must look like the
+1. Reuse valid captures or capture the 2 neighbouring screens at the main resolution: the variant must look like the
    same application beside them. If the screen exists, also capture its current state at the
    target resolutions and project themes: this is the **baseline**. Confirm that the reproduction
    of the current state matches the real app before trusting the variants.
 2. Prepare realistic synthetic data: the quantity the caller measured (not 3 rows), long names,
    empty values, accents. Never real people's data.
-3. For flows and information architecture, references are mature products in the category and
-   current primary sources, with source and date (`ui-without-slop.md` §1), never galleries.
+3. Start from supplied/project research and approved local patterns. Use external research only
+   for a material unknown, time-sensitive claim or explicit request. When needed, use mature
+   products in the category and primary sources with source/date (`ui-without-slop.md` §1), never
+   galleries. Reuse applicable evidence; choosing variants is not a whole-platform freshness audit.
 
 ## 2. Choose the prototype form
 
@@ -68,10 +70,11 @@ screenshots (contrast against the actual background, density, empty state).
    (`ui-without-slop.md` §7). Read notices, "Allowed" findings and pre-existing findings one by one.
 2. **The checklist** in `ui-without-slop.md` §5, for what a detector cannot see (lists, empty
    states, hierarchy, one dominant action, secondary text, pretend states, the cover-the-logo test).
-3. **Independent critique**: another agent, which did not build the variant, receives the
-   screenshots and task (not the answer you expect), checks them against §2 and §5 of
-   `ui-without-slop.md` and returns findings. Without subagents, make a separate pass yourself
-   and say so when showing it ("non-independent critique").
+3. **Independent critique**: one critic who did not build the variants receives the entire set,
+   screenshots and task (not the answer you expect), checks §2/§5 of `ui-without-slop.md` and
+   returns findings. Follow `variants-mode.md`'s coverage and shared-budget contract; corrections
+   need focused proof, and further critique needs a material uncovered question. Without subagents,
+   make a separate pass yourself and say so when showing it ("non-independent critique").
 
 ## 5. Capture
 
@@ -96,5 +99,7 @@ asks directly, with these options.
 Save in the caller's specified folder (on its own: a temporary folder outside the repository,
 whose path you give the human): screenshots, mockup HTML (or the prototype's route location)
 and `choice.md` with the chosen variant, source of the choice (human or delegated), requested
-adjustments, captured resolutions and themes, and prototype location. The chosen variant becomes
-the **review reference**: compare implementation with these screenshots (`proof.md`).
+adjustments, captured resolutions/themes, prototype location and critique record pointer. The
+chosen variant becomes the **review reference**: compare implementation with these screenshots
+(`proof.md`), preserving approved design decisions. Prototype critique does not establish production
+code correctness; production review covers implementation fidelity and uncovered failures.

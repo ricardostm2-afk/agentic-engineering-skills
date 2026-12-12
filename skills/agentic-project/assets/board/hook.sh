@@ -22,6 +22,12 @@ S=(bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/scrum.sh")
 
 name=""; type=""; model=""; item=""; detail=""; prompt=""; code=""; status=""
 while [ $# -gt 0 ]; do
+  # Validate before shift: a missing value must not loop, or consume the next option as its value.
+  case "$1" in
+    --name|--type|--model|--item|--detail|--prompt|--code|--status)
+      [ $# -ge 2 ] || exit 0
+      case "$2" in --*) exit 0 ;; esac ;;
+  esac
   case "$1" in
     --name) name="${2:-}"; shift 2 ;;
     --type) type="${2:-}"; shift 2 ;;

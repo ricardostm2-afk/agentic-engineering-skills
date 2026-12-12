@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Oldest first · Agentic Skills</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --focus: #0064ce;
+        --ink: #192e36;
+        --fog: #4c6169;
+        --line: #b6c4c5;
+        --paper: #f8f8f3;
+        --good: #086042;
+        --bad: #a62f10;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+      main,
+      header,
+      footer {
+        max-width: 70rem;
+        margin: auto;
+        padding-inline: clamp(1rem, 4vw, 3rem);
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding-block: 1.2rem;
+        border-bottom: 1px solid var(--ink);
+      }
+      header span {
+        margin-left: auto;
+        color: var(--fog);
+        font-size: 0.875rem;
+      }
+      svg {
+        color: var(--good);
+        flex: none;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font:
+          normal clamp(2.4rem, 5vw, 4.2rem) / 1.08 Georgia,
+          serif;
+        letter-spacing: -0.04em;
+        margin-block: 2rem 0.75rem;
+      }
+      h2 {
+        font-size: 1.18rem;
+        line-height: 1.3;
+      }
+      p {
+        max-width: 65ch;
+        color: var(--fog);
+      }
+      main {
+        container-type: inline-size;
+      }
+      .deck {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: clamp(1.75rem, 4vw, 4rem);
+        margin-block: 2rem;
+      }
+      section {
+        min-width: 0;
+        border-top: 2px solid var(--ink);
+        padding-block: 1.2rem;
+      }
+      fieldset {
+        display: flex;
+        gap: 0;
+        min-width: 0;
+        margin: 1.6rem 0 0;
+        padding: 0;
+        border: 0;
+      }
+      fieldset label {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        border: 1px solid var(--ink);
+        padding: 0.65rem 1rem;
+        cursor: pointer;
+        min-height: 46px;
+        font-weight: 600;
+      }
+      label + label {
+        border-left: 0;
+      }
+      label:has(:checked) {
+        background: var(--ink);
+        color: white;
+      }
+      label:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+      input {
+        accent-color: var(--good);
+        margin: 0;
+        width: 1.15rem;
+        height: 1.15rem;
+      }
+      label:has(:focus-visible),
+      select:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+      select {
+        max-width: 100%;
+        margin-block: 0.45rem 1rem;
+        min-height: 46px;
+        border: 1px solid var(--fog);
+        border-radius: 4px;
+        padding: 0.5rem 1.5rem 0.5rem 0.7rem;
+        font: inherit;
+        color: inherit;
+        background: white;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+        padding: 0.9rem 0.25rem;
+      }
+      th {
+        font-weight: 500;
+      }
+      thead th {
+        padding-block: 0.5rem;
+        color: var(--fog);
+        font-size: 0.875rem;
+      }
+      td:last-child,
+      th:last-child {
+        text-align: right;
+      }
+      td:last-child {
+        font-weight: 650;
+      }
+      .error {
+        color: var(--bad);
+      }
+      .ok {
+        color: var(--good);
+      }
+      #status {
+        margin-top: 1rem;
+        font-weight: 600;
+      }
+      #proof {
+        margin-block: 1rem 1.5rem;
+      }
+      #proof th {
+        font-size: 0.925rem;
+      }
+      code {
+        font:
+          0.9375rem/1.6 ui-monospace,
+          Menlo,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      #code {
+        background: var(--ink);
+        color: white;
+        padding: 0.9rem;
+        display: block;
+        margin: 0.9rem 0;
+      }
+      summary {
+        cursor: pointer;
+        min-height: 44px;
+        padding-block: 0.65rem;
+        font-weight: 600;
+      }
+      details {
+        border-block: 1px solid var(--line);
+      }
+      details p {
+        margin-bottom: 1rem;
+      }
+      footer {
+        padding-block: 1.25rem 3rem;
+        color: var(--fog);
+        font-size: 0.875rem;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      @container (max-width:50rem) {
+        .deck {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+          margin-block: 1.5rem;
+        }
+        section {
+          padding-block: 1rem;
+        }
+      }
+      @container (max-width:26rem) {
+        fieldset label {
+          padding: 0.55rem;
+          font-size: 0.92rem;
+        }
+        th,
+        td {
+          font-size: 0.875rem;
+        }
+        #code {
+          padding: 0.75rem;
+          font-size: 0.82rem;
+        }
+      }
+      @media (forced-colors: active) {
+        label:has(:checked) {
+          outline: 2px solid Highlight;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <svg
+        aria-hidden="true"
+        width="30"
+        height="30"
+        viewBox="0 0 30 30"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+      >
+        <path d="M2 5h10M2 15h15M2 25h20M23 3v15m-5-5 5 5 5-5" />
+      </svg>
+      <strong>Agentic Skills</strong><span>Orders API</span>
+    </header>
+    <main>
+      <h1>Oldest first?</h1>
+      <p>
+        Seven tests pass, yet a new order can jump the queue. Change the insertion order, then switch the
+        comparator to see what the tests missed.
+      </p>
+      <noscript>Enable JavaScript for the replay, or run the exercise in the repository README.</noscript>
+      <fieldset>
+        <legend class="sr">Comparator</legend>
+        <label><input type="radio" name="version" value="0" checked />Original</label>
+        <label><input type="radio" name="version" value="1" />Reference fix</label>
+      </fieldset>
+      <div class="deck">
+        <section>
+          <h2><label for="order">Insertion order</label></h2>
+          <select id="order"></select>
+          <table>
+            <caption class="sr">
+              Returned orders compared with the oldest-first contract
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Position</th>
+                <th scope="col">Expected</th>
+                <th scope="col">Returned</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p id="status" role="status"></p>
+        </section>
+        <section>
+          <h2>Checks across all inputs</h2>
+          <table id="proof">
+            <caption class="sr">
+              Local verification results for the selected comparator
+            </caption>
+            <tbody>
+              <tr>
+                <th scope="row">Original tests</th>
+                <td id="existing"></td>
+              </tr>
+              <tr>
+                <th scope="row">New regression test</th>
+                <td id="red"></td>
+              </tr>
+              <tr>
+                <th scope="row">Independent checks</th>
+                <td id="oracle"></td>
+              </tr>
+            </tbody>
+          </table>
+          <h2>Inside <code>src/sort.js</code></h2>
+          <code id="code"></code>
+          <p id="reason"></p>
+        </section>
+      </div>
+      <details>
+        <summary>Reproduce the failure locally</summary>
+        <p>
+          Run <code>node tools/demo.mjs</code> from the repository. Open the printed folder, add the newest
+          order before the oldest and assert that the list returns the oldest first. Run that test before
+          editing the comparator, then repeat after the fix.
+        </p>
+        <p>
+          The independent checker tries six permutations, verifies the sign of the comparison and covers empty
+          lists, single orders and ties. This page replays saved runs of the actual fixture and reference
+          code.
+        </p>
+      </details>
+    </main>
+    <footer>Local fixture · Synthetic orders · No account required</footer>
+    <script src="outcomes.js"></script>
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const names = { old: 'Oldest', mid: 'Middle', recent: 'Newest' };
+      const dates = { old: '31 Dec 2025', mid: '1 Feb 2026', recent: '12 Feb 2026' };
+      const expected = ['old', 'mid', 'recent'];
+      const menu = byId('order');
+      for (const [i, row] of outcomes[0].orders.entries()) {
+        menu.add(new Option(row.input.map((k) => names[k]).join(' → '), i));
+      }
+      menu.value = '4';
+      function result(node, value, ok) {
+        node.textContent = value;
+        node.className = ok ? 'ok' : 'error';
+      }
+      function render() {
+        const version = Number(document.querySelector('input:checked').value);
+        const stage = outcomes[version],
+          selected = Number(menu.value);
+        const output = stage.orders[selected].output;
+        byId('rows').replaceChildren();
+        output.forEach((actual, i) => {
+          const row = byId('rows').insertRow(),
+            heading = document.createElement('th');
+          heading.scope = 'row';
+          heading.textContent = i + 1;
+          row.append(heading);
+          row.insertCell().textContent = dates[expected[i]];
+          const ok = expected[i] === actual;
+          result(row.insertCell(), dates[actual] + (ok ? '' : ' ×'), ok);
+        });
+        const count = stage.checks.filter(Boolean).length,
+          total = stage.checks.length;
+        result(byId('existing'), stage.tests + ' of ' + stage.tests, true);
+        result(byId('red'), stage.regression ? 'Pass' : 'Fail', stage.regression);
+        result(byId('oracle'), count + ' of ' + total, count === total);
+        byId('code').textContent = stage.source;
+        byId('reason').textContent = version
+          ? 'Subtraction yields a negative number, zero or a positive number. Earlier orders can now move ahead of later ones.'
+          : 'The comparison returns a boolean. It can become zero or one, but never a negative number. The sort can leave earlier dates behind.';
+        const ok = stage.checks[selected + 1];
+        result(
+          byId('status'),
+          (ok ? 'In order. ' : 'Out of order. ') +
+            names[output[0]] +
+            ' arrives first. ' +
+            count +
+            ' of ' +
+            total +
+            ' checks pass.',
+          ok,
+        );
+      }
+      menu.addEventListener('change', render);
+      document.querySelector('fieldset').addEventListener('change', render);
+      render();
+    </script>
+  </body>
+</html>

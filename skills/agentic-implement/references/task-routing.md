@@ -1,0 +1,52 @@
+# Route the writing task
+
+Read this before planning or delegation. Level measures what remains to decide/discover,
+not review risk. User/project rules and explicit level choices win; never lower required review.
+
+## Short first
+
+A task is **short** when expected behavior, cause and contract are closed by local evidence and
+it is one coherent line of work the current session can hold: typically up to ~6 files and ~300
+changed lines, tests included.
+
+The orchestrator handles short tasks with `agentic-implement`, without a brief or agent. State
+`level: short — <why>`; do not load model/launch policy. Select proof using that skill's step 3.
+The actual diff still decides review: the repo's sensitive zones, hooks, CI and installers keep
+their lenses, and the writer does not review when an independent lens is required. If scope or
+uncertainty exceeds these limits, return to caller triage **before dependent work**.
+
+## Otherwise: well-defined or complex
+
+Before calling a task complex, close what you can from local evidence or split dependent steps.
+Ask these four questions in order; stop at the first that leads to **complex**:
+
+1. **Unknown cause?** Still unknown after trace, named file and recent history, or a race to
+   diagnose. A probable cause is a hypothesis the writer proves red first.
+2. **Design that only shows in the code?** A contract/schema/module needs a code experiment.
+3. **Steps not enumerable?** The refactor is too coupled to list its steps.
+4. **Already failed?** A well-defined agent failed once; the new brief carries the premise the
+   agent returned from step 5 of `agentic-implement`.
+
+Passed all four: **well-defined**. New design, delicate logic and multiple areas are not complex
+when the brief already decides them. Fixing an Important the orchestrator reproduced and wrote
+a rule for is well-defined. A sensitive zone affects **review risk**, not this level; carry its
+invariants/refusal tests. The human may force the level.
+
+## Direct execution or delegation
+
+Direct execution is the default beyond short too: a closed lane runs in the current session,
+retaining required independent review. Delegate only two or more independent closed lanes
+(disjoint files, no ordering) worth running in parallel, specialist work, or by explicit policy;
+never for size or risk alone. A delegated writer starts without this context: its brief names
+exact files/lines, expected behavior and the proving command.
+
+## Brief contract (delegated work only)
+
+The launch guard reads these exact forms; complex labels match the questions in lowercase:
+
+- `level: well-defined — decisions closed: <which>`;
+- `level: complex — <unknown cause|design that only shows in the code|steps not enumerable|already failed>: <detail>`;
+- `level: <level> — forced by the human: <their words>`.
+
+For a real handoff, model/provider/launch follow `references/choosing-the-agent.md` §2–§4.
+Other scales: `<agentic-code-review>/references/risk-levels.md`, “Three scales”.

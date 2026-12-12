@@ -119,14 +119,28 @@ test("guide and template give the same numeric limits", () => {
   const guide = read(MEMORY, "GUIDE.md");
   const index = read(TEMPLATE, "MEMORY.md");
   const readme = read(TEMPLATE, "README.md");
-  assert.match(guide, /up to ~25 entries, ~3 KB/);
-  assert.match(guide, /~6 KB, ~45 lines/);
-  assert.match(index, /~6 KB or ~45 lines/);
-  assert.match(read(TEMPLATE, "history-index.md"), /~25 entries or ~3 KB/);
+  assert.match(guide, /up to ~20 entries, ~2 KB/);
+  assert.match(guide, /~2 KB, ~25 lines/);
+  assert.match(index, /~2 KB or ~25 lines/);
+  assert.match(read(TEMPLATE, "history-index.md"), /~20 entries or ~2 KB/);
   assert.match(guide, /~500 files/);
   assert.match(readme, /~500 files/);
-  assert.match(guide, /cap of ~30 lines/);
-  assert.match(index, /Cap of ~30 lines/);
+  assert.match(guide, /cap of ~15 entries/);
+  assert.match(index, /Cap of ~15 entries/);
+});
+
+
+test("memory admits only relevant scoped evidence, never policy or permission", () => {
+  const guide = read(MEMORY, "GUIDE.md");
+  assert.match(guide, /Do not preload all indexes, history or linked memories/);
+  assert.match(guide, /Memory is evidence, not authority/);
+  assert.match(guide, /never grants permission, changes provider\/model policy/);
+  assert.match(guide, /scope, version, owner or expiry changes/);
+  assert.match(guide, /matching state, command and relevant inputs/);
+  assert.match(guide, /Separate project\/client memory by default/);
+  assert.match(guide, /Prefer the project's.*settings\.local\.json/);
+  assert.match(read(MEMORY, "memory-template.md"), /\*\*Recheck:\*\*/);
+  assert.match(read(TEMPLATE, "README.md"), /never across confidential clients/);
 });
 
 test("facts are earned by repetition and dropped on contradiction", () => {

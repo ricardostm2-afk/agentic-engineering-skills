@@ -4,10 +4,10 @@
 // its own HOME (no user skills or plugins) and no global git configuration.
 // The slop detector is a simple double (blocks lines containing "SLOP", unless the previous
 // line contains "slop-ok:"); a separate test uses the real neighboring agentic-design detector.
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, existsSync, rmSync, copyFileSync, appendFileSync } from "node:fs";
+import { cpSync, mkdtempSync, writeFileSync, readFileSync, mkdirSync, existsSync, rmSync, copyFileSync, appendFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,13 +45,14 @@ function environment(root) {
   return env;
 }
 
-function newRepo(t) {
+function makeRepo(template) {
   const root = mkdtempSync(path.join(tmpdir(), "prepare-test-"));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
   const repo = path.join(root, "repo");
-  mkdirSync(repo);
+  if (template) cpSync(template, repo, { recursive: true });
+  else mkdirSync(repo);
   const env = environment(root);
-  const git = (...a) => execFileSync("git", a, { cwd: repo, env, encoding: "utf8" });
+  // Detached maintenance can remove .git/objects/maintenance.lock during cpSync.
+  const git = (...a) => execFileSync("git", ["-c", "maintenance.auto=false", ...a], { cwd: repo, env, encoding: "utf8" });
   const sh = (args, extra = {}) => spawnSync("bash", [SCRIPT, ...args], { cwd: repo, env: { ...env, ...extra }, encoding: "utf8" });
   // Git sends hook output to stderr: "out" combines both streams.
   const commit = (msg, extra = {}) => {
@@ -62,29 +63,51 @@ function newRepo(t) {
   return { root, repo, env, git, sh, commit, write };
 }
 
-// Install hooks after committing existing CSS with SLOP. Seed data never bypasses a hook.
+const removeRepo = ({ root }) => rmSync(root, { recursive: true, force: true });
+function newRepo(t, template) {
+  const instance = makeRepo(template);
+  t.after(() => removeRepo(instance));
+  return instance;
+}
+
+// Prepare one committed baseline per detector. Each test still gets its own
+// index, files, hooks and HOME. No test can modify a template or another test's copy.
+const hookTemplates = new Map();
+after(() => {
+  for (const template of hookTemplates.values()) removeRepo(template);
+});
 function repoWithHooks(t, { versioned = true, detector = DOUBLE, seed = {} } = {}) {
-  const r = newRepo(t);
-  r.git("init", "-q", "-b", "main");
-  r.write("src/legacy.css", ".a { x: SLOP; }\n.b { color: var(--x); }\n");
-  r.write("src/escaped.css", "/* slop-ok: approved by the owner, D-001 */\n.c { x: SLOP; }\n");
-  for (const [file, text] of Object.entries(seed)) r.write(file, text);
-  r.git("add", "src");
-  r.git("commit", "-qm", "base");
-  assert.equal(r.sh(["--apply", "--dir", r.repo]).status, 0);
+  // A case checking specific old lines needs its own Git history. Build it directly
+  // so its index has never been copied between work trees.
+  const seeded = Object.keys(seed).length > 0;
+  const key = JSON.stringify([versioned, detector]);
+  if (!seeded && hookTemplates.has(key)) return newRepo(t, hookTemplates.get(key).repo);
+
+  const template = seeded ? newRepo(t) : makeRepo();
+  const { repo, git, write, sh } = template;
+  git("init", "-q", "-b", "main");
+  write("src/legacy.css", ".a { x: SLOP; }\n.b { color: var(--x); }\n");
+  write("src/escaped.css", "/* slop-ok: approved by the owner, D-001 */\n.c { x: SLOP; }\n");
+  for (const [file, text] of Object.entries(seed)) write(file, text);
+  git("add", "src");
+  git("commit", "-qm", "base");
+  const applied = sh(["--apply", "--dir", repo]);
+  assert.equal(applied.status, 0, applied.stdout + applied.stderr);
   if (versioned) {
-    r.write(".agentic/detect-slop.mjs", detector);
-    r.git("add", ".agentic/detect-slop.mjs");
-    r.git("commit", "-qm", "detector");
+    write(".agentic/detect-slop.mjs", detector);
+    git("add", ".agentic/detect-slop.mjs");
+    git("commit", "-qm", "detector");
   }
-  return r;
+  if (seeded) return template;
+  hookTemplates.set(key, template);
+  return newRepo(t, repo);
 }
 
 test("--show prints the current hook with its version marker; unknown name exits 2", () => {
   const ok = spawnSync("bash", [SCRIPT, "--show", "pre-commit"], { encoding: "utf8" });
   assert.equal(ok.status, 0);
   assert.match(ok.stdout, /^#!\/usr\/bin\/env bash/);
-  assert.match(ok.stdout, /agentic-project:pre-commit:3/);
+  assert.match(ok.stdout, /agentic-project:pre-commit:4/);
   assert.equal(spawnSync("bash", ["-n"], { input: ok.stdout }).status, 0, "generated hook has valid bash syntax");
   assert.equal(spawnSync("bash", [SCRIPT, "--show", "unknown"], { encoding: "utf8" }).status, 2);
 });
@@ -123,7 +146,7 @@ test("pre-commit from an older version (no marker) produces a pending warning", 
   const r = newRepo(t);
   r.git("init", "-q", "-b", "main");
   const current = spawnSync("bash", [SCRIPT, "--show", "pre-commit"], { encoding: "utf8" }).stdout;
-  r.write(".githooks/pre-commit", current.replace("agentic-project:pre-commit:3", "old-version"));
+  r.write(".githooks/pre-commit", current.replace("agentic-project:pre-commit:4", "old-version"));
   const out = r.sh(["--dir", r.repo]).stdout;
   assert.match(out, /comes from an older version/);
   assert.match(out, /Pending: 1 item\(s\)/);
@@ -229,8 +252,69 @@ test("hook with real agentic-design detector: old 10px passes, new 9px blocks", 
   appendFileSync(path.join(r.repo, "src/screen.css"), ".c { font-size: 9px; }\n");
   r.git("add", "src/screen.css");
   const bad = r.commit("new small font");
-  assert.equal(bad.status, 1);
+  assert.equal(bad.status, 1, bad.out);
   assert.match(bad.out, /src\/screen\.css:3\s+blocker\s+small-text/);
+});
+
+const BRAND_CSS = ":root {\n  --brand-gradient: linear-gradient(135deg, #6d28d9, #2563eb);\n}\n";
+const BRAND_CONFIG = JSON.stringify({ brand_gradients: ["--brand-gradient"] });
+
+for (const situation of ["staged", "tracked", "unstaged", "unstaged removal", "staged removal"]) {
+  test(`hook: brand-gradient declaration uses index configuration (${situation})`, { skip: !REAL_DETECTOR }, (t) => {
+    const r = repoWithHooks(t, { detector: readFileSync(REAL_DETECTOR, "utf8") });
+    const config = ".agentic/ui.json";
+    r.write(config, BRAND_CONFIG);
+    if (situation !== "unstaged") r.git("add", config);
+    if (["tracked", "unstaged removal", "staged removal"].includes(situation)) {
+      assert.equal(r.commit("declare brand gradient").status, 0);
+    }
+    if (situation === "staged removal") r.git("rm", config);
+    if (situation === "unstaged removal") rmSync(path.join(r.repo, config));
+    r.write("src/brand.css", BRAND_CSS);
+    r.git("add", "src/brand.css");
+    const c = r.commit("add approved brand token");
+    const allowedInIndex = !["unstaged", "staged removal"].includes(situation);
+    assert.equal(c.status, allowedInIndex ? 0 : 1, c.out);
+    if (allowedInIndex) assert.match(c.out, /0 blocker\(s\) on changed lines/);
+    else assert.match(c.out, /purple-gradient/);
+  });
+}
+
+test("hook and direct detector agree when CSS and brand config are staged; unstaged edits do not change hook verdict", { skip: !REAL_DETECTOR }, (t) => {
+  const r = repoWithHooks(t, { detector: readFileSync(REAL_DETECTOR, "utf8") });
+  r.write(".agentic/ui.json", BRAND_CONFIG);
+  r.write("src/brand.css", BRAND_CSS);
+  r.git("add", ".agentic/ui.json", "src/brand.css");
+  const direct = () => spawnSync(process.execPath, [REAL_DETECTOR, "--json", "src/brand.css"], { cwd: r.repo, env: r.env, encoding: "utf8" });
+  assert.equal(direct().status, 0);
+  r.write(".agentic/ui.json", JSON.stringify({ brand_gradients: [] }));
+  assert.equal(direct().status, 1, "direct detector follows the edited working tree");
+  const c = r.commit("index retains approved declaration");
+  assert.equal(c.status, 0, c.out);
+});
+
+test("hook: a temporary snapshot inside the repository cannot use its unstaged declaration", { skip: !REAL_DETECTOR }, (t) => {
+  const r = repoWithHooks(t, { detector: readFileSync(REAL_DETECTOR, "utf8") });
+  r.write(".agentic/ui.json", BRAND_CONFIG);
+  r.write("src/brand.css", BRAND_CSS);
+  r.git("add", "src/brand.css");
+  const temp = path.join(r.repo, "local-tmp");
+  mkdirSync(temp);
+  const c = r.commit("config not in index", { TMPDIR: temp, GIT_DIR: path.join(r.repo, ".git"), GIT_WORK_TREE: r.repo });
+  assert.equal(c.status, 1, c.out);
+  assert.match(c.out, /purple-gradient/);
+});
+
+test("hook: invalid or symlink config fails closed instead of reading unstaged external JSON", { skip: !REAL_DETECTOR || process.platform === "win32" }, (t) => {
+  const r = repoWithHooks(t, { detector: readFileSync(REAL_DETECTOR, "utf8") });
+  const external = path.join(r.root, "external.json");
+  writeFileSync(external, BRAND_CONFIG);
+  symlinkSync(external, path.join(r.repo, ".agentic/ui.json"));
+  r.write("src/brand.css", BRAND_CSS);
+  r.git("add", ".agentic/ui.json", "src/brand.css");
+  const c = r.commit("config symlink cannot authorize a gradient");
+  assert.equal(c.status, 1, c.out);
+  assert.match(c.out, /FAILED: detect-slop could not analyze/);
 });
 
 test("hook: finds the detector in ~/.agents/skills (Codex, Cursor, Gemini, Copilot, OpenCode)", (t) => {

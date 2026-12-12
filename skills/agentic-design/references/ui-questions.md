@@ -80,6 +80,7 @@ state on a neighbouring screen.
 | Can everything be done by keyboard? What is the focus order? | Focus order = visual order; visible focus; Enter/Escape with their usual meaning; shortcuts for frequent use. |
 | Contrast and size | The minimums in `ui-without-slop.md` §3 (contrast, targets, reflow), measured on the painted value. A stricter project target takes precedence. |
 | Screen reader | Labels on fields and icon-only buttons; announce asynchronous changes (`aria-live`); no decisions available only through hover or a tooltip (B24). |
+| Will an assistant or browser agent operate this screen, and which actions must stay with a person? | Names and real controls always (`operable-ui.md` §1); list the irreversible actions that need confirmation. An agent bridge or WebMCP only when the product asks for it: a dependency decision (`operable-ui.md` §3). |
 
 ## 7. Responsive behaviour
 

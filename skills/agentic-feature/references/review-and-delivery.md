@@ -1,6 +1,6 @@
 # Verification and delivery (steps 6 and 7)
 
-Independent review belongs to sibling agentic-code-review (`<agentic-code-review>/SKILL.md`, located
+Review belongs to sibling agentic-code-review (`<agentic-code-review>/SKILL.md`, located
 as SKILL.md says): level/lenses, models/ceiling, consolidation/confirmation, labels/proof, responses/
 rounds, post-review commits/rebase, undo/Review: line (`<agentic-code-review>/references/panel-and-rounds.md`).
 Here only feature-specific handoff/results, verification, traps, delivery.
@@ -13,23 +13,30 @@ Here only feature-specific handoff/results, verification, traps, delivery.
    - base (before preparation commit), reviewed SHA (HEAD to integrate);
    - spec, plan, approved Research paths (spec summary Research line and research-notes.md, or trivial
      Reading line: standards lens checks dependencies/new patterns);
-   - UI: variants/choice.md, chosen screenshots, absolute agentic-design path for UI review mode;
-   - round 2 onward: closed findings and responses.
-2. **Each returning Important** fixed per step 5 (new agentic-implement brief or implementation.md
-   §4 short form), after reproduction (panel-and-rounds.md §6). Unreproduced is not fixed: respond
-   “wrong: not reproduced” with attempt. Every Important gets response (§8) before delivery;
-   unanswered security Important leaves feature unfinished.
+   - UI: selected mode, variants/choice.md when one exists, chosen or preserved-baseline screenshots,
+     exact `<agentic-design>/references/review-mode.md` path and relevant proof scope;
+   - prior pilot/lane/UI coverage, findings/responses and remaining change-level budget (§1/§9);
+     assign only uncovered delta/integration questions, combining compatible lenses under §3.
+2. **Each returning Important** is handled by the existing author or orchestrator per step 5;
+   create a new writer brief only for a useful handoff. Reuse reproduction proof or reproduce under
+   panel-and-rounds.md §6 before fixing. A narrow proven correction and checked diff use §9's
+   closure rule without automatically launching a reviewer or new round. Use “wrong” only when
+   evidence disproves the claim; missing setup/inconclusive attempts stay unconfirmed under §6.
+   Every Important gets a response (§8); unresolved required coverage/security leaves the feature unfinished.
 3. **Reviewer acceptance test** (spec lens), file only for Complete (panel-and-rounds.md §3):
    author integrates unchanged before next round or main integration. Failure is Important.
 4. **Direction** (challenges approved spec-summary approach): not fixed in review. Human under
    Needs you for product, backlog for technical matters.
 5. **Pre-existing**: report line goes to retro, outside backlog and incidental fixes.
-6. **At round limit** with open Important, review stops for human decision and summary: feature
-   unfinished until decision (rethink, split, accept with reason).
+6. **At the round or change-level budget limit** with open Important, stop for human decision:
+   feature unfinished until decision (rethink, split, accept with reason).
 
 ## Verification
 
-After review/fixes on combined branch:
+After review/fixes on the combined branch, match each required check to existing proof under
+`<agentic-implement>/references/evidence.md`. Reuse exact valid evidence and run missing/invalid
+checks. New combined or rebased states need affected integration proof; run the full required gate
+on the final combined state. Moving between roles is not itself an invalidation or another review.
 
 1. **speckit-converge** (with Spec Kit): compare code/spec/plan/tasks, add missing work. New tasks
    return to step 5. Without Spec Kit compare manually to light spec.
@@ -37,10 +44,11 @@ After review/fixes on combined branch:
    14 skipped for missing database” is not green.
 3. **End to end**: complete user path against running app (real HTTP or browser on real screen),
    not just separate services.
-4. **UI**: agentic-design review proof (`<agentic-design>/references/proof.md`): actual running-app
-   screenshots of agreed states (data, empty, loading, error, no permission, dense), target resolutions,
-   project themes, compared to chosen variant; rerun detector after fixes, exit 0 on diff lines.
-   Unagreed differences are findings. Test keyboard and smallest resolution.
+4. **UI**: follow the selected mode and proportional scope in
+   `<agentic-design>/references/proof.md`: a correction needs the reported screen before/after;
+   new screens/redesigns need agreed states, resolutions, themes and interaction evidence against
+   the chosen variant. Reuse matching screenshots/detector proof; changed UI invalidates affected
+   evidence. Unagreed differences are findings. Test the affected keyboard/reflow behavior.
 5. **Traps** below: every line.
 
 Proof format for board/final message:
@@ -58,7 +66,7 @@ Each trap → prevention. Check in review and whenever writing/assessing tests.
 1. **Measure before planning**: building existing behavior → Reading before any plan, with paths;
    mandatory search for Reuse/Missing connection suggestions.
 2. **Author test inherits author error**: wrong query and accepting test → independent reviewer
-   checks tests, adds own spec-based acceptance (panel-and-rounds.md §3).
+   derives acceptance from intent; reuse valid independent proof or add it per panel-and-rounds.md §3.
 3. **Primitive proof is not connection proof**: tested engine not called by route/screen → at
    least one real end-to-end test (gesture/request → route → engine → observed effect), fails
    when connection removed.
@@ -74,15 +82,16 @@ Each trap → prevention. Check in review and whenever writing/assessing tests.
 8. **Commit claims absent work**: message describes excluded files/work → before push compare
    git show --stat and diff/message; git add only changed files.
 9. **Tight timeouts/orphans hang suite**: timeout fitted to fast machine, live child server/browser
-   → `<agentic-implement>/references/tests.md` “Timeouts and child processes”; check diff, run suite
-   twice consecutively without hanging.
+   → `<agentic-implement>/references/tests.md` “Timeouts and child processes”; run the affected
+   suite twice only when process lifecycle changed or an observed orphan/hang is under investigation.
 10. **Non-null default hides wrong query**: wrong read yields plausible default rather than error
     → distinguishing dates/customers/values, each indicator observed twice: normal and seeded defect.
 
 ## Delivery (step 7)
 
-0. **Radar** (current-research.md “Project radar”): update before final commit, same commit or
-   separate docs(radar) before push. One row per used/tried/rejected result with source/date.
+0. **Radar** (current-research.md “Project radar”): update new/materially refreshed research before
+   final commit, same commit or separate docs(radar) before push. No duplicate refresh for reused
+   evidence. One row per consequential used/tried/rejected result with source/date.
    New entries never directly Adopt. Without radar, propose under Needs you, do not create.
 1. **Commits**: one topic each, why and proving command/result. Standard/Complete integration
    commit body also Risk: (what can fail/for whom), How to undo:, Review: per panel-and-rounds.md
