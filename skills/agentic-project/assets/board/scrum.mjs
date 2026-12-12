@@ -842,7 +842,7 @@ function show(pos, op) {
 
 // ------------------------------------------------------------------ export and metrics
 function git(args, timeout = 30000) {
-  if (!REPO) return null
+  if (!REPO || !fs.existsSync(REPO)) return null
   const r = spawnSync('git', ['-C', REPO, ...args], {
     encoding: 'utf8', timeout, maxBuffer: 128 << 20,
     // No GIT_SSH_COMMAND: it would hide a repository's core.sshCommand (its own key).

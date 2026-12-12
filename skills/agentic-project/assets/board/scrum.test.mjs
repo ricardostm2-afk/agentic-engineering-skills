@@ -28,16 +28,17 @@ const environment = (dir, extra = {}) => ({
   ...withoutScrum(), SCRUM_DIR: dir, SCRUM_OFFLINE: '1', SCRUM_REPO: path.join(dir, 'no-repo'), SCRUM_NOW: NOW, TZ: 'Europe/London', ...extra,
 })
 const jsonLine = (s) => (s.trim() ? JSON.parse(s) : null)
+// Set the file worker timezone before creating the thread. Date uses the process timezone.
+process.env.TZ = 'Europe/London'
 const fastCli = createCliAdapter(CLI)
 function scrumProcess(dir, args, extra) {
   const r = spawnSync(process.execPath, [CLI, ...args], { env: environment(dir, extra), encoding: 'utf8' })
   return { code: r.status, stdout: r.stdout, stderr: r.stderr, out: jsonLine(r.stdout), err: jsonLine(r.stderr) }
 }
-function fastScrum(dir, args, extra) {
+function scrum(dir, args, extra) {
   const r = fastCli(args, environment(dir, extra))
   return { code: r.code, stdout: r.stdout, stderr: r.stderr, out: jsonLine(r.stdout), err: jsonLine(r.stderr) }
 }
-const scrum = scrumProcess
 function okProcess(dir, args, extra) {
   const r = scrumProcess(dir, args, extra)
   assert.equal(r.code, 0, `scrum ${args.join(' ')} → ${r.code} ${r.stderr}`)
@@ -45,7 +46,7 @@ function okProcess(dir, args, extra) {
   return r.out
 }
 function ok(dir, args, extra) {
-  const r = fastScrum(dir, args, extra)
+  const r = scrum(dir, args, extra)
   assert.equal(r.code, 0, `scrum ${args.join(' ')} → ${r.code} ${r.stderr}`)
   assert.equal(r.stdout.trim().split('\n').length, 1, 'one JSON line')
   return r.out
@@ -131,13 +132,25 @@ async function renderExport(dir) {
 }
 
 // Synthetic repository: origin/main with specs, verification/deployment notes and an active branch.
+let template
 function createRepo(base) {
-  const r = path.join(base, 'repo')
-  fs.mkdirSync(r)
-  const g = (args, when, extra = {}) => execFileSync('git', [
+  if (!template) template = seedRepo(newDir())
+  const dir = path.join(base, 'repo')
+  fs.cpSync(template.dir, dir, { recursive: true })
+  return { ...template, dir, g: gitAt(dir) }
+}
+
+function gitAt(r) {
+  return (args, when, extra = {}) => execFileSync('git', [
     '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null',
     '-C', r, ...args,
   ], { encoding: 'utf8', env: { ...process.env, ...(when && { GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when }), ...extra } }).trim()
+}
+
+function seedRepo(base) {
+  const r = path.join(base, 'repo')
+  fs.mkdirSync(r)
+  const g = gitAt(r)
   const write = (f, s) => { fs.mkdirSync(path.dirname(path.join(r, f)), { recursive: true }); fs.writeFileSync(path.join(r, f), s) }
   g(['init', '-q', '-b', 'main'])
   write('specs/003-old/tasks.md', '# Tasks: Old\n- [x] T1\n- [x] T2\n')
@@ -157,7 +170,7 @@ function createRepo(base) {
   g(['notes', '--ref=tests', 'add', '-m', JSON.stringify({ result: 'green', at: '2026-10-15T10:00:00.000Z', duration_s: 1500.4 }), head])
   g(['notes', '--ref=tests', 'add', '-m', JSON.stringify({ profile: 'impact', status: 'fail', complete: false, sha: c1, created_at: '2026-10-14T09:00:00.000Z', seconds: 300 }), c1])
   g(['notes', '--ref=deploy', 'add', '-m', JSON.stringify({ sha: head, when: '2026-10-15T11:00:00Z', smoke: { passed: 15, failed: 0 }, rollback: 'app:rollback-x' }), head])
-  return { dir: r, c1, head, g }
+  return { dir: r, c1, head }
 }
 // Board configuration in the synthetic repository (<repo>/.agentic/board/config.json).
 function configure(repo, cfg) {
@@ -853,8 +866,8 @@ test('export: quickly trims months of state (3000 items, ~2 MB), only as much as
 test('errors: invalid command/option/field or missing arguments exit nonzero with JSON on stderr', () => {
   const d = newDir()
   const did = ok(d, ['decision', 'add', '--question', 'Publish now?', '--recommendation', 'yes']).decision.id
-  assert.deepEqual(fastScrum(d, ['show', 'decisions']), scrumProcess(d, ['show', 'decisions']))
-  const adapterFailure = fastScrum(d, ['unknown'])
+  assert.deepEqual(scrum(d, ['show', 'decisions']), scrumProcess(d, ['show', 'decisions']))
+  const adapterFailure = scrum(d, ['unknown'])
   const processFailure = scrumProcess(d, ['unknown'])
   assert.deepEqual(adapterFailure, processFailure, 'worker adapter preserves the real CLI entrypoint failure exactly')
   assert.equal(did, 'd-20261015-publish-now')

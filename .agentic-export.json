@@ -1550,7 +1550,7 @@
       "mode": 420
     },
     "skills/agentic-project/assets/board/scrum.mjs": {
-      "sha256": "ca85f5c336b05af6f71379e64b5ab551eadcb39bca4f7c9918bebc6ed8b635b4",
+      "sha256": "9002f8da4dd36baf662386c3847b3f5918b78ecbcc6b946578284466d57b0912",
       "mode": 493
     },
     "skills/agentic-project/assets/board/scrum.sh": {
@@ -1558,7 +1558,7 @@
       "mode": 493
     },
     "skills/agentic-project/assets/board/scrum.test.mjs": {
-      "sha256": "203a6cc12d6c43ba92ac9351ef5f5ac4fdb4f6ff9f0a3b68c7ad227b26e130e2",
+      "sha256": "231f6ed1f46bf6bff51b204a1cfb24babc17afa07299b7cd4662a2b27d3797c8",
       "mode": 420
     },
     "skills/agentic-project/assets/decisions.template.md": {
