@@ -107,7 +107,7 @@
       "targetPath": "skills/agentic-tool-design/SKILL.md",
       "mode": "adapted",
       "reason": "Generic English adaptation: removes REA-local commands and contracts while preserving method and distinguishing scope.",
-      "targetSha256": "8499ef39e5986d56d0f045c05e7bbe215405bb0b99986fdc2829bdbbf5dd8987"
+      "targetSha256": "dce8f9056da2bd4f097123843759e1a8fe39c8a142ee322715222f1ada17b0b2"
     },
     {
       "upstream": "rea",
@@ -242,7 +242,7 @@
       "targetPath": "skills/agentic-fix/references/diagnosis.md",
       "mode": "adapted",
       "reason": "English adaptation of diagnosing-bugs phases after the red cycle: secrets, minimization, falsifiable hypotheses, instrumentation and closure, with history evidence added. The human checkpoint before testing hypotheses is optional; the human-loop script and GLOSSARY.md/ADR references are omitted.",
-      "targetSha256": "51a8dbc5dd1f653d278640d13672f580ffa00fffb21d723e0f6dfe0b13374f2b"
+      "targetSha256": "012f919bca25906337d96966540b9bd4904d6bbb56767cbea501860960270077"
     },
     {
       "upstream": "mattpocock",

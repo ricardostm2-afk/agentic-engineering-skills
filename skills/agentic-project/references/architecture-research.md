@@ -60,6 +60,8 @@ budget on the same runtime/support page or repeat research merely because anothe
 2. **Discover only open categories.** Use primary release/registry/documentation sources for
    the affected components. Do not rebuild the chosen stack from memory or investigate all
    categories. For a new choice, include a mature stable option meeting the current constraints.
+   For an LLM agent runtime, framework or observability choice, start from
+   `<agentic-feature>/references/agent-applications.md`.
 3. **Compare useful dimensions.** Research only dimensions that distinguish the viable options:
    - versions/support and relevant migration or compatibility changes;
    - official costs for the stated usage assumptions, labeled estimates where uncertain;

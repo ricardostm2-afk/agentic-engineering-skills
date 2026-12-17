@@ -34,6 +34,7 @@ take precedence when they do the same job.
 | Code review: feature diff (agentic-feature calls at step 6), branch, PR or agent work; includes the security lens (`security-review` in Claude Code) | `agentic-code-review` (this set; `agentic-skills:agentic-code-review` in plugin) | Skill | read `<agentic-code-review>/SKILL.md` and follow it; without the skill, review remains undone |
 | Author self-review before requesting review (optional; not an agentic-code-review lens) | `mattpocock-skills:code-review` | Skill | — |
 | Simplifying one's own diff before review (author, optional) | `simplify` (Claude Code), targeting `<lane-base>...HEAD` (if it reviews only the current diff, use a disposable worktree with `git reset --soft <lane-base>`) | Skill | agentic-implement's minimal change (step 4) |
+| Product that runs an LLM agent (LangGraph, LangChain, LangSmith or another agent SDK) | `<agentic-feature>/references/agent-applications.md` (this set) | Read | layer choice, current API from official docs, tests vs evals, tracing with data authorization |
 | External facts (APIs, documentation) | `mattpocock-skills:research` | Skill | read and cite primary sources |
 | Fixing a bug, regression or incident (root cause, defect class, red and green) | `agentic-fix` (this set; `agentic-skills:agentic-fix` in plugin) | Skill | reproduce → hypothesis → measure → fix → test |
 | Writing `AGENTS.md`, skills, agent docs | `mattpocock-skills:writing-for-agents` | Skill | `agents-md.md` |

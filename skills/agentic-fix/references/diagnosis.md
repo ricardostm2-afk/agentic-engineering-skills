@@ -24,6 +24,8 @@ Before theorizing, gather what the system already knows about the defect:
 - `git blame` on the path's lines: the commit and message introducing them;
 - PRs and issues linked to those commits;
 - logs and errors from the environment showing the defect, without personal data;
+- for an LLM agent, the failing run's trace and checkpoint history
+  (agentic-feature's `agent-applications.md`, “Tracing and diagnosis”);
 - a working twin: code in this repo that does the same job and works, or the reference the broken
   code follows, read to the end. List every difference between the two paths, however small,
   before ruling any of them out.
