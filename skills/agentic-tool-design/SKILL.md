@@ -42,7 +42,7 @@ For large responses, provide summaries/selection/stable pagination with access t
 
 Declare process, file, network, UI and mutation effects. Static analysis did not observe runtime; attaching to a process does not automatically transfer ownership of it. Contract structure must preserve the target and lifecycle the user actually chose, without silently expanding scope.
 
-Read [contracts and resources](references/contracts.md) when providers, shared resources, cancellation or cleanup are involved.
+Read [contracts and resources](references/contracts.md) when providers, shared resources, cancellation or cleanup are involved. Tools inside an LLM agent framework: also agentic-feature's `agent-applications.md`.
 
 ## Prove and deliver
 

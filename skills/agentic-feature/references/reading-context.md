@@ -18,6 +18,7 @@ change the answer. The table is conditional, not a checklist to fill for every f
 | Access or trust boundaries | Existing enforcement for the affected operation and required refusal tests. Confirm the trusted boundary when permissions/isolation matter; do not invent a server or permission model for an offline/local feature. |
 | Verification — every change | Relevant tests, exact project commands and prerequisites. Reuse applicable baseline proof under `<agentic-implement>/references/evidence.md`; run only missing/invalidated proof needed for the decision. |
 | Visible UI changes | Existing tokens/components, affected states and only the neighbouring screens needed to preserve context. Reuse valid screenshots; no fixed screenshot or neighbour quota. Backend-only changes need no UI survey. |
+| LLM agent product | Agent stack and versions in use; then `references/agent-applications.md`. |
 | History or operational state | Inspect when a deletion, abandoned path, incident, compatibility promise or unexplained behavior makes it material. Use scoped history, e.g. `git log -n 20 -- <area-paths>`. A current source question needs no routine history scan. |
 
 Assess plausible risks from the actual scope: sensitive data, migrations, concurrency, dates,
