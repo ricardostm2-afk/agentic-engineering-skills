@@ -77,4 +77,5 @@ value written out, and a short text saying what the reader should notice.
    version. Check the console has no errors.
 3. Without a browser, say the page was **not seen**; do not claim visual checks passed.
 4. Publish it as an artifact when that tool exists; otherwise save it where the user asked and give
-   the path. Do not add it to the explained repository unless asked.
+   the path. Do not add it to the explained repository unless asked. It is ephemeral by default
+   (`<agentic-project>/references/artifacts.md`): a revision republishes the same artifact.

@@ -22,7 +22,7 @@
       "mode": 420
     },
     "CREDITS.md": {
-      "sha256": "10d2f97a1c7bcd441ea875b219147e3f9051ede0f6e88df9a7e3815ab8319a21",
+      "sha256": "306976f5341d3f8c493f838211be781206196d2bfca5bb37e06594808b4cca09",
       "mode": 420
     },
     "LICENSE": {
@@ -34,7 +34,7 @@
       "mode": 420
     },
     "UPSTREAMS.json": {
-      "sha256": "d01251dd84dad233a7468be832dcc81992f4e7c2876a5f95e1593ba02715be08",
+      "sha256": "026fe5ae14266f247bd9a06ac75ea1eb3f98b033f7adf2901bbb2c58a1a7714d",
       "mode": 420
     },
     "context-budget.json": {
@@ -906,7 +906,7 @@
       "mode": 420
     },
     "skills/agentic-architecture/references/report.md": {
-      "sha256": "2949ecf8b78023045a61ce35ef93597b86ec6c8c6d92da82a475045be39774b6",
+      "sha256": "a1f20940622c79e30c6f5bd49eef5b9eafe6aa95609141157878f8570d9badba",
       "mode": 420
     },
     "skills/agentic-architecture/references/vocabulary.md": {
@@ -914,7 +914,7 @@
       "mode": 420
     },
     "skills/agentic-ci-audit/SKILL.md": {
-      "sha256": "4ddc68934cb14eb167b573dd66d0e1c850decb3df5518fad00071a88862843cc",
+      "sha256": "b640785613dccc7985b1f101e65d3192a6d7aa5dfd584f5c4e87f6b7b3d903fc",
       "mode": 420
     },
     "skills/agentic-ci-audit/licenses/LICENSE": {
@@ -930,7 +930,7 @@
       "mode": 420
     },
     "skills/agentic-code-review/SKILL.md": {
-      "sha256": "6ed5e92a43b8c6e62cebe4f9ab4cc01ff95e7ef796182b2dd15b121bdb7866b2",
+      "sha256": "93b232c4aab9957f4a3b53843116f6f720daacb50f992470289b7a8875efc442",
       "mode": 420
     },
     "skills/agentic-code-review/assets/REVIEW.template.md": {
@@ -958,7 +958,7 @@
       "mode": 420
     },
     "skills/agentic-code-review/references/encode-corrections.md": {
-      "sha256": "5707b790f79a8ce3238ecac13428ff43e0e0379af37c7643530e64b11027f653",
+      "sha256": "0740ee5275ae779271400f7c423d9a11a991e3a59b5474f0470dbc6fbae863ad",
       "mode": 420
     },
     "skills/agentic-code-review/references/layers.md": {
@@ -981,8 +981,12 @@
       "sha256": "5679f66e438a65796e2dab5a540d985ad3c0729345ffa74e07988fa7cc2523aa",
       "mode": 420
     },
+    "skills/agentic-code-review/references/review-brief.md": {
+      "sha256": "c977f5dc2b1e0bf68698e204ca45f512a13beeee9e62ea7041db307a9f74dfe1",
+      "mode": 420
+    },
     "skills/agentic-code-review/references/review-md.md": {
-      "sha256": "c49a20a85f969d0a0a4616227513d90c031671c47ef3697c6dfe5803f55a13cd",
+      "sha256": "5241d7c85e98433393189a81e104bddda5bed199348e2bfa52fa8c9dcdd9f858",
       "mode": 420
     },
     "skills/agentic-code-review/references/risk-levels.md": {
@@ -1238,7 +1242,7 @@
       "mode": 420
     },
     "skills/agentic-explain/references/interactive-pages.md": {
-      "sha256": "d5a519a5c0ba755b10bf1ea5dc23edb111d383f750d18a815eed5a95156ee919",
+      "sha256": "db13ee33b97fe6870f2b294b1e4cf28d1f028e8df36b39f034503f3e88c4a938",
       "mode": 420
     },
     "skills/agentic-explain/references/lessons.md": {
@@ -1325,6 +1329,10 @@
       "sha256": "95aa430f7659802d9dbcffa60f1ebec41937dd3884b003692c906f904d0ee3dd",
       "mode": 420
     },
+    "skills/agentic-feature/references/agent-applications.md": {
+      "sha256": "6e16e2b2939a6bd78325dddc827285fc1eaf9dffa7f5f28be3edcf14c9577c89",
+      "mode": 420
+    },
     "skills/agentic-feature/references/complete-research.md": {
       "sha256": "4715f86d93bc9135f9539d6605efe5eb16a4e2a1132c20e9c65e49f6632adb2d",
       "mode": 420
@@ -1342,11 +1350,11 @@
       "mode": 420
     },
     "skills/agentic-feature/references/questions.md": {
-      "sha256": "f9a2203574c7aef49b89cf228ae76fd46f5f71a4ca96557a43ff24276f9f930a",
+      "sha256": "9dbd0019e2aa602d97c4326de3d1a264bcd56d202cf07285b2721dd39a7ddf53",
       "mode": 420
     },
     "skills/agentic-feature/references/reading-context.md": {
-      "sha256": "d46aebbecf7dec115db9aaadee1b369ffa43057bfcc3ef1e8113e7face0dfc05",
+      "sha256": "46237b2cba2bc296a2d8b1dc7d42c3f13dff2e5af78d813643118dedfcca93c1",
       "mode": 420
     },
     "skills/agentic-feature/references/review-and-delivery.md": {
@@ -1386,7 +1394,7 @@
       "mode": 420
     },
     "skills/agentic-fix/references/diagnosis.md": {
-      "sha256": "51a8dbc5dd1f653d278640d13672f580ffa00fffb21d723e0f6dfe0b13374f2b",
+      "sha256": "012f919bca25906337d96966540b9bd4904d6bbb56767cbea501860960270077",
       "mode": 420
     },
     "skills/agentic-fix/references/origin.md": {
@@ -1522,11 +1530,11 @@
       "mode": 420
     },
     "skills/agentic-project/SKILL.md": {
-      "sha256": "7f61bc8463a5b9e0482510c97ee0ecd04967c0aa2dfa98259cd04f495c634093",
+      "sha256": "6ca162db58f0c6e1c3cbf5d08f8faa4bd21c4c338f7389e077e11137a57bed77",
       "mode": 420
     },
     "skills/agentic-project/assets/AGENTS.template.md": {
-      "sha256": "55a6ac0d4a511c598bb89c07da5edf13b0170e9639719ed7e2842bf73b972a12",
+      "sha256": "bd1797cf27eea8e0da8e96c08cc8266ec4af461d37419862ceaa44575073b054",
       "mode": 420
     },
     "skills/agentic-project/assets/CLAUDE.template.md": {
@@ -1578,15 +1586,19 @@
       "mode": 420
     },
     "skills/agentic-project/references/agents-md.md": {
-      "sha256": "3f24d5d24f6c38605dbb5102d6c9a44bf172278f44537f143953d29eeb88af25",
+      "sha256": "3c619dd460eab61003d45cd1838d975d9689bd0c8fb25bb4259591572fccaea3",
       "mode": 420
     },
     "skills/agentic-project/references/architecture-research.md": {
-      "sha256": "857f395eb3fb3833fa92734df80eb41549ba583e5736771606128575d9e05bf5",
+      "sha256": "60fdb58f8820753aa1ad2d7721c5c195c3d1a65a7387917d443d0ac61b754898",
       "mode": 420
     },
     "skills/agentic-project/references/architecture.md": {
       "sha256": "7cbee7ee590f6b7a160917bbe61b120ee4c0c98df43a5f3fa21fb5916c581cd0",
+      "mode": 420
+    },
+    "skills/agentic-project/references/artifacts.md": {
+      "sha256": "b0d90279a70f976c4113cc39e8e6b3222107ac6c6d4728eee29a7f295e6f4051",
       "mode": 420
     },
     "skills/agentic-project/references/board.md": {
@@ -1597,8 +1609,12 @@
       "sha256": "51e9851d2647eba600d4687c2e276e66f4eb51a0b5c7f9fe5f08ba1856c3f988",
       "mode": 420
     },
+    "skills/agentic-project/references/guardrails.md": {
+      "sha256": "6e3062ebc1faafb40cf822bba642abfc9aa01695cef39e86c05508bc8701af13",
+      "mode": 420
+    },
     "skills/agentic-project/references/host-compatibility.md": {
-      "sha256": "1892fb6958068ddd7551b46412e5e36dbead1242c3ceda6e43760f6ae8bb454d",
+      "sha256": "7889f0905269df92e6a23ea0fd52a111a9483c12b63412f79675012c610ba6c5",
       "mode": 420
     },
     "skills/agentic-project/references/methodology.md": {
@@ -1658,7 +1674,7 @@
       "mode": 420
     },
     "skills/agentic-project/references/skills-map.md": {
-      "sha256": "7492a34c6bb38e65db90ce15166a23eda359ae9002fa1f931189fed6c1f591a8",
+      "sha256": "57de06db5fc9822018ae658af12a1614811df37d9d77c39527eb943d7d486d38",
       "mode": 420
     },
     "skills/agentic-project/references/verify-skill.md": {
@@ -1686,7 +1702,7 @@
       "mode": 420
     },
     "skills/agentic-tool-design/SKILL.md": {
-      "sha256": "8499ef39e5986d56d0f045c05e7bbe215405bb0b99986fdc2829bdbbf5dd8987",
+      "sha256": "dce8f9056da2bd4f097123843759e1a8fe39c8a142ee322715222f1ada17b0b2",
       "mode": 420
     },
     "skills/agentic-tool-design/licenses/LICENSE": {

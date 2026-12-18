@@ -65,6 +65,8 @@ Capabilities are the contract; tool names vary by host.
 | Visual page and board | Artifact/ArtifactData | local HTML and CLI/Markdown; only the orchestrator with send capability syncs the artifact |
 | Security review or simplification | host command when installed | a lens with the same brief or the minimal change; never invent a missing command |
 
+Before publishing any page, decide its lifetime and upkeep with `artifacts.md`.
+
 An adaptation says in one line which substitute it used. A result from a simulation, fake browser or
 missing provider does not prove the real service.
 

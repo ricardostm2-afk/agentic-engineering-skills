@@ -73,6 +73,8 @@ Before delivery:
 3. Confirm source links and diagram relationships match the inspected code and report.
 4. Publish only with the applicable authorization, or save to the requested deliverable location
    and give the real path. Do not put the report into the code repository unless requested.
+   The report is an ephemeral snapshot of the assessed SHA
+   (`<agentic-project>/references/artifacts.md`); a revision republishes the same artifact.
    If browser/publication is unavailable, report the precise limit and deliver the useful text
    findings; an unseen page has not passed visual QA.
 

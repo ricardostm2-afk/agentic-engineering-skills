@@ -31,6 +31,14 @@ frontier (1/2 below). Ignore other formatting: recommendation precedes question,
    with browser targets counting): Standard 4–8 questions, Complete up to ~12. Over 15 likely
    means Too big: return to triage.
 
+**Decision page.** When the frontier holds 3 or more decisions that are hard to choose from text
+alone (each needs a diagram or an example), or the human will answer later in one sitting, put the
+whole frontier on one page instead of chat rounds. Per decision: title, 1–2-line context with its
+Reading fact, a diagram or concrete example per option, and the **recommendation first** with its
+evidence. The human returns picks (or overrules) in one reply; record them as below. The page is
+ephemeral (`<agentic-project>/references/artifacts.md`): it ends when checkpoint 1 closes. If the
+human asks for this format again, offer to keep its structure as guidance.
+
 Record every decision immediately (board: `decision`; spec: decisions section), origin human,
 delegated, or your default.
 

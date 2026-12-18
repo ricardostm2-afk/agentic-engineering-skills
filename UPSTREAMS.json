@@ -188,7 +188,7 @@
       "targetPath": "skills/agentic-architecture/references/report.md",
       "mode": "adapted",
       "reason": "English adaptation with a Proof block per candidate and a declared history window. The human-facing report follows agentic-design rules: no spaced uppercase, colored pills, gradients, cards or side borders; color tokens retain upstream values and the detector exits 0 on the page. Artifact publishing applies the artifact-design contract over the skeleton.",
-      "targetSha256": "2949ecf8b78023045a61ce35ef93597b86ec6c8c6d92da82a475045be39774b6"
+      "targetSha256": "a1f20940622c79e30c6f5bd49eef5b9eafe6aa95609141157878f8570d9badba"
     },
     {
       "upstream": "mattpocock",
