@@ -9,13 +9,13 @@ description: >-
 
 # CI and test audit
 
-Host differences, installations, tool substitutes and sibling resolution follow
-`<agentic-project>/references/host-compatibility.md`; find that sibling through
-`$AGENTIC_PROJECT_DIR` first and read the reference when the host varies.
+Host differences, installs, substitutes and sibling lookup follow
+`<agentic-project>/references/host-compatibility.md` (sibling via `$AGENTIC_PROJECT_DIR` first)
+when the host varies.
 
 Determine which regressions checks actually detect and which work can be removed without losing that protection. A valid conclusion may be a proven fix, a recommendation or leaving everything as it is.
 
-Adapted from REA, under MIT. See [origin and updates](references/origin.md) for the pinned revision, license and local differences. Does not require REA, MCP or a native provider.
+Adapted from REA (MIT); [origin and updates](references/origin.md) holds the pinned revision, license and local differences. Needs no REA, MCP or native provider.
 
 ## Pin what ran
 
@@ -23,7 +23,7 @@ Read project rules, contribution guidance and current commands. Investigation do
 
 Record tree and workflow SHAs, local changes, command, tool, host, test identities, instrumentation and prerequisites. An old run proves only the revision it ran; do not change its attribution because main advanced.
 
-Follow the entire path: triggers, path selectors, matrix, job dependencies, reusable actions, scripts, test discovery, subprocesses, reports and final aggregator. Import graphs can miss scripts, generated data and dynamic registrations. Check positive and negative selection; a missing required file or report must fail. Intentional repetition across platforms is coverage, not necessarily duplication.
+Follow the entire path: triggers, path selectors, matrix, job dependencies, reusable actions, scripts, test discovery, subprocesses, reports and final aggregator. Import graphs can miss scripts, generated data and dynamic registrations. Check positive and negative selection; a missing required file or report must fail. Intentional repetition across platforms is coverage, not necessarily duplication. Audit the gate: a skipped required job passes, a Stop hook exiting 1 (not 2) lets the agent stop red, and unreviewed gate files are no gate.
 
 Use existing timings/failures to choose suspect families. Run the smallest baseline that answers the question; reserve the full suite for a broad audit or uncertainty focused tests cannot resolve. Do not repeat an unchanged suite for every documentation edit.
 
@@ -44,7 +44,7 @@ Repeat only to test a specific transient hypothesis, keeping the first failure. 
 
 For caches, artifacts, scheduling, logs or slowness, read [measurement and CI](references/measurement-and-ci.md). Compare equivalent completed work: tests, assertions, coverage and outputs, as well as time. Separate setup/build, execution, instrumentation, dependencies and runner waits.
 
-Remove demonstrably duplicated preparation or repeated work before reducing coverage. Stored results do not automatically validate live host state, permissions, providers or services. Read documentation for the installed version before changing Turbo or another executor's configuration.
+Remove demonstrably duplicated preparation or repeated work before reducing coverage. Stored results do not automatically validate live host state, permissions, providers or services. Read the installed version's docs before changing Turbo or another executor's configuration.
 
 If editing is authorized, fix the responsible producer and add a regression that is RED on the baseline for the right reason. Verify consumers, negative paths and affected invalidation/discovery. Do not suppress failures, apply blanket retries or raise timeouts just to get green; changing these controls requires a demonstrated reason and preserved failure detection.
 
@@ -52,4 +52,4 @@ If editing is authorized, fix the responsible producer and add a regression that
 
 For each finding: exact revision, reproduction, consequence, proposed fix and proof limits. For performance: workload, comparable measurements and unmeasured costs, not just a percentage. Show the exit code of the measured command and profiler/aggregator, counts, skips and required reports.
 
-Public records and integration follow project authorization and process. Stop when the authorized scope is verified or further benefit is speculative; do not turn real uncertainties into an unlimited sequence of optimizations.
+Publishing and integration follow project authorization. Stop when the authorized scope is verified or further benefit is speculative; do not turn real uncertainty into endless optimization.

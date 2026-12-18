@@ -33,6 +33,9 @@ example and takes the shortest path that compiles.
 5. **Write prose last**, only for judgment calls no machine can decide. Make it short, prominent
    and paired with one example of the failure.
 
+When the mistake is an action rather than code (a destructive command, reading a secret), the
+mechanical rung is a permission deny rule or hook: `<agentic-project>/references/guardrails.md`.
+
 If the fix is structural, ship only the structural fix. The prose rule was the symptom: remove it.
 
 ## When the rung is prose
