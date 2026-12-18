@@ -97,7 +97,7 @@ node <skill>/scripts/validate-report.mjs <report.md>
 ```
 
 Exit 0 confirms format, not truth. Without Node, check against the template manually and disclose
-that limitation. Report unread scope, unrun checks and evidence limitations explicitly.
+it. Report unread scope, unrun checks and evidence limitations explicitly.
 
 ## 6. Responses, exceptions and limits
 
@@ -124,10 +124,10 @@ model or effort changed. Escaped/repeated classes earn one lesson at the project
 a machine-detectable class may warrant a guard, otherwise one precise `REVIEW.md` rule. Changes
 to the reviewer must run evaluation cases (`assets/eval-case.template.md`).
 
-Deliver validated report, level/reason, lenses/models/count, reused coverage, review calls used,
-unread scope, responses and limits.
-Open Important or Direction goes first. `assets/REVIEW.template.md` is optional; creation needs
-authorization. `references/layers.md` explains review limits only when needed. “What could this break?” asked
+Deliver validated report, level/reason, lenses/models/count, reused coverage, review calls,
+unread scope, responses and limits. Open Important or Direction goes first. Page for the human
+reviewer: `references/review-brief.md`. `assets/REVIEW.template.md` is optional (creation needs
+authorization). `references/layers.md` explains review limits only when needed. “What could this break?” asked
 alone, or the safety fact of a Complete change: `references/blast-radius.md`.
 
 ## In other agents
@@ -135,6 +135,6 @@ alone, or the safety fact of a Complete change: `references/blast-radius.md`.
 Use observed capabilities, not blanket approval. In a job launched without subagents, each
 reviewer the level separates needs its own job/brief. A job combining what the level separates
 marks the report **“review not independent”**. Without fresh sessions, close authorship, run
-separate passes and disclose that limit. Missing host commands do not change the lens contract.
+separate passes and disclose that limit. Missing host commands keep the lens contract.
 
-Method sources: `references/origin.md` (only when tracing or changing the method).
+Method sources: `references/origin.md`, only to trace or change the method.
