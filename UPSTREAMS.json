@@ -89,7 +89,7 @@
       "targetPath": "skills/agentic-ci-audit/SKILL.md",
       "mode": "adapted",
       "reason": "Generic English adaptation: removes REA-local commands and contracts while preserving method and distinguishing scope.",
-      "targetSha256": "4ddc68934cb14eb167b573dd66d0e1c850decb3df5518fad00071a88862843cc"
+      "targetSha256": "b640785613dccc7985b1f101e65d3192a6d7aa5dfd584f5c4e87f6b7b3d903fc"
     },
     {
       "upstream": "rea",

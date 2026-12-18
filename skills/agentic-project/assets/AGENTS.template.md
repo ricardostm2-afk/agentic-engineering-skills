@@ -46,7 +46,7 @@ Verification: {{command results; mark blocked or planned commands unverified wit
 - No `--no-verify`, force-push on shared branches or blind `git add -A`: preserve checks and
   other people's work; stage only intended paths.
 {{Project-specific essential rules, each with a reason; remove this placeholder if none.}}
-{{Optional: `Rule | Enforced by` table (lint/type/test/prose) for rules that agents broke before.}}
+{{Optional: `Rule | Enforced by` table (deny rule/hook/lint/type/test/CI/prose) for rules that agents broke before.}}
 
 ## Where to record things
 {{Existing decisions/work tracker and when to update it; omit this section if unnecessary.}}

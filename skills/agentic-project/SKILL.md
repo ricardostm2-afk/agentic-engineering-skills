@@ -33,6 +33,7 @@ docs, manifests, CI and git status; project rules win. Resolve directory ambigui
 | **Planning** | Requested initial backlog or team work process | Phases 2, 8–9; `references/methodology.md` |
 | **Board** | Persistent coordination or a visible tracker is useful and wanted | Phase 7; `references/board.md` |
 | **Agent instructions** | Selected modules need a rules/commands entry point | Phase 6; `references/agents-md.md` |
+| **Guardrails** | Long or cloud sessions, irreversible commands, or guardrails requested | `references/guardrails.md` |
 | **Verification** | Runnable surface (app, CLI, service) with no repeatable way to boot and drive it, or verification requested; release checks stay optional | Phase 6; `references/verify-skill.md` |
 
 Select modules for actual needs, even for full setup. They are independent unless a specific input

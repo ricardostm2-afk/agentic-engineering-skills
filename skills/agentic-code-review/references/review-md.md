@@ -56,6 +56,8 @@ Through repeated findings, not intuition:
   under “Repeated findings” or “What failure means here”;
 - when a defect escapes review, ask what information the reviewer lacked and fix that here
   (or in brief), recording the lesson (`learning.md`);
+- every few weeks, sweep the last ~50 merged pull requests (review comments, follow-up fixes,
+  reverts) for classes that recur at least twice, and route each the same way;
 - a `REVIEW.md` change is a reviewer change: run evaluation cases before adoption.
 
 ## Where the reviewer reads it

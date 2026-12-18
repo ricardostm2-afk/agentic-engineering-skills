@@ -26,7 +26,12 @@ automatically depends on that host's observed configuration.
 - **Prose is the last rung:** a rule an agent can break without anything failing belongs in a
   check when a machine can decide it. Hard rules may carry a short `Rule | Enforced by` table;
   a correction repeated against a prose rule moves it up the ladder in
-  `<agentic-code-review>/references/encode-corrections.md`.
+  `<agentic-code-review>/references/encode-corrections.md`. A rule whose breach cannot be taken
+  back belongs in a deny rule, hook or CI check (`guardrails.md`), plus one plain sentence here.
+- **Prune in adopt mode:** remove descriptions of code the agent can read, requests for effort
+  ("think hard"), capitals and "IMPORTANT" (current models over-apply them), step lists that are
+  really a procedure (a skill) and workarounds for an old model's mistakes. Recheck these lines
+  when the model changes.
 
 ## Template sections: retain only what applies
 
