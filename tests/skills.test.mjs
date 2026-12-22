@@ -498,7 +498,7 @@ test("short execution reads routing criteria without preloading launch/model pol
   assert.match(featureStep(0), /task-routing\.md/);
   assert.match(featureStep(5), /Execute short tasks directly/);
   assert.deepEqual(markersOutside(/~6 files and ~300 changed lines/, source), []);
-  assert.ok(Buffer.byteLength(read("agentic-implement", "references", "task-routing.md")) <= 3000);
+  assert.ok(Buffer.byteLength(read("agentic-implement", "references", "task-routing.md")) <= 3400);
 });
 test("agentic-design: corrections capture before/after; full matrix only for new screens or redesigns", () => {
   const source = "agentic-design/references/proof.md";
@@ -1037,6 +1037,35 @@ test("superpowers additions keep their limits: one boundary check, no pre-graded
     const origin = read(skill, "references", "origin.md");
     for (const source of ["22f0b463e7a5e579904dd6211a520321035526f7", "Jesse Vincent"]) assert.ok(origin.includes(source), `${skill}: ${source}`);
   }
+});
+test("every delivered change carries a change page, unasked; the brief extends it instead of duplicating it", () => {
+  const flat = (...parts) => read(...parts).replace(/\s+/g, " ");
+  const page = flat("agentic-implement", "references", "change-page.md");
+  assert.match(page, /\*\*without being asked\*\*/);
+  assert.match(page, /A small change gets a small page, not no page/);
+  assert.match(page, /\*\*Skip only\*\*[^]*No change page: <reason>/);
+  assert.match(page, /Delegated writers, reviewers and jobs that report to another agent do not build one/);
+  assert.match(page, /never from the plan[^]*Never fake a capture[^]*No secrets or personal data/);
+  assert.match(page, /no template or generator/);
+  assert.match(page, /does not count as review or proof, and never holds up a delivery/);
+  // Loaded at the start of every route, so the "before" is kept while it still exists.
+  const routing = read("agentic-implement", "references", "task-routing.md");
+  assert.ok(routing.indexOf("## Every change ends with a change page") < routing.indexOf("## Short first"));
+  assert.match(section(routing, "## Every change ends with a change page"), /\*\*unasked\*\*[^]*before the first edit/);
+  for (const skill of ["agentic-feature", "agentic-fix", "agentic-implement"]) assert.match(read(skill, "SKILL.md"), /references\/task-routing\.md/, skill);
+  const delivery = read("agentic-feature", "references", "review-and-delivery.md");
+  assert.match(delivery, /\*\*Change page\*\*, always and unasked[^]*before asking for merge approval/);
+  assert.match(delivery, /```\nSee it: <change page link/);
+  for (const file of [
+    ["agentic-feature", "references", "review-and-delivery.md"],
+    ["agentic-design", "references", "mode-rules.md"],
+    ["agentic-project", "SKILL.md"],
+    ["agentic-project", "references", "artifacts.md"],
+    ["agentic-ci-audit", "SKILL.md"],
+    ["agentic-analysis-optimization", "SKILL.md"],
+    ["agentic-code-review", "references", "review-brief.md"],
+  ]) assert.match(read(...file), /<agentic-implement>\/references\/change-page\.md/, file.join("/"));
+  assert.match(flat("agentic-code-review", "references", "review-brief.md"), /Extend \*\*that same page\*\*/);
 });
 test("code graph stays optional, offline by default and verified at the source; skills point to it", () => {
   const graph = read("agentic-implement", "references", "code-graph.md").replace(/\s+/g, " ");

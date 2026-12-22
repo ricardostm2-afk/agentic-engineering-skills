@@ -52,4 +52,4 @@ If editing is authorized, fix the responsible producer and add a regression that
 
 For each finding: exact revision, reproduction, consequence, proposed fix and proof limits. For performance: workload, comparable measurements and unmeasured costs, not just a percentage. Show the exit code of the measured command and profiler/aggregator, counts, skips and required reports.
 
-Publishing and integration follow project authorization. Stop when the authorized scope is verified or further benefit is speculative; do not turn real uncertainty into endless optimization.
+Publishing and integration follow project authorization. If you changed anything, add the change page (`<agentic-implement>/references/change-page.md`). Stop when the authorized scope is verified or further benefit is speculative; do not turn real uncertainty into endless optimization.

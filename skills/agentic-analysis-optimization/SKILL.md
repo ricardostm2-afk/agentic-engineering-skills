@@ -54,4 +54,4 @@ Report results, phase timings, total time/CPU, process-family peak and accountin
 
 To claim token reduction, count discovery/schemas, arguments, responses, retries, continuations and context resent each turn to complete the task. Separate tokenizer estimates from actual model usage. Smaller JSON proves neither fewer tokens nor a better investigation.
 
-Close with the bottleneck, change at its owner, preserved semantics, checks run, measurements and limits. Distinguish local experiment from integrated/published code. Stop when the demonstrated bottleneck is resolved or further benefit is speculative.
+Close with the bottleneck, change at its owner, preserved semantics, checks run, measurements and limits. If code changed, add the change page (`<agentic-implement>/references/change-page.md`). Distinguish local experiment from integrated/published code. Stop when the demonstrated bottleneck is resolved or further benefit is speculative.

@@ -26,6 +26,9 @@ Ask only material questions unresolved by the request or project evidence. For a
 unanswered preference, use a reversible assumption and state it. Escalate a correction only when
 a material design/behavior decision or wider scope is actually required.
 
+When you deliver UI work to the human directly, its before/after captures go on the change page
+(`<agentic-implement>/references/change-page.md`), unasked; under a caller, return them.
+
 ## Detector and limitations
 
 Read `ui-without-slop.md` §7 for the canonical detector contract; §6 for an escape or “Allowed”

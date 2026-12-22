@@ -1,7 +1,7 @@
 # Published pages: lifetime and upkeep
 
 Read before publishing a page (Artifact or a local HTML deliverable) that a skill produces: an
-explanation, a report, a review brief, a decision page, variants or a board. Capability names
+explanation, a report, a change page, a review brief, a decision page, variants or a board. Capability names
 follow `host-compatibility.md`.
 
 ## Decide the lifetime first
@@ -16,8 +16,9 @@ Ask how long the page stays relevant, and say the answer in the delivery line.
 | Shows | what it is a snapshot of | when it was last refreshed |
 | Ends | once someone acted on it (merged, decided, met) | when the initiative ends |
 
-Default to **ephemeral**. Most skill output is: an explanation, an architecture report, a review
-brief, a decision page, variants. Make a page living only when the human asks for something they
+Default to **ephemeral**. Most skill output is: an explanation, an architecture report, a change page
+(`<agentic-implement>/references/change-page.md`, one per delivered change), a review brief, a
+decision page, variants. Make a page living only when the human asks for something they
 or their team will open repeatedly, and name its owner and refresh path before building it.
 
 ## Ephemeral pages
