@@ -490,15 +490,21 @@ test("short execution reads routing criteria without preloading launch/model pol
   const route = read("agentic-implement", "references", "task-routing.md").replace(/\s+/g, " ");
   assert.match(route, /one coherent line of work[^]*~6 files and ~300 changed lines/);
   assert.match(route, /sensitive zones, hooks, CI and installers keep their lenses/);
-  assert.match(route, /orchestrator handles short tasks with \x60agentic-implement\x60, without a brief or agent/);
+  assert.match(route, /Short tasks need no brief file, plan or lane/);
   assert.match(route, /do not load model\/launch policy/);
   assert.match(route, /writer does not review when an independent lens is required/);
+  assert.match(route, /## Who writes The coding model writes code and tests; the stronger model makes the hard decisions/);
+  assert.match(route, /\*\*Coding model, or no subagents:\*\* write directly; give a hard decision to an agent on the stronger model/);
+  assert.match(route, /\*\*Stronger model:\*\* launch one \x60implementer\x60 for the whole change[^]*short tasks included/);
+  assert.match(route, /\*\*Write directly\*\* only a change of about ten lines or fewer, tests aside/);
+  assert.match(route, /Corrections go to the same writer\. Its diff is read closely once/);
   assert.match(route, /before dependent work/);
-  assert.match(section(read("agentic-fix", "SKILL.md"), "## Step 2"), /task-routing\.md[^]*no brief or agent/);
+  assert.match(section(read("agentic-fix", "SKILL.md"), "## Step 2"), /task-routing\.md[^]*“Who writes” then decides who codes the fix/);
   assert.match(featureStep(0), /task-routing\.md/);
-  assert.match(featureStep(5), /Execute short tasks directly/);
+  assert.match(featureStep(5), /Who codes: \x60<agentic-implement>\/references\/task-routing\.md\x60, “Who writes”/);
+  assert.deepEqual(markersOutside(/about ten lines or fewer/, source), [], "the threshold lives in the route capsule only");
   assert.deepEqual(markersOutside(/~6 files and ~300 changed lines/, source), []);
-  assert.ok(Buffer.byteLength(read("agentic-implement", "references", "task-routing.md")) <= 3400);
+  assert.ok(Buffer.byteLength(read("agentic-implement", "references", "task-routing.md")) <= 3900);
 });
 test("agentic-design: corrections capture before/after; full matrix only for new screens or redesigns", () => {
   const source = "agentic-design/references/proof.md";

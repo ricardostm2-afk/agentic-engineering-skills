@@ -28,10 +28,18 @@ test('report rejects transcript fields, bad grades, mismatched prompts and empty
   }
 });
 
-test('the published package reproduces the exact current release prompt digests', async () => {
+test('the published package matches its measured prompts, or refuses to replay unmeasured ones', async () => {
   const { existsSync } = await import('node:fs');
   if (!existsSync('.agentic-export.json')) return; // also exercised by the generated package suite
   const { prompt, reviewedBatch } = await import('../evals/decisions.mjs');
+  // The report belongs to the release it names. A later release changes the skills, has no rows here
+  // and stays blocked from live replay until its own prompts are reviewed and recorded.
+  const release = JSON.parse(readFileSync('plugin.json', 'utf8')).version;
+  if (!data.some((r) => r.version === release)) {
+    for (const id of ['fix', 'label', 'same'])
+      assert.throws(() => reviewedBatch('.', 'claude', 'en', 'main', id), /unreviewed prompt/);
+    return;
+  }
   for (const host of ['claude', 'codex']) for (const locale of ['en', 'pt-PT'])
     for (const variant of ['main', 'reserve']) assert.equal(reviewedBatch('.', host, locale, variant).length, 7);
   const { createHash } = await import('node:crypto');
@@ -43,7 +51,7 @@ test('the published package reproduces the exact current release prompt digests'
     same: 'implement',
     changed: 'implement',
   };
-  for (const row of data.filter((r) => r.version === '2.6.0')) {
+  for (const row of data.filter((r) => r.version === release)) {
     const card = names[row.id] ? readFileSync('skills/agentic-' + names[row.id] + '/SKILL.md', 'utf8') : '';
     const input = prompt(row.id, row.locale, row.variant, card);
     assert.equal(createHash('sha256').update(input).digest('hex'), row.promptHash);

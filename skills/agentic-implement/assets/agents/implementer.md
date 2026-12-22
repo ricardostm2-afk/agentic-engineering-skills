@@ -1,10 +1,10 @@
 ---
 name: implementer
-description: "Implements a lane's code and tests from a closed brief, using agentic-implement. Use when the task already names files, expected behavior and its proving test."
+description: "Writes the code and tests of a change from a closed brief. Use proactively for any code edit beyond about ten known lines, once cause, contract and files are settled; the brief names files, expected behavior and the proving command."
 # Model and effort: defaults for the well-defined level. These are example model names; the project
-# picks its own from its provider. For a complex task the orchestrator passes a more capable model
-# in the call (the call parameter overrides this file): see the CLAUDE.md excerpt.
-#   well-defined: model: sonnet, effort: medium      complex: model: opus, effort: high
+# picks its own from its provider. For a complex task the orchestrator raises the effort in the call
+# (the call parameter overrides this file) and keeps the hard decisions: see the CLAUDE.md excerpt.
+#   well-defined: model: sonnet, effort: medium      complex: model: sonnet, effort: high
 model: sonnet
 effort: medium
 # Closed list: edits and writes files, runs commands and searches. Does not launch other agents.

@@ -67,7 +67,7 @@ report/proof; do not request another opinion unless the user/project explicitly 
 
 ## §3 Lenses, model and ceiling
 
-All lenses and verifier use the user's **review model**; without a rule, for example Opus 5.5
+All lenses and verifier use the user's **review model**; without a rule, for example Opus 5.6
 medium in Claude and gpt-6.1-sol medium in Codex (example model names; the project picks its own). An explicit separate verifier model/effort wins.
 Provider is the orchestrator's; use the other only on explicit human request
 (`<agentic-implement>/references/choosing-the-agent.md` §3). The code's writer does not review it.

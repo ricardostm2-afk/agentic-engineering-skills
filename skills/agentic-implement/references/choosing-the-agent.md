@@ -1,8 +1,8 @@
 # Choosing the agent and effort
 
 For actual delegation in step 2 of `agentic-fix` or step 5 of `agentic-feature`, choose here, in
-order, the **level**, **model and effort**, and **agent** (Claude or Codex). Direct execution follows
-`references/task-routing.md` without a writer launch. Required independent review uses the panel's
+order, the **level**, **model and effort**, and **agent** (Claude or Codex). Who writes, and when the
+session edits directly, is in `references/task-routing.md`. Required independent review uses the panel's
 policy (`<agentic-code-review>/references/panel-and-rounds.md` §3).
 
 This page's level is the agent's, from the brief's `level:` line. It is neither the review level
@@ -16,7 +16,7 @@ The user's model rules (global or repo `CLAUDE.md` or `AGENTS.md`) override this
 
 <!-- card:execution -->
 Keep settled scope/authorization. Provider changes need an explicit order; user model/effort wins.
-Read level/model policy at source only when delegating; short tasks need no extra brief or agent.
+The session decides; the coding model writes, except tiny edits (`task-routing.md`, “Who writes”).
 <!-- /card:execution -->
 
 ## 1. The level
@@ -32,11 +32,15 @@ The project chooses its models and efforts, and the user's rule always wins. Wit
 | Level | Claude | Codex |
 |---|---|---|
 | bounded retrieval | haiku, effort max | gpt-6-luna, effort max |
-| well-defined | Sonnet 5.5, effort medium | gpt-6.1-sol, effort medium |
-| complex | Opus 5.5, effort high | gpt-6.1-sol, effort high |
+| well-defined | Sonnet 5.6, effort medium | gpt-6.1-sol, effort medium |
+| complex | Sonnet 5.6, effort high | gpt-6.1-sol, effort high |
+| hard decision, no code | Opus 5.6, effort high | gpt-6.1-sol, effort high |
+
+Hard decisions are an unknown cause, architecture, contracts, specs and material trade-offs. A session
+on that model keeps them; one on the coding model launches `researcher` with that model and effort.
 
 These are fallback examples, never an override of an explicit model/effort or project mandate.
-For implementation/analytical research, use medium for bounded work and high for complex work. Use max
+Use medium for bounded work and high for complex work. Use max
 only for a demonstrated persistent problem or explicit user/project instruction; record why.
 Cheap retrieval is separate: Haiku and gpt-6-luna use max; other very cheap models use high when supported.
 If unavailable, use the highest supported effort and report it; keep the retrieval limits.
@@ -69,8 +73,9 @@ launching, the script measures the machine and checks owners, scope, guards on s
 and a closed brief. Concurrency comes from that measurement, not a fixed number.
 
 For Claude subagents, launch the definitions in `assets/agents/` rather than `general-purpose`:
-they have a closed tool list and start with less context. Adapt them to project rules and install
-them in its agents folder (`install.sh --agents`, or copy files without overwriting existing ones):
+they have a closed tool list and start with less context. The plugin registers them as
+`agentic-skills:<name>`. To adapt them to project rules, or without the plugin, install them in the
+agents folder (`install.sh --agents`, or copy files without overwriting existing ones):
 
 - `assets/agents/implementer.md`: a lane's code and tests.
 - `assets/agents/implementer-ui.md`: a UI lane; preloads only `agentic-implement`, and reads the
@@ -87,7 +92,8 @@ The project chooses model and effort; for implementation follow §2.
 `assets/agents/README.md` explains changing each agent's model and effort. Check installed skill
 names: preloading includes only `SKILL.md`, not references. Without a script:
 
-- **Claude**: subagent with section 2's model and effort, in the lane's or fix's worktree.
+- **Claude**: subagent with section 2's model and effort, in the session's tree, or in its lane's
+  worktree when lanes run in parallel.
 - **Codex**: use the job launcher named by the project's `AGENTS.md` or `CLAUDE.md`, with a model
   and effort it accepts; without a launcher,
   `codex exec -m <model> -c model_reasoning_effort="<effort>" -C <worktree> - < <brief>`. The job

@@ -6,7 +6,7 @@
       "mode": 420
     },
     ".claude-plugin/plugin.json": {
-      "sha256": "be71f9815d9fce75e829bc22748f1584dc65cd5536e70083d9819ebc8a97a88c",
+      "sha256": "cef2624241d5f417e2c5c7add37121d51e5b70ed0abf4803345194d0a4b48e3c",
       "mode": 420
     },
     ".gitattributes": {
@@ -30,15 +30,15 @@
       "mode": 420
     },
     "README.md": {
-      "sha256": "4ad73ae042965b1baf73f9557911b1dccf086d675c8d45ed33b0de4c2b6af9a2",
+      "sha256": "35b4a05827991d4f91f5a2932dd0841a7b13aa4855c821f755bd7accfe654c8d",
       "mode": 420
     },
     "UPSTREAMS.json": {
-      "sha256": "9060c3e535f85cef25742ea1fba677ccbb17ae79ebf775cfbc0a006bb40a415d",
+      "sha256": "0f4b16399c4e9ee9a86f6dce23efc1bf6dc166d0d873d70bc4f518a5468b8761",
       "mode": 420
     },
     "context-budget.json": {
-      "sha256": "570cf226fb6b3d937dc33df8cd2e2270c781212cc5ab935e48b463a4da6c3ee5",
+      "sha256": "340700966c25280a8993e90e01c8550ad9c783036e3a812dd881e8d5bc17201c",
       "mode": 420
     },
     "demo/index.html": {
@@ -50,7 +50,7 @@
       "mode": 420
     },
     "evals/README.md": {
-      "sha256": "7b5e1c00d8dd0d460ba11ac3e88d0be73662451071ef10ce7d8b63e1915eec5d",
+      "sha256": "b2cda5585faef024f41f7001221387a095fada6afe3e59abc8c90c964b3abdc8",
       "mode": 420
     },
     "evals/architecture-assess-only/case.yaml": {
@@ -858,7 +858,7 @@
       "mode": 420
     },
     "plugin.json": {
-      "sha256": "4e17dbf74cf5caa5ba26b483794572df52c212287c77e6b326fe2f71adaa0aaf",
+      "sha256": "99960ce22e6b3b5ac34c03832dba342c39d6d24b0bbfc4f6f53edf12e9048d98",
       "mode": 420
     },
     "reports/2.6.0/README.md": {
@@ -986,7 +986,7 @@
       "mode": 420
     },
     "skills/agentic-code-review/references/panel-and-rounds.md": {
-      "sha256": "5679f66e438a65796e2dab5a540d985ad3c0729345ffa74e07988fa7cc2523aa",
+      "sha256": "09197655c2d9a330795b54af9fdc07d48b26d9e17ca062f24e98eedc0b9b7ce5",
       "mode": 420
     },
     "skills/agentic-code-review/references/review-brief.md": {
@@ -1314,7 +1314,7 @@
       "mode": 420
     },
     "skills/agentic-feature/SKILL.md": {
-      "sha256": "816d822ba30b9d2995d4df34941e1ceaf991d9c0bcdbd348bf6aeb886dfc55c1",
+      "sha256": "1fab5088a829a04955aee66d999c0e473495e4813f1bc7757701326e2097b015",
       "mode": 420
     },
     "skills/agentic-feature/assets/agent-brief.template.md": {
@@ -1354,7 +1354,7 @@
       "mode": 420
     },
     "skills/agentic-feature/references/implementation.md": {
-      "sha256": "69f7c2b7744139476b5df2de0bc5351b5f5d3f49dbfd4b379dd68d052bfc30fd",
+      "sha256": "f80b06c57a115835189d417803521586bd50f7e20d7a99249cde8fb5c2bd7296",
       "mode": 420
     },
     "skills/agentic-feature/references/questions.md": {
@@ -1386,7 +1386,7 @@
       "mode": 420
     },
     "skills/agentic-fix/SKILL.md": {
-      "sha256": "6777518dabd513b82cede9715ea5abc13cadf896315dd6801682c41d12447b54",
+      "sha256": "8292937ece54c97fc8e921b9e55b00bc682fab3a9c089f34dd448c86d75ad108",
       "mode": 420
     },
     "skills/agentic-fix/assets/fix-brief.template.md": {
@@ -1430,27 +1430,27 @@
       "mode": 420
     },
     "skills/agentic-implement/SKILL.md": {
-      "sha256": "1df2cc78f9c4f727c56c489c2e3dc50d1efa9247856c64b4695d870d5fd764eb",
+      "sha256": "e8ba244d5f7f8a05f283225fedd81e9d3a5ae55930de2f7dc3b2dba3b74b2ede",
       "mode": 420
     },
     "skills/agentic-implement/assets/agents/README.md": {
-      "sha256": "0bee8e93c6c6ea7de9afc15943d76fdab16397ee8ccfaed142e22fd001dee132",
+      "sha256": "b2fd1392d40c45292ac00d194db5d715c18eafaf8b45eff35f39efe6c3b8128d",
       "mode": 420
     },
     "skills/agentic-implement/assets/agents/claude-md-excerpt.md": {
-      "sha256": "381b792db034aefe49aa614e674a20a4c23f9b963fd2ccfd15f7a6b484136300",
+      "sha256": "f3748f015ccf6c4e2fa98f18c9d7fc8ddca56b3cdf29d949d6d724ae9ab373a7",
       "mode": 420
     },
     "skills/agentic-implement/assets/agents/implementer-ui.md": {
-      "sha256": "616cb4ef8e17665e79ececfc6317ee78b7926a41d491c14f6cca5513e872638a",
+      "sha256": "ca65e8ce962ee5395b823c9d427fb9cf33c4b80ffc91109ce67b2007285d0b50",
       "mode": 420
     },
     "skills/agentic-implement/assets/agents/implementer.md": {
-      "sha256": "5765b6a4f3c9dbd46ea4c07eb1aed2618d548465bb292ed7ee193647442c7bfa",
+      "sha256": "3747f3bfb2df933f7304585e9ff2f973ccdb67bcdecb88fa85be7b60d5aa51de",
       "mode": 420
     },
     "skills/agentic-implement/assets/agents/researcher.md": {
-      "sha256": "a59c84f8bfe1c8416e1a997eb609b2f307539532808dd469c5b099c4129d8da5",
+      "sha256": "7828d3d154396687b54164b330fe94dd08ee64db90e9882435b3358e35c03385",
       "mode": 420
     },
     "skills/agentic-implement/assets/agents/retriever.md": {
@@ -1474,7 +1474,7 @@
       "mode": 420
     },
     "skills/agentic-implement/references/choosing-the-agent.md": {
-      "sha256": "d28deb4472a2d2ae47116b40c03b4a4d02c614d919538bd732faaac53b67d00c",
+      "sha256": "b09d25c032640f406a8c9d7bd8cfbc4e0a639be587cbd72faf1171fba057f622",
       "mode": 420
     },
     "skills/agentic-implement/references/code-graph.md": {
@@ -1514,7 +1514,7 @@
       "mode": 420
     },
     "skills/agentic-implement/references/task-routing.md": {
-      "sha256": "ae21edd0d1f18f5ed7396affae5cd8912762dfab98d6d69189c65f9bac20321a",
+      "sha256": "c84daf5f38a3dda0ccc0b29240f05d1552e73e1be10710d142c902719b0605f9",
       "mode": 420
     },
     "skills/agentic-implement/references/tests.md": {
@@ -1630,7 +1630,7 @@
       "mode": 420
     },
     "skills/agentic-project/references/methodology.md": {
-      "sha256": "c24dce80ab07d9790494eef41904aa450a943f89645ab4c8d3df7f91cec5407e",
+      "sha256": "5f0d0d5fe684cc07c3ac2ec26e3f9c427e5daed46f0b17680fa15c6274fa4201",
       "mode": 420
     },
     "skills/agentic-project/references/minimal-bootstrap.md": {
@@ -1730,7 +1730,7 @@
       "mode": 420
     },
     "tests/agents.test.mjs": {
-      "sha256": "3a49c8c66b53adb9267f396a057e8a299de808374c41e0fb10ab1ab41d58ecf3",
+      "sha256": "a1646e506365fe97866d5f1c16d06a5cd5e1c57b82f8c4ea3c10184c598515bf",
       "mode": 420
     },
     "tests/context-budget.test.mjs": {
@@ -1738,7 +1738,7 @@
       "mode": 420
     },
     "tests/decision-report.test.mjs": {
-      "sha256": "11407f1f9c52bd134f19f68302d2b9315025143296e6deb2a1583a0e738fa7be",
+      "sha256": "7db184684c7a8a21484b030c5f3248668373822edd25543cb6b882f0bba01c4f",
       "mode": 420
     },
     "tests/decisions.test.mjs": {
@@ -1782,7 +1782,7 @@
       "mode": 420
     },
     "tests/skills.test.mjs": {
-      "sha256": "97875bb74849ebbc89631577cf996cd81c6f0e1e70d9b33810796eaa68fd7d65",
+      "sha256": "125df0dedd72019b3b080e29d41f11a7ca44775f8cb049d6750d04c66b914b10",
       "mode": 420
     },
     "tests/upstreams.test.mjs": {

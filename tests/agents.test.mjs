@@ -116,13 +116,10 @@ test("preloaded skills exist; only code-writing agents preload them", () => {
   }
 });
 
-test("Claude plugin registers the small retriever as a real agent file; portable plugin stays host-neutral", () => {
+test("Claude plugin registers every defined agent as a real file; portable plugin stays host-neutral", () => {
   const plugin = JSON.parse(read(ROOT, ".claude-plugin", "plugin.json"));
-  assert.deepEqual(plugin.agents, ["./skills/agentic-implement/assets/agents/retriever.md"]);
-  for (const file of plugin.agents) {
-    assert.equal(agent(path.basename(file, ".md")).fields.name, "retriever");
-    assert.ok(existsSync(path.join(ROOT, file)));
-  }
+  assert.deepEqual(plugin.agents, AGENTS.map((a) => `./skills/agentic-implement/assets/agents/${a}.md`));
+  for (const file of plugin.agents) assert.ok(existsSync(path.join(ROOT, file)), file);
   assert.equal(JSON.parse(read(ROOT, "plugin.json")).agents, undefined);
 });
 
@@ -170,7 +167,7 @@ test("CLAUDE.md excerpt: task-level models, defined agents and a link to choosin
   const text = read(FOLDER, "claude-md-excerpt.md");
   assert.match(text, /^## Agents and models per task\n/);
   assert.ok(text.split("\n").length <= 30, "a short excerpt");
-  for (const level of ["short", "well-defined", "complex", "code review"]) assert.match(text, new RegExp(`^\\| ${level} `, "m"), level);
+  for (const level of ["tiny", "short", "well-defined", "complex", "hard decision, no code", "code review"]) assert.match(text, new RegExp(`^\\| ${level} `, "m"), level);
   for (const a of AGENTS) assert.ok(text.includes(`\`${a}\``), a);
   assert.match(text, /`general-purpose`/);
   assert.match(text, /The orchestrator/);
@@ -197,9 +194,11 @@ test("explicit model/effort choices override economical defaults and complex lau
   assert.match(policy, /user's rule always wins/);
   assert.match(policy, /never an override of an explicit model\/effort or project mandate/);
   assert.match(policy, /Use max\s+only for a demonstrated persistent problem or explicit user\/project instruction/);
-  for (const name of ["implementer", "implementer-ui", "researcher"]) {
-    assert.match(agent(name).comments.join(" "), /complex: model: opus, effort: high/);
+  for (const name of ["implementer", "implementer-ui"]) {
+    assert.match(agent(name).comments.join(" "), /complex: model: sonnet, effort: high/, "the coding model also writes complex work");
+    assert.match(agent(name).fields.description, /^Writes .*Use proactively/, "the description makes the session hand over the code");
   }
+  assert.match(agent("researcher").comments.join(" "), /complex: model: opus, effort: high/, "a hard decision goes to the stronger model");
   assert.match(read(FOLDER, "claude-md-excerpt.md"), /actual launch overrides/);
   assert.match(read(FOLDER, "claude-md-excerpt.md"), /if the host cannot set them, report the limit/);
 });

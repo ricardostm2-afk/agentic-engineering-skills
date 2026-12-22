@@ -311,7 +311,7 @@ clarification or exhausted budget returns the concrete gap to main/reasoning rat
 The optional `context-slice.mjs` extracts exact ranges with fingerprints and explicit omissions
 inside a byte ceiling, without a model or writes. Prefer existing tools for simpler reads.
 
-The Claude plugin registers `agentic-skills:retriever` directly with `haiku`/max and a 12-turn run
+The Claude plugin registers its agents directly; `agentic-skills:retriever` uses `haiku`/max and a 12-turn run
 limit; check the available type and effective model in your client. Explicit policy/global forced
 settings can override it. A role name does not prove a cheap model ran. Codex uses gpt-6-luna/max when
 available; other hosts select a project-configured small model with high effort. If max/high is unavailable,
@@ -336,12 +336,12 @@ own and edit, in `skills/agentic-implement/assets/agents/`:
 The model and the effort in each file are a default for one task level, written next to a comment that
 says so: change those two lines to what your provider offers. The levels (short, well-defined, complex)
 and how to pick one are in `skills/agentic-implement/references/choosing-the-agent.md`. Beside the agents,
-`claude-md-excerpt.md` is a short rule for your own `CLAUDE.md`: the strongest model orchestrates, each
-agent gets the model and effort of its task's level, and agents are launched by their defined type and
+`claude-md-excerpt.md` is a short rule for your own `CLAUDE.md`: the strongest model makes the hard
+decisions, the coding model writes code and tests, each agent gets the effort of its task's level, and agents are launched by their defined type and
 not as `general-purpose`. It points to `choosing-the-agent.md` instead of repeating it. Everything in that
 folder is in English; `README.md` there explains how to change the models and the tools.
 
-The plugin's retriever needs no separate copy. For folder-based installs or your own customized
+The plugin's agents need no separate copy. For folder-based installs or your own customized
 definitions, installers copy the five agents only when you ask and never edit your `CLAUDE.md`:
 
 ~~~bash
@@ -426,7 +426,7 @@ Claude Code's own validator; `tests/skills.test.mjs` checks it too, and that eve
 
 ## Efficiency and evidence
 
-[See the 2.6.0 results](reports/2.6.0/README.md) for paired English and European Portuguese
+[See the 2.6.0 results](reports/2.6.0/README.md) (later releases have not been replayed) for paired English and European Portuguese
 decisions on Claude Code and Codex. The report separates task, scope and proof, and compares
 observed tokens only on pairs that passed all three. No model is called by the test suite.
 

@@ -224,7 +224,7 @@
       "targetPath": "skills/agentic-fix/SKILL.md",
       "mode": "adapted",
       "reason": "The entry routes writers to the red cycle adapted from diagnosing-bugs in references/writer-steps.md. The rest is original: orchestrator/writer separation, defect class, safeguards, fresh-context review and the escaped-defect step.",
-      "targetSha256": "6777518dabd513b82cede9715ea5abc13cadf896315dd6801682c41d12447b54"
+      "targetSha256": "8292937ece54c97fc8e921b9e55b00bc682fab3a9c089f34dd448c86d75ad108"
     },
     {
       "upstream": "mattpocock",
@@ -260,7 +260,7 @@
       "targetPath": "skills/agentic-implement/SKILL.md",
       "mode": "adapted",
       "reason": "Only step 3 (test first, vertical slices, public seam) comes from tdd. The closed brief as input, project preferences, commit per cause and status handoff are original.",
-      "targetSha256": "1df2cc78f9c4f727c56c489c2e3dc50d1efa9247856c64b4695d870d5fd764eb"
+      "targetSha256": "e8ba244d5f7f8a05f283225fedd81e9d3a5ae55930de2f7dc3b2dba3b74b2ede"
     },
     {
       "upstream": "mattpocock",
