@@ -11,8 +11,8 @@
     "agentic-project": 7500,
     "agentic-architecture": 7300,
     "agentic-explain": 6000,
-    "agentic-analysis-optimization": 6000,
-    "agentic-ci-audit": 5500,
+    "agentic-analysis-optimization": 6100,
+    "agentic-ci-audit": 5600,
     "agentic-tool-design": 4500
   },
   "routes": [
@@ -25,7 +25,7 @@
         "skills/agentic-code-review/references/risk-levels.md",
         "skills/agentic-implement/references/evidence.md"
       ],
-      "maxBytes": 27500
+      "maxBytes": 27900
     },
     {
       "name": "ui-writer-preloaded-skill",

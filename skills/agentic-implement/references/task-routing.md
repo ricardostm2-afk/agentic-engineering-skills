@@ -3,6 +3,12 @@
 Read this before planning or delegation. Level measures what remains to decide/discover,
 not review risk. User/project rules and explicit level choices win; never lower required review.
 
+## Every change ends with a change page
+
+Whoever delivers to the human also publishes a simple before/after page, **unasked**, at any size, and
+opens the final message with its link: `<agentic-implement>/references/change-page.md`. Keep the
+"before" (screen, output, failing case) before the first edit. Delegated writers return those facts.
+
 ## Short first
 
 A task is **short** when expected behavior, cause and contract are closed by local evidence and

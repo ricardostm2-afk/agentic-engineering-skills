@@ -12,6 +12,7 @@ is a finding only when it is false, contradicts the code or hides a limit.
 
 ## Say the thing
 
+- When the work changed something, open with its change page link (`change-page.md`).
 - Lead with the result or the request, then what it depends on. No preamble about what you are
   about to say, no closing offer or summary of what was just said.
 - Name the mechanism or the number. “Search was slow because the query had no index” beats “a

@@ -34,6 +34,8 @@ Verification: {{command results; mark blocked or planned commands unverified wit
   plus project-required checks; “done” needs executed command + result.
 - Dependency APIs: inspect installed types or version-matched docs. Research changed/new
   components or material unknown currentness; reuse valid evidence for the same scope.
+- Every delivered change comes with a simple before/after page for the human, unasked
+  (the change page of `agentic-implement`). {{Remove only if the human does not want these pages.}}
 - Ask only material unresolved decisions, with a recommendation; honor existing delegation.
 {{Parallel setup only: worktree/ownership rules and exact checked commands.}}
 {{UI only: applicable design rules, detector command and scoped approved exceptions.}}

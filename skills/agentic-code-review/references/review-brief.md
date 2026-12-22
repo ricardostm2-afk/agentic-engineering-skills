@@ -1,9 +1,10 @@
 # Review brief page (optional)
 
-A page that introduces a change to the human who will approve or merge it. Build one only when
-the human asks for it, or when a Standard or Complete change goes to a human reviewer who lacks
-its context (a batch of PRs, a delegated feature, a port). Quick changes and a reviewer who wrote
-the intent do not need one. It never replaces the validated report: it is built from it.
+Sections that introduce a change to the human who will approve or merge it. Every change already gets
+a change page (`<agentic-implement>/references/change-page.md`). Extend **that same page** with the
+sections below when the human asks for a brief, or when a Standard or Complete change goes to a human
+reviewer who lacks its context (a batch of PRs, a delegated feature, a port). Otherwise the change page
+is enough. The brief never replaces the validated report: it is built from it.
 
 ## Content
 

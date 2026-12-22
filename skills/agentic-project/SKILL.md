@@ -73,7 +73,8 @@ Minimal bootstrap ends at its checklist. Otherwise check only selected “Done w
 links. Paths must exist; unrun commands remain labelled. Sync an adopted board only. Do not
 create optional process artifacts merely to close a smaller route.
 
-Deliver readiness, changed files, proof and blockers/owners. Setup is complete without asking to
+Deliver the change page (`<agentic-implement>/references/change-page.md`), readiness, changed files,
+proof and blockers/owners. Setup is complete without asking to
 start another feature. Continue via `agentic-feature` only if implementation was already requested.
 
 ## Optional phase references

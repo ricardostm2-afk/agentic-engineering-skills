@@ -113,10 +113,13 @@ Each trap → prevention. Check in review and whenever writing/assessing tests.
    Location, format, type/expected/layer meanings, evaluation conversion:
    `<agentic-code-review>/references/learning.md`. Only type: escaped raises track. Without project
    location put line under Needs you.
-7. **Final human message**, brief, in the fixed shape below; its prose follows
+7. **Change page**, always and unasked: publish it with the PR and before asking for merge approval,
+   or with the final message when there is no PR (`<agentic-implement>/references/change-page.md`).
+8. **Final human message**, brief, in the fixed shape below; its prose follows
    `<agentic-implement>/references/writing.md`:
 
 ```
+See it: <change page link, or “no change page: <reason>”>
 Done: <user-visible change, 2–4 lines>
 How to verify: <screen steps or command>
 Proof: <main commands/results or board link>
