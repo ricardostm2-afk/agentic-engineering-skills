@@ -119,5 +119,6 @@ Done when the last line is the status.
 
 ## Launch policy and sources
 
-Writers keep the orchestrator's provider/model. Read `choosing-the-agent.md` only to launch; explicit
-rules win. Codex uses `$agentic-implement` or the resolved file. Origin: `references/origin.md`.
+Writers keep the orchestrator's provider. Who writes: `references/task-routing.md`; launches:
+`choosing-the-agent.md`. Explicit rules win. Codex uses `$agentic-implement` or the resolved file.
+Origin: `references/origin.md`.

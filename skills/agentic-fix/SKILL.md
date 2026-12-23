@@ -27,7 +27,7 @@ Step 8 — Done when the lesson is recorded, or you state why none.
 **Execution**
 
 Keep settled scope/authorization. Provider changes need an explicit order; user model/effort wins.
-Read level/model policy at source only when delegating; short tasks need no extra brief or agent.
+The session decides; the coding model writes, except tiny edits (`task-routing.md`, “Who writes”).
 
 **Review**
 
@@ -44,8 +44,7 @@ another provider needs explicit order. Host: `<agentic-project>/references/host-
 `<skill>` is this folder.
 
 Orchestrator routes, reviews and integrates. Writer reads `agentic-implement` and
-`references/writer-steps.md`; no panel/grill. Short tasks run directly; reuse scope, authorization
-and proof.
+`references/writer-steps.md`; no panel/grill. Reuse scope, authorization and proof.
 
 ## Step 1: the report
 
@@ -57,17 +56,17 @@ Done when symptom and expected behavior are clear.
 
 ## Step 2: route and assign
 
-Read `<agentic-implement>/references/task-routing.md` before creating artifacts. **Short**:
-state the level, then perform writer steps directly; no brief or agent. One closed coherent lane
-may run directly beyond those limits; record scope/proof in the existing log. Delegate for useful
-parallel/specialist work or explicit policy. For a handoff,
+Read `<agentic-implement>/references/task-routing.md` before creating artifacts and state the level.
+Reproduce and find the cause yourself; its “Who writes” then decides who codes the fix. **Short**: no
+brief file; the prompt carries the red command, cause, class and expected behavior, and the writer
+does not diagnose again. Beyond short, or for parallel/specialist work,
 fill `assets/fix-brief.template.md` with symptom, expectation, scope/paths, sensitive zone, actual
 human order and proving criterion; choose model/provider/launch using
 `<agentic-implement>/references/choosing-the-agent.md` §2–§4. Reuse explicit user/project settings;
 apply actual overrides supported by the host, never silently claim them.
 
-Launch only delegated writers in their worktree with `agentic-implement` and the exact absolute
-`references/writer-steps.md` path. Codex jobs do not preload `$agentic-fix`. Direct implementation
+Launch writers with `agentic-implement` and the exact absolute `references/writer-steps.md` path;
+a worktree each only for parallel writers. Codex jobs do not preload `$agentic-fix`. Direct implementation
 does not waive required independent review.
 
 Done when the scoped writer starts, directly or with a closed brief.

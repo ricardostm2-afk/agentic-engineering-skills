@@ -28,7 +28,7 @@ Step 7 — Done when authorized integration and final handoff are complete.
 **Execution**
 
 Keep settled scope/authorization. Provider changes need an explicit order; user model/effort wins.
-Read level/model policy at source only when delegating; short tasks need no extra brief or agent.
+The session decides; the coding model writes, except tiny edits (`task-routing.md`, “Who writes”).
 
 **Review**
 
@@ -75,7 +75,8 @@ Done when route and matched criterion are stated.
 ### Short route: scope → implement → proof
 
 Keep one note: behaviour, paths, seam, proving command and risk. No separate Reading, grill,
-spec, lane brief or suggestion quota. Planning-only work ends here; otherwise use `agentic-implement`.
+spec, lane brief or suggestion quota. Planning-only work ends here; otherwise
+implement, with “Who writes” in `task-routing.md` deciding who codes.
 Settled UI → `<agentic-design>/references/targeted-adjustment.md`, without variants.
 
 Research only a current fact, material unknown local evidence cannot settle, or explicit request
@@ -127,10 +128,11 @@ Done when spec, plan and tasks exist and the track's gate or notice is met.
 
 ## Step 5: implement or delegate
 
-Execute short tasks directly. For lanes: `references/implementation.md` §1–§2 scope, §3 brief,
-§4 launch, §5–§6 combine. Delegate only independent parallel lanes; dependencies are sequential, ~3 lanes
-a ceiling. Use `assets/agent-brief.template.md` and
-`<agentic-implement>/references/choosing-the-agent.md` §1–§4 for actual handoffs.
+Who codes: `<agentic-implement>/references/task-routing.md`, “Who writes”. For lanes:
+`references/implementation.md` §1–§2 scope, §3 brief, §4 launch, §5–§6 combine. Only independent
+lanes run in parallel; dependencies are sequential, ~3 lanes a ceiling. Use
+`assets/agent-brief.template.md` and `<agentic-implement>/references/choosing-the-agent.md` §1–§4
+for actual handoffs.
 Pass a UI writer its exact build/targeted capsule, rules, baseline and proof. Jobs without
 subagents receive writer tasks, never panels. Mechanical batches need an approved playbook
 (`references/implementation.md` §4); existing approval counts. Gather material blockers together.

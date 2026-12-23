@@ -62,8 +62,8 @@ request → triage (size and risk) → agentic-feature (read → scoped research
 | Role | Who | Does | Does not |
 |---|---|---|---|
 | Human | product owner | decides product, priorities, money, irreversible actions; chooses variants | discover facts in code |
-| Orchestrator | main session | resolves scope, implements a closed coherent lane directly or delegates useful independent work; integrates, verifies and coordinates required review | supply independent review of its own code |
-| Agents | subagents/sessions in worktrees | implement a closed brief with TDD; integrate reviewer's acceptance test in Complete | expand scope, change files outside brief |
+| Orchestrator | main session | resolves scope and hard decisions, hands code to a writer on the coding model (tiny edits stay direct); integrates, verifies and coordinates required review | supply independent review of its own code |
+| Agents | subagents/sessions, in worktrees when parallel | implement a closed brief with TDD; integrate reviewer's acceptance test in Complete | expand scope, change files outside brief |
 | Reviewer | required independent reviewer, assigned compatible lenses under agentic-code-review | answers owned questions against REVIEW.md with file:line findings; reuses valid coverage; acceptance proof follows `<agentic-code-review>/references/panel-and-rounds.md` §3 | review own code; fix; commit; leave mutations |
 
 ## Limits and cadence

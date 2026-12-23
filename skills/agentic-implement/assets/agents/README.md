@@ -17,9 +17,9 @@ well-defined, complex) live in `references/task-routing.md`; model/launch policy
 
 ## Install (optional)
 
-The Claude plugin registers `retriever.md` directly as `agentic-skills:retriever`; a plugin update
-makes the definition available without copying it. Confirm the available name and effective model
-in the client. Do not install a duplicate plain `retriever` solely to use the plugin's copy.
+The Claude plugin registers the five definitions directly as `agentic-skills:<name>`; a plugin update
+makes them available without copying. Confirm the available names and effective model in the client.
+Do not install duplicate plain copies solely to use the plugin's.
 
 Installers touch agents only with the explicit option and never overwrite an existing file:
 
@@ -59,9 +59,8 @@ file, `CLAUDE_CODE_SUBAGENT_MODEL` variable, session model.
   guard accordingly; a blanket read-only guard would prevent Complete's required acceptance test.
   No default extra test-writer agent is needed.
 - The `skills` field preloads skill text at agent startup, with skills already installed. If
-  installed via the plugin, Claude Code shows them with the `agentic-skills:` prefix. We have not
-  verified that preloading finds `agentic-implement` by its simple name: if the agent starts without
-  the skill, put the prefixed name in the `skills` line.
+  installed via the plugin, Claude Code shows them with the `agentic-skills:` prefix, and preloading
+  still finds `agentic-implement` by its simple name (seen in Claude Code 2.1.356, 2026-12-22).
 - A zone reviewer (for example database migrations) is made by copying `reviewer.md`: change `name`
   and `description` and write that zone's requirements in the body, keeping production read-only
   and any acceptance writes limited to the authorized scratch path.

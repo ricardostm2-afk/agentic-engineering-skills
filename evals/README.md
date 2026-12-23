@@ -305,7 +305,8 @@ node evals/decisions.mjs --live codex . pt-PT main > evals/results/codex-pt.json
 
 Repeat with both locales and each reviewed public checkout. Before any call, the runner matches
 every complete prompt against the pinned record in `reports/2.6.0/observations.jsonl`. Use `main`
-for 2.2.1, 2.3.0 and 2.6.0, or `reserve` for 2.6.0. The historical `alternate` set belongs to
+for 2.2.1, 2.3.0 and 2.6.0, or `reserve` for 2.6.0. Release 2.7.0 changed three of the measured
+`SKILL.md` files and has no record yet, so live replay refuses it. The historical `alternate` set belongs to
 2.6.0-rc.1. New inputs need independent review and a new pinned record before live replay. A CLI failure stops the batch with a nonzero exit. Discard partial sets.
 A malformed answer fails the case. Each row has only identifiers, the prompt digest, three
 independent grades, wall time, observed usage and intervention metadata. Calls count local

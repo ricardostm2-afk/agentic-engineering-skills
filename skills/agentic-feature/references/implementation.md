@@ -1,7 +1,7 @@
 # Implementation and delegation (step 5)
 
-Execute one closed, coherent lane directly when a handoff adds no useful parallelism or specialist
-work. For delegation, split ownership, write briefs and combine verified lanes. Follow
+One closed, coherent lane goes to one writer in the session's tree. For several, split ownership,
+write briefs and combine verified lanes. Who writes, and when the session codes directly:
 `<agentic-implement>/references/task-routing.md`; independent review depends on risk, not who writes.
 
 ## 1. Split into lanes
@@ -27,8 +27,9 @@ Direct execution, including without subagents/jobs, uses §4's compact checklist
 
 ## 2. Prepare worktrees
 
-One agent, worktree, branch. Two agents in one tree erase each other's work (one's git add/stash
-captures the other's files).
+Only for parallel lanes: one agent, worktree, branch. Two agents in one tree erase each other's work
+(one's git add/stash captures the other's files). A single writer uses the session's tree, which you
+leave alone until it returns.
 
 ```bash
 BASE=$(git rev-parse HEAD)            # after preparation commit, if any
@@ -61,12 +62,12 @@ whole design skill, variants workflow or orchestrator gates into an implementer.
 ## 4. Execute or launch
 
 - **When delegating**: choose level/model/effort/agent by
-  `<agentic-implement>/references/choosing-the-agent.md` §1–§3; launch per §4: Claude subagent in
-  lane worktree or Codex job through launcher, otherwise codex exec. Prompt is brief; load
+  `<agentic-implement>/references/choosing-the-agent.md` §1–§3; launch per §4: Claude subagent (lane
+  worktree when parallel) or Codex job through launcher, otherwise codex exec. Prompt is brief; load
   agentic-implement (Codex `$agentic-implement`). Prepended common launcher rules plus brief by
   pointer, as project AGENTS.md/CLAUDE.md specifies. Every delegated lane/job uses launch script when
   available, with choosing-the-agent.md §4 checks; never bypass with direct launch.
-- **Direct execution**: execute lanes yourself with agentic-implement, sequentially
+- **Direct execution** (“Who writes” allows it): execute lanes yourself with agentic-implement, sequentially
   in one feature branch, without worktrees (one executor cannot collide with itself). Brief shrinks
   to 3-line checklist: agreed interface, forbidden files, proving command. Still perform §3's
   brief test: catches wrong names/examples before code. No formal report: proof goes in log and
@@ -95,7 +96,7 @@ whole design skill, variants workflow or orchestrator gates into an implementer.
 
 **While they run**:
 
-- Do not edit their worktrees. To change brief, stop agent, correct, relaunch.
+- Do not edit their trees. To change brief, stop agent, correct, relaunch.
 - Monitor intervals ≥10 min. Wake orchestrator only for actionable event: end, blocked, decision.
   Batch news in one message.
 - Read logs through one command returning at most 40 lines filtered for concrete question.
