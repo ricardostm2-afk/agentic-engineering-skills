@@ -64,6 +64,17 @@ with no copied text:
   every layer (one check where data enters stays the rule) and deciding behavior ambiguities alone
   (step 2 still returns them).
 
+On 2026-12-22 `githubnext/pdd-kit`, revision `d62d673ed8e1117fd4f76e02dd7dfb96e3ac953f` (MIT,
+Copyright GitHub, Inc.), was read for ideas only. `pdd-plan`, `pdd-prove`, `tla` and `specreview`
+(that one Apache-2.0, from `FStarLang/proof-copilot`) inform “Check the rule before trusting it”, the
+order of events and the mock as an unchecked claim in `references/tests.md`. In siblings the set
+informs the wrong-value case in the feature traps, the refusal pairs in the light spec, the shared
+case in feature questions (`pdd-voice`) and the CI run that never started in the project guardrails
+(`pdd-ship`). Left out on purpose: the
+provers themselves, contracts and `plans/`/`research/` trees in the product repo, and two reviewers
+from other model families for up to five plan and ten proof rounds, which would exceed the review
+ceiling and the user's model policy.
+
 ## How to update
 
 1. In an isolated checkout of each upstream, `git fetch origin main`, pin the new SHA and compare

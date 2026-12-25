@@ -58,6 +58,9 @@ models apply emphasised rules too widely.
   three tries and say so, or a check that never passes blocks forever; a hook that gave up let red
   code through, so CI and review still decide the merge. Hooks are cancelled after about ten minutes.
 - **Prove it** in a temporary clone: the hook exits `2` with a seeded failure and `0` once restored.
+- Read green as "the required run started and passed", not "nothing failed". A workflow file CI
+  cannot parse starts no job and may show no check on the pull request. Lint a changed workflow with
+  the CI's own linter (`actionlint` for GitHub Actions).
 - Protect what decides "passing": the check script, hook, acceptance tests, CI workflows and
   `.claude/` belong in `CODEOWNERS`, or their diff is read before merge. An agent that can edit its
   own gate can make it green.

@@ -62,6 +62,11 @@ Success, error and malformed responses each get their own fixture, and arguments
 order are asserted when they are part of the contract. When the mock setup outgrows the test, or
 the mock lacks methods the real component has, test against the real component instead.
 
+A mock is a claim about the outside system that the suite never checks. For each behavior the code
+relies on (an error code, rounding, ordering, what a timeout leaves behind), run one test against the
+real system or its official sandbox when the project already has access. Otherwise name the claim as
+assumed in the handoff, so nobody reads a green suite as proof of it.
+
 ## Timeouts and child processes
 
 A test launching a server, browser or another child process can hang the suite without failing.
@@ -87,6 +92,27 @@ edge cases that example tests miss.
 - **Invariant**: something never happens (a balance never goes negative, a list stays sorted).
 - **Idempotency**: running it twice equals running it once (migration, normalization, retry).
 - **Equivalence**: the optimized version matches a naive one that is obviously correct.
+
+**Check the rule before trusting it.** A weak rule passes on wrong code: “never refund more than the
+balance” holds for a function that refuses every refund, and “the list is sorted” for one that returns
+an empty list. Ask of each rule:
+
+- **Tied to the input?** It relates the output to what came in (sorted *and* the same elements), not
+  only to a valid shape.
+- **Both sides?** It says when the operation must succeed, not only when it must refuse.
+- **What stays the same?** A refusal or an update leaves everything else untouched, and the test
+  compares it.
+- **The callers' inputs?** The generator covers what callers can really send. A filter that narrows it
+  is an assumption to write down, never a way to get green.
+
+Then run two or three deliberately wrong versions against the rule: return the input, return empty,
+refuse everything. A version that passes shows which part of the rule is missing.
+
+**When the bug is an order of events** (a double submit, a retry after a timeout, two workers on one
+job, a late reply over a newer edit), generate the sequence and not only the values: run random steps
+on the real code and on a simple model of the expected state, and compare after each step. Every
+await, timer and lost message is its own step; merging two of them hides the race. fast-check documents
+this under “Model based testing” and “Race conditions”.
 
 A property test still needs a red. Show it fails on the base (or on a seeded defect) before trusting
 it. Fix the seed in CI, or print it on failure, so that a red can be reproduced. Add the library only

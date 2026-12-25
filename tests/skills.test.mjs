@@ -1090,3 +1090,19 @@ test("code graph stays optional, offline by default and verified at the source; 
     ["agentic-project", "references", "minimal-bootstrap.md"],
   ]) assert.match(read(skill, ...file), /<agentic-implement>\/references\/code-graph\.md/, skill);
 });
+test("pdd-kit additions: a rule is checked before it is trusted, a mock stays an assumption, no prover required", () => {
+  const flat = (...parts) => read(...parts).replace(/\s+/g, " ");
+  const tests = read("agentic-implement", "references", "tests.md");
+  const property = section(tests, "## Property tests").replace(/\s+/g, " ");
+  assert.match(property, /\*\*Check the rule before trusting it\.\*\*[^]*refuses every refund/);
+  assert.match(property, /Tied to the input\?[^]*Both sides\?[^]*What stays the same\?[^]*The callers' inputs\?/);
+  assert.match(property, /deliberately wrong versions[^]*A property test still needs a red/);
+  assert.match(property, /\*\*When the bug is an order of events\*\*[^]*its own step/);
+  assert.doesNotMatch(property, /Lean|Verus|LemmaScript|TLA/, "provers stay out of the default route");
+  assert.match(section(tests, "## Mocks").replace(/\s+/g, " "), /a claim about the outside system[^]*assumed in the handoff/);
+  assert.match(flat("agentic-feature", "references", "review-and-delivery.md"), /A connected caller can still pass the wrong value/);
+  assert.match(flat("agentic-feature", "assets", "light-spec.template.md"), /Pair each refusal with the nearest case that must succeed/);
+  assert.match(flat("agentic-feature", "references", "questions.md"), /run the same concrete case through every option/);
+  assert.match(flat("agentic-project", "references", "guardrails.md"), /"the required run started and passed", not "nothing failed"/);
+  assert.ok(read("agentic-implement", "references", "origin.md").includes("d62d673ed8e1117fd4f76e02dd7dfb96e3ac953f"));
+});
