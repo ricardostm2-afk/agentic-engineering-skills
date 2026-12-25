@@ -269,7 +269,7 @@
       "targetPath": "skills/agentic-implement/references/tests.md",
       "mode": "adapted",
       "reason": "English adaptation of good tests, seams, bad tests and mocks only at system boundaries from tdd/mocking.md (the tdd/SKILL.md portion is listed separately). Adds timeouts, child processes, the refactor recipe and cycle rules.",
-      "targetSha256": "2ecb8432478cae2ec9e7120e8c909db49d21c426d3b93d9bf91e87905a10d4fd"
+      "targetSha256": "0499e33a40ceea4426948973d11cdafb975c7adf4c573f5feb9d745e68a0b229"
     },
     {
       "upstream": "mattpocock",

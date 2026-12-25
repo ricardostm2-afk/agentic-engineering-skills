@@ -14,7 +14,8 @@ specs folder). Keep sections short. Inapplicable: write “not applicable” and
 
 ### Behavior
 
-<!-- Verifiable user-language scenarios, including agreed edge cases. -->
+<!-- Verifiable user-language scenarios, including agreed edge cases. Pair each refusal with the
+nearest case that must succeed, and say what the refusal leaves unchanged. -->
 
 1. Given <situation>, when <action>, then <observable result>.
 2. …
@@ -85,6 +86,6 @@ Include end-to-end acceptance test, real dependency test, entry point task for U
 
 **Proof**: <commands, outputs, screenshots>
 **Risk, how to undo, review**: integration commit body (commit/merge joining main; PR description when applicable); do not copy here
-**Not covered by proof**: <what checks miss or nothing>
+**Not covered by proof**: <what checks miss, outside behavior only a mock assumes, or nothing>
 **Commits**: <SHAs>
 **Retro**: <3–5 lines or board link>

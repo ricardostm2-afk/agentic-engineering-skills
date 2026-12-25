@@ -19,6 +19,8 @@ frontier (1/2 below). Ignore other formatting: recommendation precedes question,
    the result as the recommendation. The probe never integrates.
 3. **Question format**: decision title; 1–2-line context citing Reading fact; 2–4 concrete mutually
    exclusive options; **recommendation** first with why. Make “yes” accept recommendation.
+   For a behavior choice, run the same concrete case through every option, so they differ only in
+   the outcome (3 seats asked, 2 left: refuse and keep 2, or book 2 and leave one person out).
 4. **Delivery**: up to 4 independent questions at a time; sequential if one answer changes another.
    With AskUserQuestion, one call; otherwise one chat message with numbered independent questions
    (up to 4), each with options/recommendation first.

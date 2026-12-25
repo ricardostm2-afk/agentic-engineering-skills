@@ -69,7 +69,8 @@ Each trap → prevention. Check in review and whenever writing/assessing tests.
    derives acceptance from intent; reuse valid independent proof or add it per panel-and-rounds.md §3.
 3. **Primitive proof is not connection proof**: tested engine not called by route/screen → at
    least one real end-to-end test (gesture/request → route → engine → observed effect), fails
-   when connection removed.
+   when connection removed. A connected caller can still pass the wrong value (the price before the
+   discount): pick a case whose result changes with what the caller computes.
 4. **Built but unreachable**: no user entry → mandatory grill entry question, explicit plan task;
    verify from user's starting point, not feature URL.
 5. **Collected and ignored**: screen requests/saves data nobody reads → named consumer per new
